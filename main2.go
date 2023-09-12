@@ -8,12 +8,11 @@ import (
 	"strings"
 )
 
-func Convert(b int) int64 {
-	dec, err := strconv.ParseInt(os.Args[1], b, 64)
+func Convert(m string, b int) int64 {
+	dec, err := strconv.ParseInt(m, b, 64)
 	if err != nil {
 		os.Exit(0)
 	}
-	//	fmt.Println(dec)
 	return dec
 }
 
@@ -25,68 +24,38 @@ func ReceiveText() string {
 	return string(content)
 }
 
-func IsolateWordInParenthesis() []string {
-	s := ReceiveText()
-	var CompareWordsList = []string{"hex", "(bin)", "(low)"}
-	var insideParenthesis bool
-	var content string
-	var results []string
-	for _, ch := range s {
-		if ch == '(' {
-			insideParenthesis = true
-			content = "" // Reset content
-			continue
-		}
-		if ch == ')' {
-			insideParenthesis = false
-			for i := 0; i < len(CompareWordsList); i++ {
-				if content == CompareWordsList[i] { //Compare the final word with the words in the list of possible modifications
-					results = append(results, content)
-					continue
-				}
-			}
-		}
-		if insideParenthesis {
-			content += string(ch)
-		}
-	}
-	return results
-}
-
 func IsolatesWords() []string {
 	sentence := ReceiveText()
 	TabWords := strings.Split(sentence, " ")
 	return TabWords
 }
-
-func compare() string {
+func Compare() []string {
 	TabWords := IsolatesWords()
-	results := IsolateWordInParenthesis()
-	var res string
-	for i := 0; i < len(results)-1; i++ {
-		for j := 0; j < len(TabWords)-1; j++ {
-			if results[i] == TabWords[j] {
-				res = execute(TabWords[j-1])
-				break
+	ListpossibleModif := []string{"(hex)", "(up)"}
+	for i := 0; i < len(TabWords); i++ {
+		for j := 0; j < len(ListpossibleModif); j++ {
+			if TabWords[i] == ListpossibleModif[j] && i != 0 {
+				TabWords[i-1] = execute(ListpossibleModif[j], TabWords[i-1])
+				TabWords[i] = ""
+			} else {
+				continue
 			}
 		}
 	}
-	return res
+	return TabWords
 }
 
-func execute(s string) string {
-	var total int64
-	var res string
-	if s == "hex" {
-		total = Convert(16)
+func execute(s string, m string) string {
+	if s == "(hex)" {
+		return strconv.Itoa(int(Convert(m, 16)))
+	} else if s == "(up)" {
+		return strings.ToUpper(m)
 	}
-	res = strconv.Itoa(int(total))
-	return res
+	return "nil"
 }
-
+func DisplayJob() {
+	fmt.Println(Compare())
+}
 func main() {
-	fmt.Println(IsolateWordInParenthesis())
-	fmt.Println(compare())
-	fmt.Println(IsolatesWords())
-	fmt.Println(execute("1E"))
+	DisplayJob()
 }
