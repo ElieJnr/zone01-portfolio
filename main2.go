@@ -58,7 +58,13 @@ func execute(s string, m string) string {
 	return "nil"
 }
 func DisplayJob() {
-	fmt.Println(Compare())
+	FinalTabWords := Compare()
+	for i := 0; i < len(FinalTabWords); i++ {
+		if FinalTabWords[i] != "" && i != len(FinalTabWords)-1 {
+			fmt.Printf("%v ", FinalTabWords[i])
+		}
+	}
+	fmt.Printf("%v \n", FinalTabWords[len(FinalTabWords)-1])
 }
 func main() {
 	DisplayJob()
