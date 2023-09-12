@@ -50,6 +50,10 @@ func execute(s string, m string) string {
 		return strconv.Itoa(int(Convert(m, 16)))
 	} else if s == "(up)" {
 		return strings.ToUpper(m)
+	} else if s == "(low)" {
+		return strings.ToLower(m)
+	} else if s == "(bin)" {
+		return strconv.Itoa(int(Convert(m, 2)))
 	}
 	return "nil"
 }
