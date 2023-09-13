@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"strconv"
 	"strings"
@@ -44,4 +45,14 @@ func FindWord(s string) []string {
 		}
 	}
 	return list
+}
+
+func displayResult(tab []string) {
+	for i := 0; i < len(tab); i++ {
+		fmt.Printf("%v", tab[i])
+	}
+	fmt.Println()
+}
+func main() {
+	displayResult(FindWord())
 }
