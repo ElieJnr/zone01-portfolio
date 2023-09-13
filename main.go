@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io/ioutil"
 	"os"
 	"strconv"
 	"strings"
@@ -14,6 +15,7 @@ func Convert(m string, b int) int64 {
 	}
 	return dec
 }
+
 func execute(s string, m string) string {
 	if s == "hex" {
 		return strconv.Itoa(int(Convert(m, 16)))
@@ -28,31 +30,98 @@ func execute(s string, m string) string {
 	}
 	return "nil"
 }
-func RecuperateKeyWords(s string) string {
+
+func TakeKeywords(s string) string {
 	return s[1 : len(s)-1]
 }
-func FindWord(s string) []string {
-	list := strings.Fields(s)
+
+func ReceiveText() string {
+	content, err := ioutil.ReadFile(os.Args[1])
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(0)
+	}
+	return string(content)
+}
+
+/* func isolatesWords(s string) string {
+	var result string
+	for _, v := range s {
+		if strings.HasPrefix(s, "(") {
+
+		}
+	}
+} */
+
+func Atoi(str string) int {
+	var nb int
+	for _, digit := range str {
+		if digit >= '0' && digit <= '9' {
+			nb = nb*10 + int(digit-'0')
+		}
+	}
+	return nb
+}
+
+func FindWord() []string {
+	list := strings.Fields(ReceiveText())
 	for i, mots := range list {
+
 		if strings.HasPrefix(mots, "(") && strings.HasSuffix(mots, ",") {
-			nbr, _ := strconv.Atoi(list[i+1])
-			KeyWords := RecuperateKeyWords(mots)
+			nbr := Atoi(list[i+1])
 			for t := i - nbr; t < i; t++ {
-				list[t] = execute(KeyWords, list[t])
+				list[t] = execute(TakeKeywords(mots), list[t])
 			}
 			list[i] = ""
 			list[i+1] = ""
+		} else if strings.HasPrefix(mots, "(") && strings.HasSuffix(mots, ")") {
+			list[i-1] = execute(TakeKeywords(mots), list[i-1])
+			list[i] = ""
+		}
+	}
+
+	return list
+}
+
+func pronounCorrector() []string {
+	list := FindWord()
+	voyelles := []rune{'a', 'A', 'e', 'E', 'i', 'I', 'o', 'O', 'u', 'U', 'y', 'Y'}
+	for i, v := range list {
+		if v == "a" || v == "A" || v == "an" || v == "An" {
+			for j := 0; j < len(voyelles); j++ {
+				if strings.HasPrefix(list[i+1], string(voyelles[j])) {
+					list[i] = v + "n"
+				} else {
+					list[i] = "a"
+				}
+			}
 		}
 	}
 	return list
 }
 
-func displayResult(tab []string) {
-	for i := 0; i < len(tab); i++ {
-		fmt.Printf("%v", tab[i])
+/* func correctPunctuations() []string {
+	list := pronounCorrector()
+	listOfPunct := []string{".", ",", "!", "?", ":", ";"}
+	var phrase string
+	for i := 0; i < len(list); i++ {
+		phrase += list[i] + " "
+	}
+	for i, v := range phrase {
+		if v==listOfPunct[i] {
+
+		}
+	}
+} */
+
+func displayResult() {
+	list := pronounCorrector()
+	for i := 0; i < len(list); i++ {
+		fmt.Printf("%v ", list[i])
 	}
 	fmt.Println()
 }
+
 func main() {
-	displayResult(FindWord())
+	displayResult()
 }
