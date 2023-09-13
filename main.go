@@ -31,16 +31,16 @@ func IsolatesWords() []string {
 }
 func Compare() []string {
 	TabWords := IsolatesWords()
-	ListpossibleModifNbr := []string{"(hex)", "(bin)"}
+	ListpossibleModif := []string{"(hex)", "(low)", "(up)", "(low)", "(cap)"}
 	ListPossibleModifLetter := []string{"up", "low", "cap"}
 	ListeNbr := make([]int, 10001)
 	for i := 0; i <= 10000; i++ {
 		ListeNbr[i] = i
 	}
 	for i := 0; i < len(TabWords); i++ {
-		for j := 0; j < len(ListpossibleModifNbr); j++ {
-			if TabWords[i] == ListpossibleModifNbr[j] && i != 0 {
-				TabWords[i-1] = execute(ListpossibleModifNbr[j], TabWords[i-1])
+		for j := 0; j < len(ListpossibleModif); j++ {
+			if TabWords[i] == ListpossibleModif[j] && i != 0 {
+				TabWords[i-1] = execute(ListpossibleModif[j], TabWords[i-1])
 				TabWords[i] = ""
 			} else {
 				continue
@@ -69,8 +69,12 @@ func execute(s string, m string) string {
 		return strconv.Itoa(int(Convert(m, 16)))
 	} else if s == "(bin)" {
 		return strconv.Itoa(int(Convert(m, 2)))
-	} else if s == "up" {
+	} else if s == "up" || s == "(up)" {
 		return strings.ToUpper(m)
+	} else if s == "low" || s == "(low)" {
+		return strings.ToLower(m)
+	} else if s == "cap" || s == "(cap)" {
+		return strings.Title(m)
 	}
 	return "nil"
 }
@@ -81,7 +85,8 @@ func DisplayJob() {
 			fmt.Printf("%v ", FinalTabWords[i])
 		}
 	}
-	fmt.Printf("%v \n", FinalTabWords[len(FinalTabWords)-1])
+	fmt.Printf("%v", FinalTabWords[len(FinalTabWords)-1])
+	fmt.Println()
 }
 func main() {
 	DisplayJob()
