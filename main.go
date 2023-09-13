@@ -44,15 +44,6 @@ func ReceiveText() string {
 	return string(content)
 }
 
-/* func isolatesWords(s string) string {
-	var result string
-	for _, v := range s {
-		if strings.HasPrefix(s, "(") {
-
-		}
-	}
-} */
-
 func Atoi(str string) int {
 	var nb int
 	for _, digit := range str {
@@ -100,24 +91,35 @@ func pronounCorrector() []string {
 	return list
 }
 
-/* func correctPunctuations() []string {
+func correctPunctuations() []rune {
 	list := pronounCorrector()
-	listOfPunct := []string{".", ",", "!", "?", ":", ";"}
+	listOfPunct := []rune{'.', ',', '!', '?', ':', ';'}
+	RuneList := []rune{}
 	var phrase string
 	for i := 0; i < len(list); i++ {
 		phrase += list[i] + " "
 	}
-	for i, v := range phrase {
-		if v==listOfPunct[i] {
-
+	PhraseList := []rune(phrase)
+	for j := 0; j < len(PhraseList); j++ {
+		for k := 0; k < len(listOfPunct); k++ {
+			if PhraseList[j] == listOfPunct[k] {
+				if PhraseList[j-1] == ' ' {
+					RuneList = append(RuneList, '#')
+					RuneList = append(RuneList, listOfPunct[k])
+					RuneList = append(RuneList, ' ')
+				}
+			} else {
+				RuneList = append(RuneList, PhraseList[j])
+			}
 		}
 	}
-} */
+	return RuneList
+}
 
 func displayResult() {
-	list := pronounCorrector()
+	list := correctPunctuations()
 	for i := 0; i < len(list); i++ {
-		fmt.Printf("%v ", list[i])
+		fmt.Printf("%v", string(list[i]))
 	}
 	fmt.Println()
 }
