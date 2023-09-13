@@ -1,4 +1,4 @@
-package main
+/* package main
 
 import (
 	"fmt"
@@ -91,7 +91,7 @@ func pronounCorrector() []string {
 	return list
 }
 
-func correctPunctuations() []rune {
+/* func correctPunctuations() []rune {
 	list := pronounCorrector()
 	listOfPunct := []rune{'.', ',', '!', '?', ':', ';'}
 	RuneList := []rune{}
@@ -114,16 +114,111 @@ func correctPunctuations() []rune {
 		}
 	}
 	return RuneList
-}
-
+} */
+/*
 func displayResult() {
-	list := correctPunctuations()
+	list := pronounCorrector()
 	for i := 0; i < len(list); i++ {
-		fmt.Printf("%v", string(list[i]))
+		fmt.Printf("%v ", string(list[i]))
 	}
 	fmt.Println()
 }
 
 func main() {
 	displayResult()
+}
+*/
+
+/* package main
+
+import (
+	"fmt"
+	"strings"
+) */
+
+/* func main() {
+	// Exemple de texte à traiter
+	texte := "If I make (cap , 3) you breakfast in BED (low) (cap). just say thank you inst (cap) ead of:how (cap) did you get an high level my house (up, 2 ) ? This is so exciting (up, 4)."
+
+	// On cherche la position du mot "cap" entre parenthèses
+	pos := strings.Index(texte, "(cap)")
+
+	// Si le mot est trouvé, on vérifie s'il y a un point juste après
+	if pos != -1 {
+		// On extrait le caractère après le mot "cap"
+		car := texte[pos+5 : pos+6]
+
+		// Si c'est un point, on ajoute un espace entre le mot et le point
+		if car == "." {
+			texte = texte[:pos+5] + " " + texte[pos+5:]
+		}
+	}
+
+	// On affiche le texte modifié
+	fmt.Println(texte)
+} */
+/*
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func main() {
+	// Exemple de texte à traiter
+	texte := "Je peux (cap). compter jusqu'à (cap, 1000)."
+
+	// On cherche la position du mot "cap" entre parenthèses
+	pos := strings.Index(texte, "(cap")
+
+	// Si le mot est trouvé, on vérifie s'il y a un nombre juste après
+	if pos != -1 {
+		// On extrait la partie du texte après le mot "cap"
+		suffixe := texte[pos+4:]
+
+		// On cherche la position de la parenthèse fermante
+		end := strings.Index(suffixe, ")")
+
+		// Si la parenthèse est trouvée, on extrait le nombre entre les virgules
+		if end != -1 {
+			texte = texte[:pos+4] + " " + texte[pos+4:]
+		}
+	}
+
+	// On affiche le texte modifié
+	fmt.Println(texte)
+}
+*/
+package main
+
+import (
+	"fmt"
+	"regexp"
+	"strings"
+)
+
+func main() {
+	// Exemple de texte à traiter
+	texte := "Je suis (cap,3.14)able de faire du code en Go."
+
+	// On crée une expression régulière pour trouver le mot "cap" suivi d'un nombre entre parenthèses
+	re := regexp.MustCompile(`\(cap,[0-9.]+\)`)
+
+	// On cherche la première occurrence de l'expression dans le texte
+	match := re.FindString(texte)
+
+	// Si on trouve une occurrence, on vérifie s'il y a un point juste après
+	if match != "" {
+		// On extrait le caractère après l'occurrence
+		car := texte[len(match) : len(match)+1]
+
+		// Si c'est un point, on ajoute un espace entre l'occurrence et le point
+		if car == "." {
+			texte = strings.Replace(texte, match+".", match+" .", 1)
+		}
+	}
+
+	// On affiche le texte modifié
+	fmt.Println(texte)
 }
