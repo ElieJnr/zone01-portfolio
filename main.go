@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -36,35 +37,38 @@ func Capitalize(s string) string {
 }
 
 func execute(s string, m string) string {
+	var r string
 	if s == "hex" {
-		return strconv.Itoa(int(Convert(m, 16)))
+		r = strconv.Itoa(int(Convert(m, 16)))
 	} else if s == "bin" {
-		return strconv.Itoa(int(Convert(m, 2)))
+		r = strconv.Itoa(int(Convert(m, 2)))
 	} else if s == "up" {
-		return strings.ToUpper(m)
+		r = strings.ToUpper(m)
 	} else if s == "low" {
-		return strings.ToLower(m)
+		r = strings.ToLower(m)
 	} else if s == "cap" {
-		return Capitalize(m)
+		r = Capitalize(m)
+	} else {
+		r = m
 	}
-	return "nil"
+	return r
 }
 
 func TakeKeywords(s string) string {
 	return s[1 : len(s)-1]
 }
 
-func ReceiveText() string {
-	data, err := os.ReadFile(os.Args[1])
+func ReceiveText(s string) (string, error) {
+	data, err := os.ReadFile(s)
 	if err != nil {
 		log.Fatal(err)
 	}
 	texte := FixPonctuation(string(data))
-	return texte
+	return texte, err
 }
 
-func IsolateKeyword() string {
-	texte := ReceiveText()
+func IsolateKeyword(s string) string {
+	texte, _ := ReceiveText(s)
 	var result string
 
 	for i := 0; i < len(texte); i++ {
@@ -90,29 +94,36 @@ func Atoi(str string) int {
 }
 
 func FindWord() []string {
-	originalList := strings.Fields(IsolateKeyword())
+	if len(os.Args) > 2 {
+		fmt.Println(errors.New("ERROR: Too many Arguments"))
+		os.Exit(0)
+	}
+	originalList := strings.Fields(IsolateKeyword(os.Args[1]))
 	resultList := make([]string, 0, len(originalList))
 
 	i := 0
 	for i < len(originalList) {
 		word := originalList[i]
-		if strings.HasPrefix(word, "(") && strings.Contains(word, ",") {
+		if strings.HasPrefix(word, "(") && i+1 < len(originalList) && strings.Contains(word, ",") {
 			nbr := Atoi(originalList[i+1])
 			keyword := TakeKeywords(word)
-
-			for t := 0; t < nbr && i-1-t >= 0; t++ {
-				resultList[len(resultList)-1-t] = execute(keyword, resultList[len(resultList)-1-t])
+			switch keyword {
+			case "hex", "bin", "up", "low", "cap":
+				for t := 0; t < nbr && i-1-t >= 0; t++ {
+					resultList[len(resultList)-1-t] = execute(keyword, resultList[len(resultList)-1-t])
+				}
+				i += 2
+			default:
+				resultList = append(resultList, word)
+				i++
 			}
-			i += 2
-		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(strings.TrimRight(word, ".,;:!?"), ")") {
-			keyword := TakeKeywords(strings.TrimRight(word, ".,;:!?"))
-			if len(resultList) > 0 {
-				resultList[len(resultList)-1] = execute(keyword, resultList[len(resultList)-1])
-			}
+		} else if strings.HasPrefix(word, "(") {
+			resultList = append(resultList, word)
 			i++
 		} else {
 			resultList = append(resultList, word)
 			i++
+			continue
 		}
 	}
 
@@ -123,7 +134,7 @@ func pronounCorrector() []string {
 	list := FindWord()
 	for i, v := range list {
 		if v == "a" || v == "A" || v == "an" || v == "An" {
-			if len(list[i+1]) > 0 && isVowel(rune(list[i+1][0])) {
+			if len(list[i+1]) > 0 && isVowel(rune(list[i+1][0])) && i != len(list) {
 				if unicode.IsUpper(rune(v[0])) {
 					list[i] = "An"
 				} else {
@@ -167,24 +178,35 @@ func FixPonctuation(text string) string {
 		{"( ", "("},
 	}
 
+	// Apply fixes
 	for _, f := range fixes {
 		text = strings.Replace(text, f.from, f.to, -1)
 	}
 
+	// Handle cases with multiple successive punctuation marks
+	punctuations := []string{".", ",", ":", ";", "!", "?"}
+	for _, punct := range punctuations {
+		for strings.Contains(text, punct+" "+punct) {
+			text = strings.Replace(text, punct+" "+punct, punct+punct, -1)
+		}
+	}
+
 	return strings.TrimSpace(text)
 }
+
 func FinalCorrect(s string) string {
 	list := strings.Fields(s)
 	return strings.Join(list, " ")
 }
-func displayResult() {
+func displayResult() string {
 	list := pronounCorrector()
 	result := strings.Join(list, " ")
 	result = FixPonctuation(result)
 	result = FinalCorrect(result)
-	fmt.Println(result)
+	return result
 }
 
 func main() {
-	displayResult()
+	result := displayResult()
+	fmt.Println(result)
 }
