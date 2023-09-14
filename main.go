@@ -1,8 +1,8 @@
-/* package main
+package main
 
 import (
 	"fmt"
-	"io/ioutil"
+	"log"
 	"os"
 	"strconv"
 	"strings"
@@ -26,7 +26,7 @@ func execute(s string, m string) string {
 	} else if s == "low" {
 		return strings.ToLower(m)
 	} else if s == "cap" {
-		return strings.Title(m)
+		return strings.ToTitle(m)
 	}
 	return "nil"
 }
@@ -36,14 +36,33 @@ func TakeKeywords(s string) string {
 }
 
 func ReceiveText() string {
-	content, err := ioutil.ReadFile(os.Args[1])
+	data, err := os.ReadFile(os.Args[1])
 	if err != nil {
-		fmt.Println(err)
-		os.Exit(0)
+		log.Fatal(err)
 	}
-	return string(content)
+	return string(data)
 }
 
+func IsolateKeyword() string {
+	texte := ReceiveText()
+	keyword := []string{"(cap)", "(up)", "(low)", "(hex)", "(bin)"}
+
+	for i := 0; i < len(texte); {
+		found := false
+		for j := 0; j < len(keyword); j++ {
+			if i+len(keyword[j]) <= len(texte) && texte[i:i+len(keyword[j])] == keyword[j] {
+				texte = texte[:i+len(keyword[j])] + " " + texte[i+len(keyword[j]):]
+				i += len(keyword[j]) + 1
+				found = true
+				break
+			}
+		}
+		if !found {
+			i++
+		}
+	}
+	return texte
+}
 func Atoi(str string) int {
 	var nb int
 	for _, digit := range str {
@@ -55,23 +74,33 @@ func Atoi(str string) int {
 }
 
 func FindWord() []string {
-	list := strings.Fields(ReceiveText())
-	for i, mots := range list {
+	originalList := strings.Fields(IsolateKeyword())
+	resultList := make([]string, 0, len(originalList))
 
-		if strings.HasPrefix(mots, "(") && strings.HasSuffix(mots, ",") {
-			nbr := Atoi(list[i+1])
-			for t := i - nbr; t < i; t++ {
-				list[t] = execute(TakeKeywords(mots), list[t])
+	i := 0
+	for i < len(originalList) {
+		word := originalList[i]
+		if strings.HasPrefix(word, "(") && strings.Contains(word, ",") {
+			nbr := Atoi(originalList[i+1])
+			cmd := TakeKeywords(word)
+
+			for t := 0; t < nbr && i-1-t >= 0; t++ {
+				resultList[len(resultList)-1-t] = execute(cmd, resultList[len(resultList)-1-t])
 			}
-			list[i] = ""
-			list[i+1] = ""
-		} else if strings.HasPrefix(mots, "(") && strings.HasSuffix(mots, ")") {
-			list[i-1] = execute(TakeKeywords(mots), list[i-1])
-			list[i] = ""
+			i += 2
+		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(strings.TrimRight(word, ".,;:!?"), ")") {
+			cmd := TakeKeywords(strings.TrimRight(word, ".,;:!?"))
+			if len(resultList) > 0 {
+				resultList[len(resultList)-1] = execute(cmd, resultList[len(resultList)-1])
+			}
+			i++
+		} else {
+			resultList = append(resultList, word)
+			i++
 		}
 	}
 
-	return list
+	return resultList
 }
 
 func pronounCorrector() []string {
@@ -91,134 +120,33 @@ func pronounCorrector() []string {
 	return list
 }
 
-/* func correctPunctuations() []rune {
-	list := pronounCorrector()
-	listOfPunct := []rune{'.', ',', '!', '?', ':', ';'}
-	RuneList := []rune{}
-	var phrase string
-	for i := 0; i < len(list); i++ {
-		phrase += list[i] + " "
+func FixPunctuationSpacing(text string) string {
+	fixes := []struct {
+		from string
+		to   string
+	}{
+		{":", ": "},
+		{",", ", "},
+		{";", "; "},
+		{".", ". "},
+		{"!", "! "},
+		{"?", "? "},
 	}
-	PhraseList := []rune(phrase)
-	for j := 0; j < len(PhraseList); j++ {
-		for k := 0; k < len(listOfPunct); k++ {
-			if PhraseList[j] == listOfPunct[k] {
-				if PhraseList[j-1] == ' ' {
-					RuneList = append(RuneList, '#')
-					RuneList = append(RuneList, listOfPunct[k])
-					RuneList = append(RuneList, ' ')
-				}
-			} else {
-				RuneList = append(RuneList, PhraseList[j])
-			}
-		}
+
+	for _, f := range fixes {
+		text = strings.Replace(text, f.from, f.to, -1)
 	}
-	return RuneList
-} */
-/*
+
+	return strings.TrimSpace(text)
+}
+
 func displayResult() {
 	list := pronounCorrector()
-	for i := 0; i < len(list); i++ {
-		fmt.Printf("%v ", string(list[i]))
-	}
-	fmt.Println()
+	result := strings.Join(list, " ")
+	result = FixPunctuationSpacing(result)
+	fmt.Println(result)
 }
 
 func main() {
 	displayResult()
-}
-*/
-
-/* package main
-
-import (
-	"fmt"
-	"strings"
-) */
-
-/* func main() {
-	// Exemple de texte à traiter
-	texte := "If I make (cap , 3) you breakfast in BED (low) (cap). just say thank you inst (cap) ead of:how (cap) did you get an high level my house (up, 2 ) ? This is so exciting (up, 4)."
-
-	// On cherche la position du mot "cap" entre parenthèses
-	pos := strings.Index(texte, "(cap)")
-
-	// Si le mot est trouvé, on vérifie s'il y a un point juste après
-	if pos != -1 {
-		// On extrait le caractère après le mot "cap"
-		car := texte[pos+5 : pos+6]
-
-		// Si c'est un point, on ajoute un espace entre le mot et le point
-		if car == "." {
-			texte = texte[:pos+5] + " " + texte[pos+5:]
-		}
-	}
-
-	// On affiche le texte modifié
-	fmt.Println(texte)
-} */
-/*
-package main
-
-import (
-	"fmt"
-	"strings"
-)
-
-func main() {
-	// Exemple de texte à traiter
-	texte := "Je peux (cap). compter jusqu'à (cap, 1000)."
-
-	// On cherche la position du mot "cap" entre parenthèses
-	pos := strings.Index(texte, "(cap")
-
-	// Si le mot est trouvé, on vérifie s'il y a un nombre juste après
-	if pos != -1 {
-		// On extrait la partie du texte après le mot "cap"
-		suffixe := texte[pos+4:]
-
-		// On cherche la position de la parenthèse fermante
-		end := strings.Index(suffixe, ")")
-
-		// Si la parenthèse est trouvée, on extrait le nombre entre les virgules
-		if end != -1 {
-			texte = texte[:pos+4] + " " + texte[pos+4:]
-		}
-	}
-
-	// On affiche le texte modifié
-	fmt.Println(texte)
-}
-*/
-package main
-
-import (
-	"fmt"
-	"regexp"
-	"strings"
-)
-
-func main() {
-	// Exemple de texte à traiter
-	texte := "Je suis (cap,3.14)able de faire du code en Go."
-
-	// On crée une expression régulière pour trouver le mot "cap" suivi d'un nombre entre parenthèses
-	re := regexp.MustCompile(`\(cap,[0-9.]+\)`)
-
-	// On cherche la première occurrence de l'expression dans le texte
-	match := re.FindString(texte)
-
-	// Si on trouve une occurrence, on vérifie s'il y a un point juste après
-	if match != "" {
-		// On extrait le caractère après l'occurrence
-		car := texte[len(match) : len(match)+1]
-
-		// Si c'est un point, on ajoute un espace entre l'occurrence et le point
-		if car == "." {
-			texte = strings.Replace(texte, match+".", match+" .", 1)
-		}
-	}
-
-	// On affiche le texte modifié
-	fmt.Println(texte)
 }
