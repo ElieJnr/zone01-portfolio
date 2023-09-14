@@ -6,6 +6,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 func Convert(m string, b int) int64 {
@@ -14,6 +15,24 @@ func Convert(m string, b int) int64 {
 		os.Exit(0)
 	}
 	return dec
+}
+func Capitalize(s string) string {
+	ns := strings.ToLower(s)
+	str := []byte(ns)
+	capitalizeNext := true
+	for i := 0; i < len(str); i++ {
+		if capitalizeNext && ((str[i] >= 'a' && str[i] <= 'z') || (str[i] >= 'A' && str[i] <= 'Z')) || str[i] >= '0' && str[i] <= '9' {
+			if str[i] >= 'a' && str[i] <= 'z' {
+				str[i] -= 32
+			}
+			capitalizeNext = false
+		} else if !((str[i] >= 'a' && str[i] <= 'z') || (str[i] >= 'A' && str[i] <= 'Z')) {
+			capitalizeNext = true
+		} else if str[i] >= 'A' && str[i] <= 'Z' {
+			str[i] += 32
+		}
+	}
+	return string(str)
 }
 
 func execute(s string, m string) string {
@@ -26,7 +45,7 @@ func execute(s string, m string) string {
 	} else if s == "low" {
 		return strings.ToLower(m)
 	} else if s == "cap" {
-		return strings.ToTitle(m)
+		return Capitalize(m)
 	}
 	return "nil"
 }
@@ -79,16 +98,16 @@ func FindWord() []string {
 		word := originalList[i]
 		if strings.HasPrefix(word, "(") && strings.Contains(word, ",") {
 			nbr := Atoi(originalList[i+1])
-			cmd := TakeKeywords(word)
+			keyword := TakeKeywords(word)
 
 			for t := 0; t < nbr && i-1-t >= 0; t++ {
-				resultList[len(resultList)-1-t] = execute(cmd, resultList[len(resultList)-1-t])
+				resultList[len(resultList)-1-t] = execute(keyword, resultList[len(resultList)-1-t])
 			}
 			i += 2
 		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(strings.TrimRight(word, ".,;:!?"), ")") {
-			cmd := TakeKeywords(strings.TrimRight(word, ".,;:!?"))
+			keyword := TakeKeywords(strings.TrimRight(word, ".,;:!?"))
 			if len(resultList) > 0 {
-				resultList[len(resultList)-1] = execute(cmd, resultList[len(resultList)-1])
+				resultList[len(resultList)-1] = execute(keyword, resultList[len(resultList)-1])
 			}
 			i++
 		} else {
@@ -102,12 +121,17 @@ func FindWord() []string {
 
 func pronounCorrector() []string {
 	list := FindWord()
-	voyelles := []rune{'a', 'A', 'e', 'E', 'i', 'I', 'o', 'O', 'u', 'U', 'y', 'Y'}
 	for i, v := range list {
 		if v == "a" || v == "A" || v == "an" || v == "An" {
-			for j := 0; j < len(voyelles); j++ {
-				if strings.HasPrefix(list[i+1], string(voyelles[j])) {
-					list[i] = v + "n"
+			if len(list[i+1]) > 0 && isVowel(rune(list[i+1][0])) {
+				if unicode.IsUpper(rune(v[0])) {
+					list[i] = "An"
+				} else {
+					list[i] = "an"
+				}
+			} else {
+				if unicode.IsUpper(rune(v[0])) {
+					list[i] = "A"
 				} else {
 					list[i] = "a"
 				}
@@ -115,6 +139,11 @@ func pronounCorrector() []string {
 		}
 	}
 	return list
+}
+
+func isVowel(ch rune) bool {
+	voyelles := "aeiouAEIOU"
+	return strings.ContainsRune(voyelles, ch)
 }
 
 func FixPonctuation(text string) string {
@@ -134,6 +163,8 @@ func FixPonctuation(text string) string {
 		{" .", ". "},
 		{" !", "! "},
 		{" ?", "? "},
+		{" )", ")"},
+		{"( ", "("},
 	}
 
 	for _, f := range fixes {
