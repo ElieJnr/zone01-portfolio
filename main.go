@@ -40,28 +40,25 @@ func ReceiveText() string {
 	if err != nil {
 		log.Fatal(err)
 	}
-	return string(data)
+	texte := FixPonctuation(string(data))
+	return texte
 }
 
 func IsolateKeyword() string {
 	texte := ReceiveText()
-	keyword := []string{"(cap)", "(up)", "(low)", "(hex)", "(bin)"}
+	var result string
 
-	for i := 0; i < len(texte); {
-		found := false
-		for j := 0; j < len(keyword); j++ {
-			if i+len(keyword[j]) <= len(texte) && texte[i:i+len(keyword[j])] == keyword[j] {
-				texte = texte[:i+len(keyword[j])] + " " + texte[i+len(keyword[j]):]
-				i += len(keyword[j]) + 1
-				found = true
-				break
-			}
+	for i := 0; i < len(texte); i++ {
+		if texte[i] == '(' && i != 0 && texte[i-1] != ' ' {
+			result += " "
 		}
-		if !found {
-			i++
+		result += string(texte[i])
+		if texte[i] == ')' && i < len(texte)-1 && texte[i+1] != ' ' {
+			result += " "
 		}
 	}
-	return texte
+
+	return result
 }
 func Atoi(str string) int {
 	var nb int
@@ -120,7 +117,7 @@ func pronounCorrector() []string {
 	return list
 }
 
-func FixPunctuationSpacing(text string) string {
+func FixPonctuation(text string) string {
 	fixes := []struct {
 		from string
 		to   string
@@ -131,6 +128,12 @@ func FixPunctuationSpacing(text string) string {
 		{".", ". "},
 		{"!", "! "},
 		{"?", "? "},
+		{" :", ": "},
+		{" ,", ", "},
+		{" ;", "; "},
+		{" .", ". "},
+		{" !", "! "},
+		{" ?", "? "},
 	}
 
 	for _, f := range fixes {
@@ -139,11 +142,15 @@ func FixPunctuationSpacing(text string) string {
 
 	return strings.TrimSpace(text)
 }
-
+func FinalCorrect(s string) string {
+	list := strings.Fields(s)
+	return strings.Join(list, " ")
+}
 func displayResult() {
 	list := pronounCorrector()
 	result := strings.Join(list, " ")
-	result = FixPunctuationSpacing(result)
+	result = FixPonctuation(result)
+	result = FinalCorrect(result)
 	fmt.Println(result)
 }
 
