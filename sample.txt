@@ -1,1 +1,1 @@
-(up   ) an elephant,,, raised by a lion but finally(low)?  ! the lion eat them(low,5) (cap, 5) true  (cap) (up) (low) (up
+(up)

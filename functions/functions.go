@@ -91,11 +91,13 @@ func Atoi(str string) int {
 	}
 	return nb
 }
-
-func FindWord() []string {
+func OriginalList() []string {
 	originalList := strings.Fields(IsolateKeyword(os.Args[1]))
-	resultList := make([]string, 0, len(originalList))
+	return originalList
+}
 
+func FindWord(originalList []string) []string {
+	resultList := make([]string, 0, len(originalList))
 	i := 0
 	for i < len(originalList) {
 		word := originalList[i]
@@ -110,8 +112,12 @@ func FindWord() []string {
 			keyword := TakeKeywords(word)
 			switch keyword {
 			case "up", "low", "cap":
-				for t := 0; t < nbr && i-1-t >= 0; t++ {
-					if nbr < i {
+				if nbr <= i {
+					for t := 0; t < nbr && i-1-t >= 0; t++ {
+						resultList[len(resultList)-1-t] = execute(keyword, resultList[len(resultList)-1-t])
+					}
+				} else if nbr > i {
+					for t := 0; t < i && i-1-t >= 0; t++ {
 						resultList[len(resultList)-1-t] = execute(keyword, resultList[len(resultList)-1-t])
 					}
 				}
@@ -124,8 +130,13 @@ func FindWord() []string {
 			keyword := TakeKeywords(word)
 			resultList[len(resultList)-1] = execute(keyword, resultList[len(resultList)-1])
 			i++
-		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(word, ")") && i == 0 {
-			resultList = append(resultList, "")
+		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(word, ")") {
+			keyword := TakeKeywords(word)
+			if word == "up" {
+				resultList = append(resultList, "")
+			} else if word != "up" {
+				resultList = append(resultList, keyword)
+			}
 			i++
 		} else {
 			resultList = append(resultList, word)
@@ -142,7 +153,7 @@ func Checker(s string) bool {
 }
 
 func PronounCorrector() []string {
-	list := FindWord()
+	list := FindWord(OriginalList())
 	for i, v := range list {
 		if (v == "a" || v == "A" || v == "an" || v == "An") && i != len(list)-1 {
 			if len(list[i+1]) > 0 && IsVowel(rune(list[i+1][0])) && i != len(list) {
@@ -214,6 +225,7 @@ func FinalCorrect(s string) string {
 	}
 	return strings.TrimSpace(s)
 }
+
 func DisplayResult() string {
 	list := PronounCorrector()
 	result := strings.Join(list, " ")
@@ -222,11 +234,22 @@ func DisplayResult() string {
 	result = strings.Join(tab, " ")
 	result = FixPonctuation(result)
 	list0 := strings.Fields(result)
-	result = strings.Join(list0, " ")
+	result = strings.Join(FindWord(list0), " ")
 	result = FinalCorrect(result)
+
 	return result
 }
 
+/*
+	 unc FixMark(s string) string {
+		list := strings.Fields(s)
+		for i := 0; i < len(list); i++ {
+			if strings.Contains(list[i], "'") {
+
+			}
+		}
+	}
+*/
 func WriteResultToFile(filename string, content string) error {
 	file, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
 	if err != nil {
