@@ -35,7 +35,7 @@ func Capitalize(s string) string {
 	return string(str)
 }
 
-func Execute(s string, m string) string {
+func execute(s string, m string) string {
 	var r string
 	if s == "hex" {
 		r = strconv.Itoa(int(Convert(m, 16)))
@@ -112,7 +112,7 @@ func FindWord() []string {
 			case "up", "low", "cap":
 				for t := 0; t < nbr && i-1-t >= 0; t++ {
 					if nbr < i {
-						resultList[len(resultList)-1-t] = Execute(keyword, resultList[len(resultList)-1-t])
+						resultList[len(resultList)-1-t] = execute(keyword, resultList[len(resultList)-1-t])
 					}
 				}
 				i += 2
@@ -122,7 +122,7 @@ func FindWord() []string {
 			}
 		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(word, ")") && i != 0 {
 			keyword := TakeKeywords(word)
-			resultList[len(resultList)-1] = Execute(keyword, resultList[len(resultList)-1])
+			resultList[len(resultList)-1] = execute(keyword, resultList[len(resultList)-1])
 			i++
 		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(word, ")") && i == 0 {
 			resultList = append(resultList, "")
@@ -194,8 +194,10 @@ func FixPonctuation(text string) string {
 	}
 	punctuations := []string{".", ",", ":", ";", "!", "?"}
 	for _, punct := range punctuations {
-		for strings.Contains(text, punct+" "+punct) {
-			text = strings.Replace(text, punct+" "+punct, punct+punct, -1)
+		for _, v := range punctuations {
+			for strings.Contains(text, punct+" "+v) {
+				text = strings.Replace(text, punct+" "+v, punct+v, -1)
+			}
 		}
 	}
 	return strings.TrimSpace(text)
@@ -204,8 +206,10 @@ func FixPonctuation(text string) string {
 func FinalCorrect(s string) string {
 	punctuations := []string{".", ",", ":", ";", "!", "?"}
 	for _, punct := range punctuations {
-		for strings.Contains(s, punct+" "+punct) {
-			s = strings.Replace(s, punct+" "+punct, punct+punct, -1)
+		for _, v := range punctuations {
+			for strings.Contains(s, punct+" "+v) {
+				s = strings.Replace(s, punct+" "+v, punct+v, -1)
+			}
 		}
 	}
 	return strings.TrimSpace(s)

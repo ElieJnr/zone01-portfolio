@@ -1,7 +1,7 @@
 package main
 
 import (
-	"functions/functions"
+	"go-reloaded/functions"
 	"log"
 )
 
