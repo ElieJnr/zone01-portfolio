@@ -1,10 +1,13 @@
 package main
 
-import "log"
+import (
+	"functions/functions"
+	"log"
+)
 
 func main() {
-	result := DisplayResult()
-	err := WriteResultToFile("result.txt", result+"\n")
+	result := functions.DisplayResult()
+	err := functions.WriteResultToFile("result.txt", result+"\n")
 	if err != nil {
 		log.Fatalf("Erreur lors de l'écriture dans le fichier: %v", err)
 	}
