@@ -1,10 +1,9 @@
-package functions
+package main
 
 import (
-	"errors"
-	"fmt"
 	"log"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"unicode"
@@ -94,47 +93,59 @@ func Atoi(str string) int {
 }
 
 func FindWord() []string {
-	if len(os.Args) > 2 {
-		fmt.Println(errors.New("ERROR: Too many Arguments"))
-		os.Exit(0)
-	}
 	originalList := strings.Fields(IsolateKeyword(os.Args[1]))
 	resultList := make([]string, 0, len(originalList))
 
 	i := 0
 	for i < len(originalList) {
 		word := originalList[i]
-		if strings.HasPrefix(word, "(") && strings.Contains(word, ",") {
-			nbr := Atoi(originalList[i+1])
+		if strings.HasPrefix(word, "(") && i+1 < len(originalList) && strings.Contains(word, ",") {
+			var nbr int
+			if Checker(originalList[i+1]) {
+				nbr = Atoi(originalList[i+1])
+			} else {
+				resultList = append(resultList, word)
+				resultList = append(resultList, originalList[i+1])
+			}
 			keyword := TakeKeywords(word)
 			switch keyword {
-			case "hex", "bin", "up", "low", "cap":
+			case "up", "low", "cap":
 				for t := 0; t < nbr && i-1-t >= 0; t++ {
-					resultList[len(resultList)-1-t] = execute(keyword, resultList[len(resultList)-1-t])
+					if nbr < i {
+						resultList[len(resultList)-1-t] = execute(keyword, resultList[len(resultList)-1-t])
+					}
 				}
 				i += 2
 			default:
 				resultList = append(resultList, word)
 				i++
 			}
-		} else if strings.HasPrefix(word, "(") {
-			resultList = append(resultList, word)
+		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(word, ")") && i != 0 {
+			keyword := TakeKeywords(word)
+			resultList[len(resultList)-1] = execute(keyword, resultList[len(resultList)-1])
+			i++
+		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(word, ")") && i == 0 {
+			resultList = append(resultList, "")
 			i++
 		} else {
 			resultList = append(resultList, word)
 			i++
-			continue
 		}
 	}
 
 	return resultList
 }
 
-func pronounCorrector() []string {
+func Checker(s string) bool {
+	re := regexp.MustCompile(`^[0-9]+\)$`)
+	return re.MatchString(s)
+}
+
+func PronounCorrector() []string {
 	list := FindWord()
 	for i, v := range list {
-		if v == "a" || v == "A" || v == "an" || v == "An" {
-			if len(list[i+1]) > 0 && isVowel(rune(list[i+1][0])) && i != len(list) {
+		if (v == "a" || v == "A" || v == "an" || v == "An") && i != len(list)-1 {
+			if len(list[i+1]) > 0 && IsVowel(rune(list[i+1][0])) && i != len(list) {
 				if unicode.IsUpper(rune(v[0])) {
 					list[i] = "An"
 				} else {
@@ -152,31 +163,72 @@ func pronounCorrector() []string {
 	return list
 }
 
-func isVowel(ch rune) bool {
+func IsVowel(ch rune) bool {
 	voyelles := "aeiouAEIOU"
 	return strings.ContainsRune(voyelles, ch)
 }
 
 func FixPonctuation(text string) string {
-	for i := 0; i < len(texte); i++ {
-		for j := 0; j < len(TabPunct); j++ {
+	fixes := []struct {
+		from string
+		to   string
+	}{
+		{":", ": "},
+		{",", ", "},
+		{";", "; "},
+		{".", ". "},
+		{"!", "! "},
+		{"?", "? "},
+		{" :", ": "},
+		{" ,", ", "},
+		{" ;", "; "},
+		{" .", ". "},
+		{" !", "! "},
+		{" ?", "? "},
+		{" )", ")"},
+		{"( ", "("},
+	}
 
+	for _, f := range fixes {
+		text = strings.Replace(text, f.from, f.to, -1)
+	}
+	punctuations := []string{".", ",", ":", ";", "!", "?"}
+	for _, punct := range punctuations {
+		for strings.Contains(text, punct+" "+punct) {
+			text = strings.Replace(text, punct+" "+punct, punct+punct, -1)
 		}
 	}
+	return strings.TrimSpace(text)
 }
+
 func FinalCorrect(s string) string {
-	list := strings.Fields(s)
-	return strings.Join(list, " ")
+	punctuations := []string{".", ",", ":", ";", "!", "?"}
+	for _, punct := range punctuations {
+		for strings.Contains(s, punct+" "+punct) {
+			s = strings.Replace(s, punct+" "+punct, punct+punct, -1)
+		}
+	}
+	return strings.TrimSpace(s)
 }
-func displayResult() string {
-	list := pronounCorrector()
+func DisplayResult() string {
+	list := PronounCorrector()
 	result := strings.Join(list, " ")
 	result = FixPonctuation(result)
+	tab := strings.Fields(result)
+	result = strings.Join(tab, " ")
+	result = FixPonctuation(result)
+	list0 := strings.Fields(result)
+	result = strings.Join(list0, " ")
 	result = FinalCorrect(result)
 	return result
 }
 
-func main() {
-	result := displayResult()
-	fmt.Println(result)
+func WriteResultToFile(filename string, content string) error {
+	file, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	_, err = file.WriteString(content)
+	return err
 }
