@@ -130,12 +130,12 @@ func FindWord(originalList []string) []string {
 			keyword := TakeKeywords(word)
 			resultList[len(resultList)-1] = execute(keyword, resultList[len(resultList)-1])
 			i++
-		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(word, ")") {
-			keyword := TakeKeywords(word)
-			if word == "up" {
+		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(word, ")") && i == 0 {
+			switch word {
+			case "(up)", "(low)", "(cap)", "(hex)", "(bin)":
 				resultList = append(resultList, "")
-			} else if word != "up" {
-				resultList = append(resultList, keyword)
+			default:
+				resultList = append(resultList, word)
 			}
 			i++
 		} else {
@@ -143,7 +143,6 @@ func FindWord(originalList []string) []string {
 			i++
 		}
 	}
-
 	return resultList
 }
 
@@ -156,7 +155,7 @@ func PronounCorrector() []string {
 	list := FindWord(OriginalList())
 	for i, v := range list {
 		if (v == "a" || v == "A" || v == "an" || v == "An") && i != len(list)-1 {
-			if len(list[i+1]) > 0 && IsVowel(rune(list[i+1][0])) && i != len(list) {
+			if (len(list[i+1]) > 0 && i != len(list)) && (IsVowel(rune(list[i+1][0])) || SilentH(list[i+1])) {
 				if unicode.IsUpper(rune(v[0])) {
 					list[i] = "An"
 				} else {
@@ -177,6 +176,15 @@ func PronounCorrector() []string {
 func IsVowel(ch rune) bool {
 	voyelles := "aeiouAEIOU"
 	return strings.ContainsRune(voyelles, ch)
+}
+func SilentH(s string) bool {
+	list := []string{"her", "heir", "hon", "hour"}
+	for i := 0; i < len(list); i++ {
+		if strings.HasPrefix(strings.ToLower(s), list[i]) {
+			return true
+		}
+	}
+	return false
 }
 
 func FixPonctuation(text string) string {
@@ -240,16 +248,10 @@ func DisplayResult() string {
 	return result
 }
 
-/*
-	 unc FixMark(s string) string {
-		list := strings.Fields(s)
-		for i := 0; i < len(list); i++ {
-			if strings.Contains(list[i], "'") {
+func Affichage(s string) string {
+	return DisplayResult()
+}
 
-			}
-		}
-	}
-*/
 func WriteResultToFile(filename string, content string) error {
 	file, err := os.OpenFile(filename, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
 	if err != nil {
