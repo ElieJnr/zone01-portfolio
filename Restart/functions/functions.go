@@ -1,7 +1,6 @@
 package functions
 
 import (
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -92,7 +91,17 @@ func FindWord(originalList []string) []string {
 			}
 		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(word, ")") && i != 0 {
 			keyword := TakeKeywords(word)
-			resultList[len(resultList)-1] = execute(keyword, resultList[len(resultList)-1])
+			switch keyword {
+			case "hex", "bin":
+				resultat := execute(keyword, resultList[len(resultList)-1])
+				if resultat == "0" {
+					resultList[len(resultList)-1] = ""
+				} else {
+					resultList[len(resultList)-1] = execute(keyword, resultList[len(resultList)-1])
+				}
+			default:
+				resultList[len(resultList)-1] = execute(keyword, resultList[len(resultList)-1])
+			}
 			i++
 		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(word, ")") && i == 0 {
 			switch word {
@@ -127,10 +136,7 @@ func execute(s string, m string) string {
 	return r
 }
 func Convert(m string, b int) int64 {
-	dec, err := strconv.ParseInt(m, b, 64)
-	if err != nil {
-		os.Exit(0)
-	}
+	dec, _ := strconv.ParseInt(m, b, 64)
 	return dec
 }
 func Capitalize(s string) string {
@@ -217,7 +223,6 @@ func Execute(s string) string {
 	s = IsolateKeyword(s)
 	originallist := OriginalList(s)
 	originallist = PronounCorrector(originallist)
-	s = ""
 	s = strings.Join(originallist, " ")
 	s = FixPonctuation(s)
 	tab := strings.Fields(s)
