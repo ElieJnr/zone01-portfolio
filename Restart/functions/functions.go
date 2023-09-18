@@ -99,8 +99,10 @@ func FindWord(originalList []string) []string {
 				} else {
 					resultList[len(resultList)-1] = execute(keyword, resultList[len(resultList)-1])
 				}
-			default:
+			case "low", "up", "cap":
 				resultList[len(resultList)-1] = execute(keyword, resultList[len(resultList)-1])
+			default:
+				resultList = append(resultList, word)
 			}
 			i++
 		} else if strings.HasPrefix(word, "(") && strings.HasSuffix(word, ")") && i == 0 {
@@ -218,6 +220,59 @@ func FinalCorrect(s string) string {
 	}
 	return strings.TrimSpace(s)
 }
+func Apostrophe(s string) string {
+	WordList := strings.Fields(s)
+	var result []string
+	i := 0
+	for i < len(WordList) {
+		if WordList[i] == "'" {
+			// Attach to the preceding word if available
+			if i > 0 && len(result) > 0 {
+				result[len(result)-1] += WordList[i]
+			}
+
+			// Attach to the following word if available
+			if i < len(WordList)-1 && WordList[i+1] != "'" {
+				result = append(result, WordList[i]+WordList[i+1])
+				i += 2
+				continue
+			}
+		} else {
+			result = append(result, WordList[i])
+		}
+		i++
+	}
+
+	return strings.Join(result, " ")
+}
+
+func Correct(s string) string {
+	list := strings.Fields(s)
+	for i, v := range list {
+		if strings.HasPrefix(v, "''") || strings.HasSuffix(v, "''") {
+			list[i] = strings.Replace(v, "''", "'", -1)
+		}
+		if strings.HasPrefix(v, "'") && !strings.HasSuffix(v, "'") && i+1 != len(list) {
+			if !strings.HasSuffix(list[i+1], "'") {
+				list[i] = strings.TrimPrefix(v, "'")
+			}
+		}
+		if strings.HasSuffix(v, "'") && !strings.HasPrefix(v, "'") && i != 0 {
+			if !strings.HasPrefix(list[i-1], "'") {
+				list[i] = strings.TrimSuffix(v, "'")
+			}
+		}
+		if strings.HasSuffix(v, "'") && !strings.HasPrefix(v, "'") && i == 0 {
+			list[i] = strings.TrimSuffix(v, "'")
+		}
+	}
+	return strings.Join(list, " ")
+}
+func CorrectApostrophe(s string) string {
+	s = Apostrophe(s)
+	s = Correct(s)
+	return s
+}
 func Execute(s string) string {
 	s = FixPonctuation(s)
 	s = IsolateKeyword(s)
@@ -235,5 +290,6 @@ func Execute(s string) string {
 	tab = strings.Fields(s)
 	s = strings.Join(FindWord(tab), " ")
 	result := FinalCorrect(s)
+	result = CorrectApostrophe(result)
 	return result
 }

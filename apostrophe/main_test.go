@@ -11,7 +11,7 @@ func TestApostrophe(t *testing.T) {
 		expected string
 	}{
 		{
-			input:    "a' Sidy '",
+			input:    "a ' Sidy '",
 			expected: "a 'Sidy'",
 		},
 		{
@@ -35,13 +35,13 @@ func TestApostrophe(t *testing.T) {
 			expected: "It's 'amazing'",
 		},
 		{
-			input:    "It's 'amazing'",
+			input:    "It's 'amazing '",
 			expected: "It's 'amazing'",
 		},
 	}
 
 	for _, test := range tests {
-		if output := Apostrophe(test.input); output != test.expected {
+		if output := CorrectApostrophe(test.input); output != test.expected {
 			t.Errorf("❌Fail")
 		} else {
 			fmt.Println("✅Pass")

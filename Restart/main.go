@@ -6,7 +6,8 @@ import (
 )
 
 func main() {
-	texte := "(cap)(up)(low)(cap)(bin)abc(cap)y,cde(up);FGH(low);1E(hex)iunn.zrofizef,zonv!11(bin)?TGJ YHH jBH(cap, 2)"
+	texte := "hello there try(up),"
 	result := functions.Execute(texte)
+	fmt.Println(4 % 2)
 	fmt.Println(result)
 }

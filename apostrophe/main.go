@@ -3,30 +3,43 @@ package main
 import (
 	"fmt"
 	"strings"
+	"unicode"
 )
 
-func Apostrophe(s string) string {
-	WordList := strings.Fields(s)
-	var result string
-	insideQuotes := false
-
-	for _, v := range WordList {
-		if strings.HasPrefix(v, "'") {
-			insideQuotes = !insideQuotes
-		}
-
-		if insideQuotes || strings.HasPrefix(v, "'") || strings.HasSuffix(v, "'") {
-			result += v + " "
+func processInput(words []string) string {
+	count := 0
+	str := strings.Join(words, " ")
+	for i, char := range str {
+		if char == '\'' {
+			if i+1 < len(str) && i != 0 && !unicode.IsLetter(rune(str[i-1])) && !unicode.IsLetter(rune(str[i+1])) {
+				count++
+				fmt.Println(count)
+				if count%2 != 0 {
+					if !unicode.IsSpace(rune(str[i+1])) {
+						str = string(str[:i-2]) + "'" + string(str[i+1:])
+					} else {
+						str = string(str[:i-1]) + " " + "'" + string(str[i+2:])
+					}
+					continue
+				}
+				if count%2 == 0 {
+					fmt.Println(count)
+					if !unicode.IsSpace(rune(str[i+1])) {
+						str = string(str[:i-2]) + "'" + " " + string(str[i+1:])
+					} else {
+						str = string(str[:i-1]) + "'" + " " + string(str[i+2:])
+					}
+					continue
+				}
+			}
 		}
 	}
-	result = strings.TrimSpace(result)
 
-	fmt.Println(result)
-	return result
+	return str
 }
 
 func main() {
-	sentence := "I'am a 'test' ' test '"
-	//expected : "'test' ' test '"
-	Apostrophe(sentence)
+	input := []string{"je", "n'élève", "pas", "'de", "mouton", "'", "depuis"}
+	result := processInput(input)
+	fmt.Println(result)
 }
