@@ -22,13 +22,12 @@ func Apostrophe(str string) string {
 			}
 		}
 	}
-	fmt.Println(count)
 	return str
 }
 
-/* func main() {
-	input := "'"
+func main() {
+	input := "'je cite ' la citation d'un   auteur inconnue qui cite ' une autre citation ' '"
 	//word=je n'eleve 'pas' ' de ' 'mouton ' depuis
 	result := Apostrophe(input)
 	fmt.Println(result)
-} */
+}
