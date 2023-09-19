@@ -6,8 +6,7 @@ import (
 )
 
 func main() {
-	texte := "hello there try(up),"
+	texte := "(A(hex)(bin))"
 	result := functions.Execute(texte)
-	fmt.Println(4 % 2)
 	fmt.Println(result)
 }

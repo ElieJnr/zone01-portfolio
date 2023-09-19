@@ -291,5 +291,6 @@ func Execute(s string) string {
 	s = strings.Join(FindWord(tab), " ")
 	result := FinalCorrect(s)
 	result = CorrectApostrophe(result)
+	result = FixPonctuation(result)
 	return result
 }

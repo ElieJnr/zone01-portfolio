@@ -41,7 +41,7 @@ func TestApostrophe(t *testing.T) {
 	}
 
 	for _, test := range tests {
-		if output := CorrectApostrophe(test.input); output != test.expected {
+		if output := Apostrophe(test.input); output != test.expected {
 			t.Errorf("❌Fail")
 		} else {
 			fmt.Println("✅Pass")
