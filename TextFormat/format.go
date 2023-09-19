@@ -29,7 +29,7 @@ func FixPonctuation(s string) string {
 	for _, f := range fixes {
 		s = strings.Replace(s, f.from, f.to, -1)
 	}
-	punctuations := []string{".", ",", ":", ";", "!", "?"}
+	punctuations := []string{".", ",", ":", ";", "!", "?", ")"}
 	for _, punct := range punctuations {
 		for _, v := range punctuations {
 			for strings.Contains(s, punct+" "+v) {
@@ -94,7 +94,7 @@ func SilentH(s string) bool {
 }
 
 func FinalCorrect(s string) string {
-	punctuations := []string{".", ",", ":", ";", "!", "?"}
+	punctuations := []string{".", ",", ":", ";", "!", "?", ")", "'"}
 	for _, punct := range punctuations {
 		for _, v := range punctuations {
 			for strings.Contains(s, punct+" "+v) {

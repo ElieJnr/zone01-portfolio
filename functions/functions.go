@@ -2,6 +2,7 @@ package functions
 
 import (
 	formattage "go-reloaded/TextFormat"
+	"go-reloaded/apostrophe"
 	"regexp"
 	"strconv"
 	"strings"
@@ -136,5 +137,8 @@ func Execute(s string) string {
 	s = strings.Join(ProcessWord(tab), " ")
 	result := formattage.FinalCorrect(s)
 	result = formattage.FixPonctuation(result)
+	result = apostrophe.Apostrophe(result)
+	result = strings.Join(formattage.ExecuteFormat(result), " ")
+	result = formattage.FinalCorrect(result)
 	return result
 }

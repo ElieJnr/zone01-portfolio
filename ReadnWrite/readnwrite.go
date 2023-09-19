@@ -2,6 +2,7 @@ package readnwrite
 
 import (
 	"fmt"
+	"go-reloaded/apostrophe"
 	"log"
 	"os"
 )
@@ -22,8 +23,8 @@ func WriteToFile(s string) {
 		return
 	}
 	defer file.Close()
-	
-	_, err = file.WriteString(s + "\n")
+
+	_, err = file.WriteString(apostrophe.Apostrophe(s + "\n"))
 	if err != nil {
 		fmt.Printf("Erreur lors de l'écriture dans le fichier : %s\n", err)
 		return
