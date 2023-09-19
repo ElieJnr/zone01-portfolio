@@ -26,7 +26,7 @@ func Apostrophe(str string) []string {
 	fmt.Println(result)
 	return strings.Fields(result)
 }
-func FuckingGood(tab []string) string {
+func CorrectApostrophe(tab []string) string {
 	result := strings.Join(tab, " ")
 	count := 0
 	for i := 0; i < len(result); i++ {
@@ -45,5 +45,5 @@ func FuckingGood(tab []string) string {
 func main() {
 	text := " 'a ''b' "
 	tab := (Apostrophe(text))
-	fmt.Println(FuckingGood(tab))
+	fmt.Println(CorrectApostrophe(tab))
 }
