@@ -1,49 +1,49 @@
-package main
+package apostrophe
 
 import (
-	"fmt"
 	"strings"
 	"unicode"
 )
 
 func Apostrophe(str string) []string {
 	var result string
-	count := 0
 	for i := 0; i < len(str); i++ {
-		if str[i] == 39 && i+1 <= len(str) && i != 0 &&
-			!(unicode.IsLetter(rune(str[i-1])) && unicode.IsLetter(rune(str[i+1]))) &&
-			!(unicode.IsNumber(rune(str[i-1])) && unicode.IsNumber(rune(str[i+1]))) {
-			count++
-			result += " " + string(str[i]) + " "
-		} else if str[i] == 39 && i == 0 {
-			result += " " + string(str[i]) + " "
-		} else if str[i] == 39 && i+1 != len(str)-1 {
-			result += " " + string(str[i]) + " "
-		} else {
+		if str[i] == 39 && i != len(str)-1 && i != 0 {
+			if unicode.IsLetter(rune(str[i-1])) && unicode.IsLetter(rune(str[i+1])) {
+				result += "'"
+			} else {
+				result += " ' "
+			}
+		} else if str[i] != 39 {
 			result += string(str[i])
+		} else if str[i] == 39 && i == 0 {
+			result += " ' "
+		} else if str[i] == 39 && i == len(str)-1 {
+			result += " ' "
 		}
 	}
-	fmt.Println(result)
 	return strings.Fields(result)
 }
+
 func CorrectApostrophe(tab []string) string {
-	result := strings.Join(tab, " ")
-	count := 0
-	for i := 0; i < len(result); i++ {
-		if result[i] == 39 {
+	var count int
+	for i := 0; i < len(tab); i++ {
+		if tab[i] == "'" {
 			count++
-			if count%2 == 1 {
-				result = string(result[:i+1]) + string(result[i+2:])
-			}
-			if count%2 == 0 {
-				result = string(result[:i-1]) + string(result[i:])
+			if count%2 == 1 && i != len(tab)-1 {
+				tab[i+1] = "'" + tab[i+1]
+				tab[i] = ""
+			} else if count%2 == 0 && i > 0 {
+				tab[i-1] = tab[i-1] + "'"
+				tab[i] = ""
 			}
 		}
 	}
-	return result
+	return strings.Join(tab, " ")
 }
-func main() {
-	text := " 'a ''b' "
-	tab := (Apostrophe(text))
-	fmt.Println(CorrectApostrophe(tab))
+
+func ExecuteApostrophe(text string) string {
+	tab := Apostrophe(text)
+	result := CorrectApostrophe(tab)
+	return result
 }

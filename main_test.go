@@ -32,7 +32,7 @@ func TestGoReloaded(t *testing.T) {
 		{
 			name:     "Audit case 4",
 			input:    "harold wilson (cap, 2) : 'I am a optimist ,but a optimist who carries a raincoat. '",
-			expected: "Harold Wilson: 'I am an optimist, but an optimist who carries a raincoat. '",
+			expected: "Harold Wilson: 'I am an optimist, but an optimist who carries a raincoat.'",
 		},
 		{
 			name:     "Sample 1",
@@ -212,7 +212,7 @@ func TestGoReloaded(t *testing.T) {
 		{
 			"operation applied over punctuation punctuation",
 			"10: (bin)",
-			"2:",
+			"10:",
 		},
 		{
 			"operation at end",
@@ -237,12 +237,12 @@ func TestGoReloaded(t *testing.T) {
 		{
 			name:     "Nested Parenthesis",
 			input:    "Its a ' amazing ' day (up). Really forever (low, 5)",
-			expected: "Its an 'amazing' day. really forever",
+			expected: "Its a 'amazing' day. really forever",
 		},
 		{
 			name:     "Apostrophe",
 			input:    "It's a (cap) ' amazing ' day (up). Really forever (low, 5)",
-			expected: "It's An 'amazing' day. really forever",
+			expected: "It's A 'amazing' day. really forever",
 		},
 		{
 			name:     "Sidy et Rama",

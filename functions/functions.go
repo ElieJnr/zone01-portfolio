@@ -137,8 +137,9 @@ func Execute(s string) string {
 	s = strings.Join(ProcessWord(tab), " ")
 	result := formattage.FinalCorrect(s)
 	result = formattage.FixPonctuation(result)
-	result = apostrophe.Apostrophe(result)
 	result = strings.Join(formattage.ExecuteFormat(result), " ")
 	result = formattage.FinalCorrect(result)
+	result = apostrophe.ExecuteApostrophe(result)
+	result = strings.Join(strings.Fields(result), " ")
 	return result
 }

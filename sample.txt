@@ -1,1 +1,1 @@
-'a '' b '
+'It's' 'amazing'
