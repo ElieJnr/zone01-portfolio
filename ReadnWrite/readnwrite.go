@@ -1,31 +1,36 @@
 package readnwrite
 
 import (
+	"bufio"
 	"fmt"
+	"go-reloaded/functions"
 	"log"
 	"os"
 )
 
-func ReadFile(s string) string {
-	data, err := os.ReadFile(s)
+func ReadnWrite(inputFile, outputFile string) {
+	input, err := os.Open(inputFile)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatalf("Error opening input file: %v", err)
 	}
-	return string(data)
-}
+	defer input.Close()
 
-func WriteToFile(s string) {
-
-	file, err := os.Create(os.Args[2])
+	output, err := os.Create(outputFile)
 	if err != nil {
-		fmt.Printf("Erreur lors de la création du fichier : %s\n", err)
-		return
+		log.Fatalf("Error creating output file: %v", err)
 	}
-	defer file.Close()
+	defer output.Close()
 
-	_, err = file.WriteString(s + "\n")
-	if err != nil {
-		fmt.Printf("Erreur lors de l'écriture dans le fichier : %s\n", err)
-		return
+	scanner := bufio.NewScanner(input)
+	for scanner.Scan() {
+		line := scanner.Text()
+		Result := functions.Execute(line)
+		line = functions.Execute(Result)
+		line = functions.Execute(line)
+		fmt.Fprintln(output, line)
+	}
+
+	if err := scanner.Err(); err != nil {
+		log.Fatalf("Error scanning input: %v", err)
 	}
 }

@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	readnwrite "go-reloaded/ReadnWrite"
-	"go-reloaded/functions"
 	"os"
 	"runtime"
 	"strings"
@@ -22,8 +21,5 @@ func main() {
 	if len(os.Args) != 3 {
 		os.Exit(0)
 	}
-	texte := readnwrite.ReadFile(os.Args[1])
-	result := functions.Execute(texte)
-	result = functions.Execute(result)
-	readnwrite.WriteToFile((result))
+	readnwrite.ReadnWrite(os.Args[1], os.Args[2])
 }
