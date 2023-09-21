@@ -1,7 +1,6 @@
 package functions
 
 import (
-	"fmt"
 	formattage "go-reloaded/TextFormat"
 	"go-reloaded/apostrophe"
 	"regexp"
@@ -28,14 +27,14 @@ func ProcessWord(originalList []string) []string {
 			case "up", "low", "cap":
 				if nbr <= i {
 					for t := 0; t < nbr && i-1-t >= 0; t++ {
-						if len(resultList)-1-t > 0 {
+						if len(resultList)-1-t >= 0 {
 							resultList[len(resultList)-1-t] =
 								ApplyTransform(keyword, resultList[len(resultList)-1-t])
 						}
 					}
 				} else if nbr > i {
 					for t := 0; t < i && i-1-t >= 0; t++ {
-						if len(resultList)-1-t > 0 {
+						if len(resultList)-1-t >= 0 {
 							resultList[len(resultList)-1-t] =
 								ApplyTransform(keyword, resultList[len(resultList)-1-t])
 						}
@@ -114,8 +113,7 @@ func Capitalize(s string) string {
 				str[i] -= 32
 			}
 			capitalizeNext = false
-			} else if !((str[i] >= 'a' && str[i] <= 'z') || (str[i] >= 'A' && str[i] <= 'Z')) {
-			fmt.Println(string(str[i]))
+		} else if !((str[i] >= 'a' && str[i] <= 'z') || (str[i] >= 'A' && str[i] <= 'Z')) {
 			capitalizeNext = true
 		} else if str[i] >= 'A' && str[i] <= 'Z' {
 			str[i] += 32
