@@ -1,28 +1,16 @@
 package main
 
 import (
-	"bufio"
-	"log"
-	"os"
+	"character/character"
+	"fmt"
 )
 
-func Data() []string {
-
-	file, err := os.Open("standard.txt")
-	if err != nil {
-		log.Fatal(err)
+func main() {
+	pos := (character.Compare())
+	data := character.Data()
+	for j := 0; j < len(pos); j++ {
+		for i := 0; i < 7; i++ {
+			fmt.Println(data[pos[j]+i])
+		}
 	}
-	defer file.Close()
-	scanner := bufio.NewScanner(file)
-	var lines []string
-	for scanner.Scan() {
-		lines = append(lines, scanner.Text())
-	}
-	if err := scanner.Err(); err != nil {
-		log.Fatal(err)
-	}
-	return lines
-}
-func Compare() string {
-	arguments := []rune(os.Args[1:])
 }

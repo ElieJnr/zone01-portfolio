@@ -1,3 +1,3 @@
-module ascii
+module character
 
 go 1.19
