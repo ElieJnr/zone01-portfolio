@@ -7,7 +7,6 @@ import (
 )
 
 func Data() []string {
-
 	file, err := os.Open("standard.txt")
 	if err != nil {
 		log.Fatal(err)
