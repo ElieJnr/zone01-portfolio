@@ -9,16 +9,21 @@ import (
 
 func main() {
 	Prototype := strings.Split(os.Args[1], "\\"+"n")
-	for k := 0; k < len(Prototype); k++ {
+	debut := 0
+	if Prototype[0] == "" && Prototype[1] == "" {
+		debut = 1
+	}
+	fmt.Println(len(Prototype))
+	for k := debut; k < len(Prototype); k++ {
 		if Prototype[k] != "" {
 			pos := character.Compare(Prototype[k])
 			data := character.Data()
 			const numOfTabs = 8
 			tabs := make([][]string, numOfTabs)
 
-			for offset := 1; offset <= numOfTabs; offset++ {
+			for quavo := 1; quavo <= numOfTabs; quavo++ {
 				for _, p := range pos {
-					tabs[offset-1] = append(tabs[offset-1], data[p+offset])
+					tabs[quavo-1] = append(tabs[quavo-1], data[p+quavo])
 				}
 			}
 
