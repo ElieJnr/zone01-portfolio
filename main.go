@@ -3,14 +3,26 @@ package main
 import (
 	"character/character"
 	"fmt"
+	"os"
+	"strings"
 )
 
 func main() {
-	pos := (character.Compare())
-	data := character.Data()
-	for j := 0; j < len(pos); j++ {
-		for i := 0; i < 7; i++ {
-			fmt.Println(data[pos[j]+i])
+	Prototype := strings.Split(os.Args[1], "\\"+"n")
+	for k := 0; k < len(Prototype); k++ {
+		pos := character.Compare(Prototype[k])
+		data := character.Data()
+		const numOfTabs = 8
+		tabs := make([][]string, numOfTabs)
+
+		for offset := 1; offset <= numOfTabs; offset++ {
+			for _, p := range pos {
+				tabs[offset-1] = append(tabs[offset-1], data[p+offset])
+			}
+		}
+
+		for _, tab := range tabs {
+			fmt.Println(strings.Join(tab, ""))
 		}
 	}
 }

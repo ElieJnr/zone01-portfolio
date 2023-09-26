@@ -23,8 +23,8 @@ func Data() []string {
 	}
 	return lines
 }
-func Compare() []int {
-	arguments := []rune(os.Args[1])
+func Compare(s string) []int {
+	arguments := []rune(s)
 	var tab []int
 	for i := 0; i < len(arguments); i++ {
 		if 32 <= arguments[i] && arguments[i] <= 176 {
