@@ -9,7 +9,6 @@ import (
 
 func main() {
 	Prototype := strings.Split(os.Args[1], "\\"+"n")
-	fmt.Println(Prototype)
 	for k := 0; k < len(Prototype); k++ {
 		if Prototype[k] != "" {
 			pos := character.Compare(Prototype[k])
