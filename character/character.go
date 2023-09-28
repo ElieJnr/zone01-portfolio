@@ -2,23 +2,17 @@ package character
 
 import (
 	"bufio"
-	"log"
+	"fmt"
 	"os"
+	"strings"
 )
 
 func Data() []string {
-	file, err := os.Open("standard.txt")
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer file.Close()
+	file, _ := os.Open("standard.txt")
 	scanner := bufio.NewScanner(file)
 	var lines []string
 	for scanner.Scan() {
 		lines = append(lines, scanner.Text())
-	}
-	if err := scanner.Err(); err != nil {
-		log.Fatal(err)
 	}
 	return lines
 }
@@ -26,9 +20,41 @@ func Compare(s string) []int {
 	arguments := []rune(s)
 	var tab []int
 	for i := 0; i < len(arguments); i++ {
-		if 32 <= arguments[i] && arguments[i] <= 176 {
+		if 32 <= arguments[i] && arguments[i] <= 126 {
 			tab = append(tab, ((int(arguments[i]) - 32) * 9))
+		} else {
+			fmt.Println("No authorized character")
+			os.Exit(0)
 		}
 	}
 	return tab
+}
+func Display() {
+	if len(os.Args) == 2 && os.Args[1] != "" {
+		Prototype := strings.Split(os.Args[1], "\\"+"n")
+		debut := 0
+		if Prototype[0] == "" && Prototype[1] == "" {
+			debut = 1
+		}
+		for k := debut; k < len(Prototype); k++ {
+			if Prototype[k] != "" {
+				pos := Compare(Prototype[k])
+				data := Data()
+				const numOfTabs = 8
+				tabs := make([][]string, numOfTabs)
+
+				for quavo := 1; quavo <= numOfTabs; quavo++ {
+					for _, p := range pos {
+						tabs[quavo-1] = append(tabs[quavo-1], data[p+quavo])
+					}
+				}
+
+				for _, tab := range tabs {
+					fmt.Println(strings.Join(tab, ""))
+				}
+			} else {
+				fmt.Println("")
+			}
+		}
+	}
 }
