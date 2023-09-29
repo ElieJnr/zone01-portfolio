@@ -22,7 +22,7 @@ The `character` package provides a set of functions to process and display a spe
    go run . "Your\ntext"
    ```
 
-   Note: If you want to represent a newline, use the `\\n` sequence within your quoted string.
+   Note: If you want to represent a newline, use the `\n` sequence within your quoted string.
 
 3. When the provided string contains unrecognized characters, the program will output "No authorized character" and exit.
 
