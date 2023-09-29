@@ -30,7 +30,6 @@ func Compare(s string) ([]int, string) {
 			return nil, "No authorized character"
 		}
 	}
-	fmt.Println(tab)
 	return tab, ""
 }
 func Display() {
