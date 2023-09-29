@@ -42,7 +42,11 @@ func Display() {
 		}
 		for k := debut; k < len(Prototype); k++ {
 			if Prototype[k] != "" {
-				pos, _ := Compare(Prototype[k])
+				pos, err := Compare(Prototype[k])
+				if err == "No authorized character" {
+					fmt.Println("No authorized character")
+					os.Exit(0)
+				}
 				data := Data()
 				const numOfTabs = 8
 				tabs := make([][]string, numOfTabs)
