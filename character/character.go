@@ -45,10 +45,14 @@ func Display() {
 
 				for quavo := 1; quavo <= numOfTabs; quavo++ {
 					for _, p := range pos {
-						tabs[quavo-1] = append(tabs[quavo-1], data[p+quavo])
+						if p+quavo < len(data) {
+							tabs[quavo-1] = append(tabs[quavo-1], data[p+quavo])
+						} else {
+							fmt.Println("Error: Invalid index when accessing standard.txt data")
+							os.Exit(1)
+						}
 					}
 				}
-
 				for _, tab := range tabs {
 					fmt.Println(strings.Join(tab, ""))
 				}
