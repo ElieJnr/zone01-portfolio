@@ -8,7 +8,11 @@ import (
 )
 
 func Data() []string {
-	file, _ := os.Open("standard.txt")
+	file, err := os.Open("standard.txt")
+	if err != nil {
+		fmt.Println("Error opening standard.txt:", err)
+		os.Exit(1)
+	}
 	scanner := bufio.NewScanner(file)
 	var lines []string
 	for scanner.Scan() {
@@ -16,18 +20,18 @@ func Data() []string {
 	}
 	return lines
 }
-func Compare(s string) []int {
+func Compare(s string) ([]int, string) {
 	arguments := []rune(s)
 	var tab []int
 	for i := 0; i < len(arguments); i++ {
 		if 32 <= arguments[i] && arguments[i] <= 126 {
 			tab = append(tab, ((int(arguments[i]) - 32) * 9))
 		} else {
-			fmt.Println("No authorized character")
-			os.Exit(0)
+			return nil, "No authorized character"
 		}
 	}
-	return tab
+	fmt.Println(tab)
+	return tab, ""
 }
 func Display() {
 	if len(os.Args) == 2 && os.Args[1] != "" {
@@ -38,7 +42,7 @@ func Display() {
 		}
 		for k := debut; k < len(Prototype); k++ {
 			if Prototype[k] != "" {
-				pos := Compare(Prototype[k])
+				pos, _ := Compare(Prototype[k])
 				data := Data()
 				const numOfTabs = 8
 				tabs := make([][]string, numOfTabs)
