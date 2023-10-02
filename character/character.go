@@ -33,11 +33,11 @@ func Compare(s string) ([]int, string) {
 	}
 	return tab, ""
 }
-func Display() []string {
+func Display(s string) []string {
 	count := 0
 	var result []string
 	if len(os.Args) == 2 && os.Args[1] != "" {
-		Prototype := strings.Split(os.Args[1], "\\"+"n")
+		Prototype := strings.Split(s, "\\"+"n")
 		debut := 0
 		if Prototype[0] == "" && Prototype[1] == "" {
 			debut = 1
