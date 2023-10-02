@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -32,7 +33,9 @@ func Compare(s string) ([]int, string) {
 	}
 	return tab, ""
 }
-func Display() {
+func Display() []string {
+	count := 0
+	var result []string
 	if len(os.Args) == 2 && os.Args[1] != "" {
 		Prototype := strings.Split(os.Args[1], "\\"+"n")
 		debut := 0
@@ -61,11 +64,20 @@ func Display() {
 					}
 				}
 				for _, tab := range tabs {
-					fmt.Println(strings.Join(tab, ""))
+					result = append(result, (strings.Join(tab, "")))
+					result = append(result, strconv.Itoa(count))
 				}
 			} else {
-				fmt.Println("")
+				result = append(result, "")
+				result = append(result, strconv.Itoa(count))
 			}
 		}
+	}
+	return result
+}
+func Affichage(s string) {
+	tab := strings.Split(s, "0")
+	for i := 0; i < len(tab)-1; i++ {
+		fmt.Println(tab[i])
 	}
 }
