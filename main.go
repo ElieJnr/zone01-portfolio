@@ -7,6 +7,7 @@ import (
 
 type Resultat struct {
 	Resultat string
+	Content  string
 }
 
 func main() {
@@ -25,6 +26,11 @@ func main() {
 			banner := r.FormValue("bouton")
 			texte := r.FormValue("texte")
 
+			if !IsPrintable(texte) {
+				http.Error(w, "Erreur 400", http.StatusBadRequest)
+				return
+			}
+
 			if len(texte) > 0 {
 
 				t := Finder(texte)
@@ -36,7 +42,7 @@ func main() {
 		}
 
 		render(w, "base", result)
-		
+
 	}
 
 	http.HandleFunc("/", h1)

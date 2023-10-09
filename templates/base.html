@@ -9,6 +9,13 @@
         body{
             background-color: rgb(187, 157, 123);
         }
+        .affichage{
+            overflow: auto;
+            border: solid 2px white;
+            border-radius: 2px;
+            height: 500px;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -18,7 +25,7 @@
     <form action="/ascii-art" method="POST">
         <label for="text">Texte</label> <br>
         <input type="text" id="texte" name="texte" placeholder="Veuillez ecrire quelque chose" required> 
-        <input type="radio" id="standard" name="bouton" value="standard">
+        <input type="radio" id="standard" name="bouton" value="standard"checked>
         <label for="standard">standard</label> <br>
         <input type="radio" id="shadow" name="bouton" value="shadow"> 
         <label for="shadow">shadow</label> <br>
@@ -27,10 +34,14 @@
         <input type="submit" name="soumettre" id="soumettre">
     </form>
 
+    <img src="./poission.jpg" alt="yes">
+    <!-- <a href="./../README.md">README.md</a> -->
+
 </div> <br><br><hr> <br>
 
-<div>
+<div class="affichage">
     <pre>{{.Resultat}}</pre>
+    <pre>{{.README}}</pre>
 </div>
 </body>
 </html>
