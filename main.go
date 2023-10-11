@@ -1,8 +1,10 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
+	"strconv"
 )
 
 type Resultat struct {
@@ -15,7 +17,10 @@ func main() {
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 
 		result := Resultat{}
-        
+		if r.URL.Path != "/" {
+			ErrorHandler(w, r, 404)
+			return
+		}
 		render(w, "home", result)
 
 		// ErrorHandler(w, r)
@@ -25,14 +30,17 @@ func main() {
 	http.HandleFunc("/ascii-art", func(w http.ResponseWriter, r *http.Request) {
 
 		result := Resultat{}
-
+		if r.URL.Path != "/ascii-art" {
+			ErrorHandler(w, r, 404)
+			return
+		}
 		if r.Method == "POST" {
 
 			banner := r.FormValue("bouton")
 			texte := r.FormValue("texte")
 
 			if !IsPrintable(texte) {
-				http.Error(w, "Erreur 400", http.StatusBadRequest)
+				ErrorHandler(w, r, 400)
 				return
 			}
 
@@ -41,7 +49,7 @@ func main() {
 					t := Finder(texte)
 					n := Open_File(banner)
 					if len(n) != 855 {
-						http.Error(w, "error 500", 500)
+						ErrorHandler(w, r, 500)
 						return
 					}
 					result.Resultat = Display(n, t)
@@ -53,14 +61,12 @@ func main() {
 
 		// ErrorHandler(w, r)
 	})
-
+	fmt.Println("Server actually run on : http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 
 }
 
-// func ErrorHandler(w http.ResponseWriter, r *http.Request) {
-// 	if r.URL.Path == "/" || r.URL.Path == "/ascii-art" {
-// 		http.Error(w, "ERROR 404", 404)
-// 		return
-// 	}
-// }
+func ErrorHandler(w http.ResponseWriter, r *http.Request, nb int) {
+	result := Resultat{}
+	render(w, "error"+strconv.Itoa(nb), result)
+}
