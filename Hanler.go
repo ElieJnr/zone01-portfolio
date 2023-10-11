@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 )
@@ -48,6 +49,9 @@ func AsciiPage(w http.ResponseWriter, r *http.Request) {
 				result.Resultat = Display(n, t)
 			}
 		}
+	} else {
+		fmt.Println("NOT a POST Method")
+		return
 	}
 
 	render(w, "base", result)
