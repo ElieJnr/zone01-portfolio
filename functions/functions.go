@@ -28,13 +28,13 @@ func Display(a []string, t [][]int) string {
 	var output bytes.Buffer
 	for _, b := range t {
 		if b[0] == -1 {
-			output.WriteString("\n")
+			output.WriteString("\r\n")
 		} else {
 			for i := 1; i < 9; i++ {
 				for _, j := range b {
 					output.WriteString(a[j+i])
 				}
-				output.WriteString("\n")
+				output.WriteString("\r\n")
 			}
 		}
 	}
@@ -44,7 +44,7 @@ func Display(a []string, t [][]int) string {
 // finder is a function that returns the corresponding lines of each character of the sentence
 // written by the user
 func Finder(str string) (nn [][]int) {
-	t := strings.Split(str, "\\n")
+	t := strings.Split(str, "\r\n")
 	start := 0
 	if t[0] == "" && t[1] == "" {
 		start = 1
@@ -67,7 +67,7 @@ func Finder(str string) (nn [][]int) {
 // this function verify if the sentence written by the user is actually printable in ascii
 func IsPrintable(s string) bool {
 	for _, v := range s {
-		if v < 32 || v > 127 {
+		if (v < 32 || v > 127) && (v != 13 && v != 10) {
 			return false
 		}
 	}

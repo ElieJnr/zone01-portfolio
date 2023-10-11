@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
-    <link rel="stylesheet" href="style.css">
     <title>Ascii Art Web</title>
     <style>
         .affichage{
@@ -38,9 +37,10 @@
 <body>
     <title>Ascii Art Web</title>
     <div>
-
-    <form action="/ascii-art" method="POST">
-        <input type="text" id="texte" name="texte" placeholder="Veuillez ecrire quelque chose" required> 
+        <form action="/ascii-art" method="POST">
+            <!-- <input type="text" id="texte" name="texte" placeholder="Veuillez ecrire quelque chose" required>  -->
+        <label for="text">Texte</label>
+        <textarea name="texte" id="text" cols="30" rows="5" placeholder="Veuillez entrer un texte à transformer"></textarea>
         <input type="radio" id="standard" name="bouton" value="standard" checked>
         <label for="standard">standard</label> <br>
         <input type="radio" id="shadow" name="bouton" value="shadow"> 

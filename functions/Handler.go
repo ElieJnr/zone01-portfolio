@@ -10,7 +10,7 @@ import (
 func HomePage(w http.ResponseWriter, r *http.Request) {
 
 	result := Resultat{}
-	if r.URL.Path != "/" {
+	if r.URL.Path != "/" && r.URL.Path != "/ascii-art" {
 		ErrorHandler(w, r, 404)
 		return
 	}
@@ -22,7 +22,7 @@ func HomePage(w http.ResponseWriter, r *http.Request) {
 func AsciiPage(w http.ResponseWriter, r *http.Request) {
 
 	result := Resultat{}
-	if r.URL.Path != "/ascii-art" {
+	if r.URL.Path != "/ascii-art" && r.URL.Path != "/" {
 		ErrorHandler(w, r, 404)
 		return
 	}
@@ -60,5 +60,6 @@ func AsciiPage(w http.ResponseWriter, r *http.Request) {
 // this function has the role of handling errors like Error400, Error404 or Error500
 func ErrorHandler(w http.ResponseWriter, r *http.Request, nb int) {
 	result := Resultat{}
+	w.WriteHeader(nb)
 	Render(w, "error"+strconv.Itoa(nb), result)
 }
