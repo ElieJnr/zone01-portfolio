@@ -12,13 +12,18 @@ type Resultat struct {
 
 func main() {
 
-	h1 := func(w http.ResponseWriter, r *http.Request) {
-		result := Resultat{}
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 
+		result := Resultat{}
+        
 		render(w, "home", result)
 
-	}
-	h2 := func(w http.ResponseWriter, r *http.Request) {
+		// ErrorHandler(w, r)
+
+	})
+
+	http.HandleFunc("/ascii-art", func(w http.ResponseWriter, r *http.Request) {
+
 		result := Resultat{}
 
 		if r.Method == "POST" {
@@ -32,22 +37,30 @@ func main() {
 			}
 
 			if len(texte) > 0 {
-
-				t := Finder(texte)
-				n := Open_File(banner)
-
-				result.Resultat = Display(n, t)
+				if banner != "" {
+					t := Finder(texte)
+					n := Open_File(banner)
+					if len(n) != 855 {
+						http.Error(w, "error 500", 500)
+						return
+					}
+					result.Resultat = Display(n, t)
+				}
 			}
-
 		}
 
 		render(w, "base", result)
 
-	}
-
-	http.HandleFunc("/", h1)
-	http.HandleFunc("/ascii-art", h2)
-	// http.HandleFunc("/about", h2)
+		// ErrorHandler(w, r)
+	})
 
 	log.Fatal(http.ListenAndServe(":8080", nil))
+
 }
+
+// func ErrorHandler(w http.ResponseWriter, r *http.Request) {
+// 	if r.URL.Path == "/" || r.URL.Path == "/ascii-art" {
+// 		http.Error(w, "ERROR 404", 404)
+// 		return
+// 	}
+// }

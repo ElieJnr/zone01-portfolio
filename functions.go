@@ -11,10 +11,10 @@ import (
 )
 
 func render(w http.ResponseWriter, s string, str Resultat) {
-
+	
 	tmpl, err := template.ParseFiles("./templates/" + s + ".html")
 	if err != nil {
-		fmt.Print(err)
+		http.Error(w, "Error 404", http.StatusNotFound)
 	}
 	tmpl.Execute(w, str)
 }

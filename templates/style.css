@@ -1,0 +1,7 @@
+.affichage{
+    overflow: auto;
+    border: solid 2px white;
+    border-radius: 2px;
+    height: 500px;
+    text-align: center;
+}
