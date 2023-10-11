@@ -1,7 +1,6 @@
 package Aaw
 
 import (
-	"fmt"
 	"net/http"
 	"strconv"
 )
@@ -48,7 +47,7 @@ func AsciiPage(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	} else {
-		fmt.Println("NOT a POST Method")
+		ErrorHandler(w, r, 405)
 		return
 	}
 
