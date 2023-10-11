@@ -1,4 +1,4 @@
-package main
+package Aaw
 
 import (
 	"bufio"
@@ -10,7 +10,11 @@ import (
 	"text/template"
 )
 
-func render(w http.ResponseWriter, s string, str Resultat) {
+type Resultat struct {
+	Resultat string
+}
+
+func Render(w http.ResponseWriter, s string, str Resultat) {
 
 	tmpl, err := template.ParseFiles("./templates/" + s + ".html")
 	if err != nil {
@@ -72,7 +76,7 @@ func IsPrintable(s string) bool {
 
 // this function returns the content of the file written as a parameter
 func Open_File(s string) (t []string) {
-	file, err := os.Open(s + ".txt")
+	file, err := os.Open("./banner/" + s + ".txt")
 	if err != nil {
 		fmt.Println("Error:", err)
 	}

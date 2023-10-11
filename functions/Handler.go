@@ -1,4 +1,4 @@
-package main
+package Aaw
 
 import (
 	"fmt"
@@ -14,9 +14,7 @@ func HomePage(w http.ResponseWriter, r *http.Request) {
 		ErrorHandler(w, r, 404)
 		return
 	}
-	render(w, "home", result)
-
-	// ErrorHandler(w, r)
+	Render(w, "home", result)
 
 }
 
@@ -54,7 +52,7 @@ func AsciiPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	render(w, "base", result)
+	Render(w, "base", result)
 
 	// ErrorHandler(w, r)
 }
@@ -62,5 +60,5 @@ func AsciiPage(w http.ResponseWriter, r *http.Request) {
 // this function has the role of handling errors like Error400, Error404 or Error500
 func ErrorHandler(w http.ResponseWriter, r *http.Request, nb int) {
 	result := Resultat{}
-	render(w, "error"+strconv.Itoa(nb), result)
+	Render(w, "error"+strconv.Itoa(nb), result)
 }

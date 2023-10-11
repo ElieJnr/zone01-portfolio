@@ -1,6 +1,7 @@
 package main
 
 import (
+	Aaw "Aaw/functions"
 	"fmt"
 	"log"
 	"net/http"
@@ -11,9 +12,9 @@ type Resultat struct {
 }
 
 func main() {
-	http.HandleFunc("/", HomePage)
+	http.HandleFunc("/", Aaw.HomePage)
 
-	http.HandleFunc("/ascii-art", AsciiPage)
+	http.HandleFunc("/ascii-art", Aaw.AsciiPage)
 
 	fmt.Println("Server actually run on : http://localhost:8080")
 
