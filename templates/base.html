@@ -14,6 +14,18 @@
     height: 500px;
     text-align: center;
 }
+.retour{
+    border: solid 3px ;
+    border-radius: 5px;
+    width: 100px;
+    text-align: center;
+    /* text-decoration: none; */
+
+}
+.retour:hover{
+    text-decoration: none;
+    background-color: pink;
+}
     </style>
     
 </head>
@@ -37,8 +49,10 @@
 
 <div class="affichage">
     <pre>{{.Resultat}}</pre>
-    <pre>{{.README}}</pre>
-</div>
+</div><br>
+   <div class="retour">
+    <a href="/">HOME PAGE</a>
+   </div>
 </body>
 </html>
 

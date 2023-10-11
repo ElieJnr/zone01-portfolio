@@ -11,7 +11,7 @@ import (
 )
 
 func render(w http.ResponseWriter, s string, str Resultat) {
-	
+
 	tmpl, err := template.ParseFiles("./templates/" + s + ".html")
 	if err != nil {
 		http.Error(w, "Error 404", http.StatusNotFound)
@@ -19,26 +19,26 @@ func render(w http.ResponseWriter, s string, str Resultat) {
 	tmpl.Execute(w, str)
 }
 
+// this function displays the corresponding ascii representation of sentence
 func Display(a []string, t [][]int) string {
 	var output bytes.Buffer
 	for _, b := range t {
 		if b[0] == -1 {
 			output.WriteString("\n")
 		} else {
-			// Itération à travers les indices dans le sous-tableau.
 			for i := 1; i < 9; i++ {
-				// Itération à travers les indices du sous-tableau.
 				for _, j := range b {
-					// Écrivez le caractère correspondant à l'indice dans `a` dans le tampon.
 					output.WriteString(a[j+i])
 				}
 				output.WriteString("\n")
 			}
 		}
 	}
-	return output.String() // Retourne la sortie sous forme de chaîne de caractères
+	return output.String()
 }
 
+// finder is a function that returns the corresponding lines of each character of the sentence
+// written by the user
 func Finder(str string) (nn [][]int) {
 	t := strings.Split(str, "\\n")
 	start := 0
@@ -60,6 +60,7 @@ func Finder(str string) (nn [][]int) {
 	return
 }
 
+// this function verify if the sentence written by the user is actually printable in ascii
 func IsPrintable(s string) bool {
 	for _, v := range s {
 		if v < 32 || v > 127 {
@@ -68,6 +69,8 @@ func IsPrintable(s string) bool {
 	}
 	return true
 }
+
+// this function returns the content of the file written as a parameter
 func Open_File(s string) (t []string) {
 	file, err := os.Open(s + ".txt")
 	if err != nil {
