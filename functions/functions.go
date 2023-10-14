@@ -29,8 +29,7 @@ func Display(a []string, t [][]int) string {
 // finder is a function that returns the corresponding lines of each character of the sentence
 // written by the user
 func Finder(str string) (nn [][]int) {
-	str = strings.ReplaceAll(str, "\r\n", "\n")
-	t := strings.Split(str, "\\n")
+	t := strings.Split(str, "\r\n")
 	start := 0
 	if t[0] == "" && t[1] == "" {
 		start = 1
