@@ -3,6 +3,8 @@ package main
 import (
 	Aaw "Aaw/functions"
 	"fmt"
+	"log"
+	"net/http"
 )
 
 type Resultat struct {
