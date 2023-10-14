@@ -10,28 +10,40 @@
     <header class="entete">
         <h1 class="titre"><a href="/">Ascii Art Web</a></h1>
     </header>
-    <div id="section-gauche" class="section">
-        <form action="/ascii-art" method="POST">
-        <label for="text">Texte</label><br>
-        <textarea name="texte" id="text" cols="30" rows="5" placeholder="Veuillez entrer un texte à transformer"></textarea><br><br>
-        <input type="radio" id="standard" name="bouton" value="standard" class="bannerarea" checked>
-        <label class="label" for="standard" class="banner01">standard</label> <br>
-        <input class="state" type="radio" id="shadow" name="bouton" value="shadow" class="bannerarea"> 
-        <label class="label" for="shadow" class="banner01">shadow</label> <br>
-        <input type="radio" id="thinkertoy" name="bouton" value="thinkertoy">
-        <label class="label" for="thinkertoy" class="banner01">thinkertoy</label>  <br><br>
-        <input type="submit" name="soumettre" id="soumettre" value="Transform" class="bannerarea">
-    </form>
-    </div>
+    
+    <div class="chat-container">
+        <div id="display-area">
+            <div class="message app-message">
+                <p>Bienvenue sur Ascii Art Web. Veuillez entrer votre texte ci-dessous.</p>
+            </div>
 
-    <div id="section-droite" class="section"> 
-         <pre>{{.Resultat}}</pre>
+            <div class="message user-message">
+                <pre>{{.Resultat}}</pre>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <form action="/ascii-art" method="POST">
+                <label for="text">Texte :</label>
+                <textarea class="area" name="texte" id="text" placeholder="Veuillez entrer un texte à transformer"></textarea>
+                
+                <div class="radio-group">
+                    <input type="radio" id="standard" name="bouton" value="standard" class="bannerarea" checked>
+                    <label class="label" for="standard">standard</label>
+                    
+                    <input type="radio" id="shadow" name="bouton" value="shadow" class="bannerarea">
+                    <label class="label" for="shadow">shadow</label>
+                    
+                    <input type="radio" id="thinkertoy" name="bouton" value="thinkertoy" class="bannerarea">
+                    <label class="label" for="thinkertoy">thinkertoy</label>
+                </div>
+
+                <input class="btn" type="submit" name="soumettre" id="soumettre" value="Transform">
+            </form>
+        </div>
     </div>
     <footer>
-        <p class="pied">zone01 Ascii Art web</p>
+        <hr>
     </footer>
-    <div>
-        <a class="homebutton" href="/">Home</a>
-    </div>
 </body>
 </html>
