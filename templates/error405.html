@@ -1,27 +1,67 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error400</title>
-    <style>
-    h1{
-        text-align: center;
-        margin-top: 400px;
-        color: white;
-    }
-    body{
-        background-color: black;
-        color: white;
-        text-decoration: none;
-    }
-    body button{
-        margin-left: 700px;
-    }
-    </style>
+    <link rel="stylesheet" href="styles.css">
+    <title>Erreur 405</title>
 </head>
+<style>
+    body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: Arial, sans-serif;
+    background-image: url('chemin_vers_votre_image.jpg'); /* Remplacez 'chemin_vers_votre_image.jpg' par le chemin de votre image */
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.8); /* Un fond semi-transparent pour améliorer la lisibilité */
+    padding: 20px;
+    border-radius: 10px;
+}
+
+h1 {
+    font-size: 6em;
+    margin-bottom: 20px;
+    color: #c0392b; /* Une couleur différente pour distinguer l'erreur */
+}
+
+p {
+    font-size: 1.5em;
+    margin-bottom: 30px;
+    color: #666;
+}
+
+a {
+    padding: 10px 20px;
+    text-decoration: none;
+    font-size: 1.2em;
+    background-color: #333;
+    color: #fff;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+a:hover {
+    background-color: #555;
+}
+
+</style>
 <body>
-    <h1>Method Not Allowed : Error405</h1>
-    <button> <a href="/">HomePage</a></button>
+    <div class="container">
+        <h1>405</h1>
+        <p>Méthode non autorisée. La méthode HTTP utilisée n'est pas supportée par cette ressource.</p>
+        <a href="/">Retour à l'accueil</a>
+    </div>
 </body>
 </html>
