@@ -11,17 +11,16 @@ type Resultat struct {
 
 func main() {
 
-	/* 	fs := http.FileServer(http.Dir("./static"))
+	fs := http.FileServer(http.Dir("./static"))
 
-	   	http.Handle("/static/", http.StripPrefix("/static/", fs))
+	http.Handle("/static/", http.StripPrefix("/static/", fs))
 
-	   	http.HandleFunc("/", Aaw.HomePage)
+	http.HandleFunc("/", Aaw.HomePage)
 
-	   	http.HandleFunc("/ascii-art", Aaw.AsciiPage)
+	http.HandleFunc("/ascii-art", Aaw.AsciiPage)
 
-	   	fmt.Println("Server actually run on : http://localhost:8080")
+	fmt.Println("Server actually run on : http://localhost:8080")
 
-	   	log.Fatal(http.ListenAndServe(":8080", nil)) */
+	log.Fatal(http.ListenAndServe(":8080", nil))
 
-	fmt.Println(Aaw.Display(Aaw.Open_File("standard"), Aaw.Finder("Je suis")))
 }
