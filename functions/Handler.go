@@ -3,7 +3,21 @@ package Aaw
 import (
 	"net/http"
 	"strconv"
+	"text/template"
 )
+
+type Resultat struct {
+	Resultat string
+}
+
+func Render(w http.ResponseWriter, s string, str Resultat) {
+
+	tmpl, err := template.ParseFiles("./templates/" + s + ".html")
+	if err != nil {
+		http.Error(w, "Error 404", http.StatusNotFound)
+	}
+	tmpl.Execute(w, str)
+}
 
 // this function is used to handle the homepage | "/"
 func HomePage(w http.ResponseWriter, r *http.Request) {

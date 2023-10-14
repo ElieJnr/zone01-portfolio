@@ -6,4 +6,4 @@ WORKDIR /ascii-art-web
 EXPOSE 8080
 VOLUME /ascii-art-web
 
-CMD go run . 
+CMD go run .

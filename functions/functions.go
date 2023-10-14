@@ -4,37 +4,22 @@ import (
 	"bufio"
 	"bytes"
 	"fmt"
-	"net/http"
 	"os"
 	"strings"
-	"text/template"
 )
-
-type Resultat struct {
-	Resultat string
-}
-
-func Render(w http.ResponseWriter, s string, str Resultat) {
-
-	tmpl, err := template.ParseFiles("./templates/" + s + ".html")
-	if err != nil {
-		http.Error(w, "Error 404", http.StatusNotFound)
-	}
-	tmpl.Execute(w, str)
-}
 
 // this function displays the corresponding ascii representation of sentence
 func Display(a []string, t [][]int) string {
 	var output bytes.Buffer
 	for _, b := range t {
 		if b[0] == -1 {
-			output.WriteString("\r\n")
+			output.WriteString("\n")
 		} else {
 			for i := 1; i < 9; i++ {
 				for _, j := range b {
 					output.WriteString(a[j+i])
 				}
-				output.WriteString("\r\n")
+				output.WriteString("\n")
 			}
 		}
 	}
@@ -44,7 +29,8 @@ func Display(a []string, t [][]int) string {
 // finder is a function that returns the corresponding lines of each character of the sentence
 // written by the user
 func Finder(str string) (nn [][]int) {
-	t := strings.Split(str, "\r\n")
+	str = strings.ReplaceAll(str, "\r\n", "\n")
+	t := strings.Split(str, "\\n")
 	start := 0
 	if t[0] == "" && t[1] == "" {
 		start = 1
