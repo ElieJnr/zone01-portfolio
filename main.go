@@ -24,5 +24,6 @@ func main() {
 	fmt.Println("Server actually run on : http://localhost:8080")
 
 	log.Fatal(http.ListenAndServe(":8080", nil))
+	fmt.Println("New")
 
 }

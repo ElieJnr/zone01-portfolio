@@ -3,27 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
     <link rel="stylesheet" href="./static/style.css">
     <title>Ascii Art Web</title>
 </head>
 <body>
     <title>Ascii Art Web</title>
-    <div>
-      
-    <form action="/ascii-art" method="POST">
-        <label for="text">Texte</label>
-        <textarea name="texte" id="text" cols="30" rows="5" placeholder="Veuillez entrer le texte à transformer"></textarea><br>
-        <input type="radio" id="standard" name="bouton" value="standard" checked>
-        <label for="standard">standard</label> <br>
-        <input type="radio" id="shadow" name="bouton" value="shadow"> 
-        <label for="shadow">shadow</label> <br>
-        <input type="radio" id="thinkertoy" name="bouton" value="thinkertoy">
-        <label for="thinkertoy">thinkertoy</label>  <br> 
-        <input type="submit" name="soumettre" id="soumettre" value="Transform">
-    </form>
+        <section class="rightsec">
+            <form action="/ascii-art" method="POST">
+                <label for="text">Texte</label>
+                <textarea name="texte" id="text" cols="30" rows="5" placeholder="Veuillez entrer le texte à transformer"></textarea><br>
+                <input type="radio" id="standard" name="bouton" value="standard" checked>
+                <label for="standard">standard</label> <br>
+                <input type="radio" id="shadow" name="bouton" value="shadow"> 
+                <label for="shadow">shadow</label> <br>
+                <input type="radio" id="thinkertoy" name="bouton" value="thinkertoy">
+                <label for="thinkertoy">thinkertoy</label>  <br> 
+                <input type="submit" name="soumettre" id="soumettre" value="Transform">
+            </form>
+        </section>
 
-</div> <br><br> <br>
+ <br><br> <br>
 
 </body>
 </html>
