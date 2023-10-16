@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 )
 
 type Resultat struct {
@@ -13,16 +14,21 @@ type Resultat struct {
 
 func main() {
 
-	fs := http.FileServer(http.Dir("./static"))
+	if len(os.Args) == 1 {
 
-	http.Handle("/static/", http.StripPrefix("/static/", fs))
+		fs := http.FileServer(http.Dir("./static"))
 
-	http.HandleFunc("/", Aaw.HomePage)
+		http.Handle("/static/", http.StripPrefix("/static/", fs))
 
-	http.HandleFunc("/ascii-art", Aaw.AsciiPage)
+		http.HandleFunc("/", Aaw.HomePage)
 
-	fmt.Println("Server actually run on : http://localhost:8080")
+		http.HandleFunc("/ascii-art", Aaw.AsciiPage)
 
-	log.Fatal(http.ListenAndServe(":8080", nil))
+		fmt.Println("Server actually run on : http://localhost:8080")
+
+		log.Fatal(http.ListenAndServe(":8080", nil))
+	} else {
+		fmt.Println("Usage: go run .")
+	}
 
 }

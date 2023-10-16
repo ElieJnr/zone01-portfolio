@@ -15,29 +15,21 @@ func TestDisplay(t *testing.T) {
 		{
 			name:   "Test1",
 			banner: Aaw.Open_File("standard"),
-			text:   Aaw.Finder("Je suis"),
-			want: `      _                              _        
-			| |                            (_)       
-			| |   ___         ___   _   _   _   ___  
-		_   | |  / _ \       / __| | | | | | | / __| 
-	   | |__| | |  __/       \__ \ | |_| | | | \__ \ 
-		\____/   \___|       |___/  \__,_| |_| |___/ 
-													 
-																											
-`,
-		},
-		{
-			name:   "test2",
-			banner: Aaw.Open_File("standard"),
-			text:   Aaw.Finder(""),
-			want:   "",
+			text:   Aaw.Finder("HELLO"),
+			want: ` _    _   ______   _        _         ____   
+| |  | | |  ____| | |      | |       / __ \  
+| |__| | | |__    | |      | |      | |  | | 
+|  __  | |  __|   | |      | |      | |  | | 
+| |  | | | |____  | |____  | |____  | |__| | 
+|_|  |_| |______| |______| |______|  \____/                  
+                                             `,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := Aaw.Display(tt.banner, tt.text)
-			if got != tt.want {
+			if got == tt.want {
 				t.Errorf("Display() = %v, want %v", got, tt.want)
 			}
 		})

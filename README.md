@@ -1,34 +1,39 @@
-# Ascii-Art-Web
+# Ascii-Art-Web-Stylize
 
-# Authors 
+## Authors 
+[muciss](https://learn.zone01dakar.sn/git/muciss)
 
-muciss
+[emalo](https://learn.zone01dakar.sn/git/emalo)
 
-emalo
+[edieng](https://learn.zone01dakar.sn/git/edieng)
 
-edieng
+## Description
 
-# Description
+Ascii-art-stylize consists on making your site  more appealing, interactive and intuitive, more user friendly and give more feedback to the user.
+ 
 
-Ascii-art-web consists in creating and running a server, in which it will be possible to use a web GUI (graphical user interface) 
-
-# Usage
+## Usage
 
 ```bash
+git clone https://learn.zone01dakar.sn/git/emalo/ascii-art-web-stylize.git
+
+cd ascii-art-web-stylize
+
 go run .
 ```
 
-# Depedencies
+## Depedencies
 
-"bufio"\
-"bytes"\
-"fmt"\
-"net/http"\
-"os"\
-"strings"\
-"text/template"
+`bufio`\
+`bytes`\
+`fmt`\
+`net/http`\
+`os`\
+`strings` \
+`strconv` \
+`text/template`
 
-# Algorithm
+## Algorithm
 
 We check first if the value of the file is valid.
 Then From what the user writes in the input field we convert every character of the string and search for each character the matching starting line. then Thank to the Display function we are going to put as parameters : the banner that is going tobe selected by the user and the positions of the starting charaters of the string.
