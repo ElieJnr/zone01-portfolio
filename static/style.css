@@ -83,6 +83,8 @@ header.entete::after {
 
 .bannerarea {
     display: none;
+    margin-top: 10vh;
+    margin-bottom: 10vh;
 }
 
 .label {
@@ -150,7 +152,6 @@ footer {
     background-color: #2E4C41;
     color: #f5f5f5;
     font-size: 200%;
-    
 }
 
 .user-message {
@@ -164,9 +165,9 @@ footer {
 }
 
 .radio-group {
-    display: flex;
     justify-content: space-between;
-    margin: 1rem 0;
+    margin-top: 2rem;
+    display: flex;
 }
 
 .label {
@@ -193,9 +194,6 @@ footer {
     margin-bottom: 2rem;
 }
 
-.radio-group {
-    margin-top: 1rem;
-}
 
 #display-area {
     border-top: 1px solid #2E4C41; 
@@ -212,5 +210,21 @@ aside{
     box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.1);
     && pre{
         border: 1px solid #2E4C41;
+    }
+}
+
+@media screen and (max-width:363px) {
+    .radio-group{
+        display: flex;
+        flex-direction: column;
+        flex-wrap: wrap;
+        object-position: center;
+    }
+    .label{
+        margin-bottom: 5px;
+        margin-top: 5px;
+    }
+    #display-area{
+        overflow-wrap: break-word;
     }
 }
