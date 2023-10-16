@@ -219,7 +219,6 @@ aside{
         padding: 1rem;
         border-radius: 8px;
         box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.1);
-        text-align: center;
     }
 }
 
@@ -236,6 +235,9 @@ aside{
     }
     #display-area{
         overflow-wrap: break-word;
+    }
+    aside pre{
+        overflow: auto;
     }
 }
 .wiki{
