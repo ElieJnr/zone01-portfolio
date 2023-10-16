@@ -11,13 +11,13 @@
         <h1 class="titre"><a href="/">Ascii Art Web</a></h1>
     </header>
     <aside>
-        <h3>Historique</h3><br>
-        <pre>  Last transformed word: "{{.LastWord}}" </pre>
+        <h3>Historique</h3>
+        <pre>  Dernier mot transforme: <br> "{{.LastWord}}" </pre>
     </aside>
     <div class="chat-container"> 
         <div class="input-area">
             <form action="/ascii-art" method="POST">
-                <label for="text">Texte :</label>
+                <label for="text">Texte</label>
                 <textarea class="area" name="texte" id="text" placeholder="Veuillez entrer un texte à transformer"></textarea>
                 
                 <div class="radio-group">
@@ -36,7 +36,7 @@
         </div>
 
         <div id="display-area">
-            <div class="message app-message">
+            <div class="message result-message">
                 <pre>{{.Resultat}}</pre>
             </div>
         </div>
