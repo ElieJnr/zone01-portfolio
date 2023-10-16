@@ -145,19 +145,21 @@ footer {
     padding: 0.5rem 1rem;
     margin: 1rem 0;
     border-radius: 8px;
-    font-size: small;
 }
 
 .app-message {
     background-color: #2E4C41;
     color: #f5f5f5;
-    font-size: small;
+    font-size: large;
+    animation: fadeInDown 3s forwards;
+    text-align: center;
 }
 
 .user-message {
     background-color: #00E58D;
     color: #29332F;
     text-align: right;
+    font-size: small;
 }
 
 .input-area {
@@ -232,4 +234,8 @@ aside{
         display: flex;
         overflow-x: auto;
     }
+}
+.wiki{
+    text-align: center;
+    animation: fadeInDown 5s forwards;
 }
