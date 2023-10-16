@@ -8,6 +8,7 @@ import (
 
 type Resultat struct {
 	Resultat string
+	LastWord string
 }
 
 func Render(w http.ResponseWriter, s string, str Resultat) {
@@ -58,6 +59,7 @@ func AsciiPage(w http.ResponseWriter, r *http.Request) {
 					return
 				}
 				result.Resultat = Display(n, t)
+				result.LastWord = texte
 			}
 		}
 	} else {
