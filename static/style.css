@@ -6,6 +6,10 @@ body {
     color: #333;
 }
 
+a{
+    text-decoration: none;
+}
+
 header {
     background-color: #fff;
     padding: 1.5rem 0;
@@ -54,6 +58,7 @@ header h1 {
 .artist-card h5 {
     text-align: center;
     padding: 0.5rem 1rem; 
+    color: black;
 }
 
 

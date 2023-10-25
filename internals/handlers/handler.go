@@ -29,7 +29,8 @@ type Donnee struct {
 func HomePage(w http.ResponseWriter, r *http.Request) {
 	bands, err := utils.FetchArtists()
 	if err != nil {
-		http.Error(w, "Failed to fetch bands", http.StatusInternalServerError)
+		w.WriteHeader(500)
+		utils.Render(w, "error", utils.Err[500])
 		log.Println("HomePage error:", err)
 		return
 	}
@@ -39,7 +40,7 @@ func HomePage(w http.ResponseWriter, r *http.Request) {
 func BasePage(w http.ResponseWriter, r *http.Request) {
 	bands, err := utils.FetchArtists()
 	if err != nil {
-		http.Error(w, "Failed to fetch bands", http.StatusInternalServerError)
+		w.WriteHeader(500)
 		log.Println("BasePage error:", err)
 		utils.Render(w, "error", utils.Err[500])
 		return
@@ -66,7 +67,7 @@ func BasePage(w http.ResponseWriter, r *http.Request) {
 
 	concert, err := utils.FetchRelations(r.URL.Query().Get("id"))
 	if err != nil && !strings.Contains(r.URL.Path, "?id=") {
-		http.Error(w, "Failed to fetch Concerts", http.StatusInternalServerError)
+		utils.Render(w, "error", utils.Err[404])
 		log.Println("BasePage error:", err)
 		return
 	}
@@ -75,14 +76,14 @@ func BasePage(w http.ResponseWriter, r *http.Request) {
 
 	place, err := utils.FetchLocations(r.URL.Query().Get("id"))
 	if err != nil && !strings.Contains(r.URL.Path, "?id=") {
-		http.Error(w, "Failed to fetch Locations", http.StatusInternalServerError)
+		utils.Render(w, "error", utils.Err[404])
 		log.Println("BasePage error:", err)
 		return
 	}
 	Envoi.Lieux = place
 	moment, err := utils.FetchDates(r.URL.Query().Get("id"))
 	if err != nil && !strings.Contains(r.URL.Path, "?id=") {
-		http.Error(w, "Failed to fetch Locations", http.StatusInternalServerError)
+		utils.Render(w, "error", utils.Err[404])
 		log.Println("BasePage error:", err)
 		return
 	}
