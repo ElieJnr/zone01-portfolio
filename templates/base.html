@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>{{.Artist.Name}} - Informations</title>
+    <link rel="stylesheet" href="./static/style.css">
+</head>
+
+<body>
+    <header>
+        <a href="/"><h1>Groupie Tracker</h1></a>
+    </header>
+    
+    <div class="profile-container">
+        <div class="profile-header">
+            <img class="profile-pic" src="{{.Artist.Image}}" alt="{{.Artist.Name}}">
+            <div class="profile-info">
+                <h2>{{.Artist.Name}}</h2>
+                <p class="bio">Formed in: {{.Artist.CreationDate}}</p>
+            </div>
+        </div>
+        
+        <div class="profile-stats">
+            <div class="stat">
+                <span class="number">{{len .Artist.Members}}</span>
+                <span class="label">Members</span>
+            </div>
+            <div class="stat">
+                <span class="number">{{.Artist.FirstAlbum}}</span>
+                <span class="label">First Album</span>
+            </div>
+        </div>
+        <div class="profile-details">
+
+            <h4>Members:</h4>
+            <ul>
+                {{range .Artist.Members}}
+                <li>{{.}}</li>
+                {{end}}
+            </ul>
+            <h4>Concert Places:</h4>
+            <div class="location-cards">
+                {{range $location, $dates := .Associate.DatesLocations}}
+                <div class="location-card">
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="location-title">{{$location}}</div>
+                        </div>
+                        <div class="card-back">
+                            <ul class="date-list">
+                                {{range $dates}}
+                                <li>{{.}}</li>
+                                {{end}}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+              <div class="locations">
+                <h5>Lieux de tout les concerts</h5>
+                    {{range .Lieux.Locations}}
+                    <li>{{.}}</li>
+                    {{end}}
+              </div>
+              <div class="days">
+                <h5>Dates de tout les concert</h5>
+                    {{range .Days.Dates}}
+                    <li>{{.}}</li>
+                    {{end}}
+              </div>
+        </div>
+    </div>
+</body>
+
+</html>
