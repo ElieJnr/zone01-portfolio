@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"groupie/internals/handlers"
 	"net/http"
+	"os"
 )
 
 type routes struct {
@@ -19,15 +20,20 @@ var Routes = []routes{
 const port = ":8080"
 
 func main() {
-	fs := http.FileServer(http.Dir("./static"))
-	http.Handle("/static/", http.StripPrefix("/static/", fs))
+	if len(os.Args) == 1 {
 
-	for _, route := range Routes {
-		http.Handle(route.path, handlers.Middleware(route.handler))
+		fs := http.FileServer(http.Dir("./static"))
+		http.Handle("/static/", http.StripPrefix("/static/", fs))
+
+		for _, route := range Routes {
+			http.Handle(route.path, handlers.Middleware(route.handler))
+		}
+
+		fmt.Println("http://localhost" + port)
+		http.ListenAndServe(port, nil)
+	} else {
+		fmt.Println("Usage: go run .")
 	}
-
-	fmt.Println("http://localhost" + port)
-	http.ListenAndServe(port, nil)
 }
 
 // ################################ ElieJnr ###############################
