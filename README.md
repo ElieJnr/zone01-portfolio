@@ -21,9 +21,7 @@ git clone https://learn.zone01dakar.sn/git/emalo/groupie-tracker
 
 cd groupie-tracker
 
-docker image build -f Dockerfile -t <name_of_the_image> .
-
-docker container run -p <port_you_what_to_run> --detach --name <name_of_the_container> <name_of_the_image>
+bash Docker_run.sh
 ```
 
 ### Run it in the Terminal Directly
