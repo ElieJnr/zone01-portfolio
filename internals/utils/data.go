@@ -82,25 +82,25 @@ func FetchArtists() ([]Band, error) {
 }
 
 // FetchRelations fetches event relationships for a specific artist using their ID.
-func FetchRelations(id string) (Event, error) {
+func FetchRelations(id int) (Event, error) {
 	var relation Event
-	url := "https://groupietrackers.herokuapp.com/api/relation/" + id
+	url := fmt.Sprintf("https://groupietrackers.herokuapp.com/api/relation/%v", id)
 	err := FetchApi(url, &relation)
 	return relation, err
 }
 
 // FetchLocations fetches the locations related to a specific artist using their ID.
-func FetchLocations(id string) (Place, error) {
+func FetchLocations(id int) (Place, error) {
 	var lieux Place
-	url := "https://groupietrackers.herokuapp.com/api/locations/" + id
+	url := fmt.Sprintf("https://groupietrackers.herokuapp.com/api/locations/%v", id)
 	err := FetchApi(url, &lieux)
 	return lieux, err
 }
 
 // FetchDates fetches the event dates related to a specific artist using their ID.
-func FetchDates(id string) (Moment, error) {
+func FetchDates(id int) (Moment, error) {
 	var moments Moment
-	url := "https://groupietrackers.herokuapp.com/api/dates/" + id
+	url := fmt.Sprintf("https://groupietrackers.herokuapp.com/api/dates/%v", id)
 	err := FetchApi(url, &moments)
 	return moments, err
 }
