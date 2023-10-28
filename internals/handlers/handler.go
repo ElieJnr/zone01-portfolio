@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"groupie/internals/models"
 	"groupie/internals/utils"
 	"log"
 	"net/http"
@@ -22,19 +23,19 @@ var Routes = []routes{
 
 // `Donnee` struct aggregates various data types from the `utils` package.
 type Donnee struct {
-	Artist    utils.Band
-	Associate utils.Event
-	Lieux     utils.Place
-	Days      utils.Moment
+	Artist    models.Band
+	Associate models.Event
+	Lieux     models.Place
+	Days      models.Moment
 }
 
 // `HomePage` is the handler function for the home page route.
 // It fetches and displays a list of artists.
 func HomePage(w http.ResponseWriter, r *http.Request) {
-	bands, err := utils.FetchArtists()
+	bands, err := models.FetchArtists()
 	if err != nil {
 		w.WriteHeader(500)
-		utils.Render(w, "error", utils.Err[500])
+		utils.Render(w, "error", models.Err[500])
 		log.Println("HomePage error:", err)
 		return
 	}
@@ -44,29 +45,29 @@ func HomePage(w http.ResponseWriter, r *http.Request) {
 // `BasePage` is the handler function for the info page route.
 // It fetches detailed information about an artist based on a provided ID.
 func BasePage(w http.ResponseWriter, r *http.Request) {
-	bands, err1 := utils.FetchArtists()
-	
+	bands, err1 := models.FetchArtists()
+
 	id, err := strconv.Atoi(r.URL.Query().Get("id"))
 
 	if err != nil || (id > len(bands) || id < 1) {
 		w.WriteHeader(404)
-		utils.Render(w, "error", utils.Err[404])
+		utils.Render(w, "error", models.Err[404])
 		return
 	}
 	var Envoi Donnee
 
-	concert, err2 := utils.FetchRelations(id)
+	concert, err2 := models.FetchRelations(id)
 	Envoi.Associate = concert
 
-	place, err3 := utils.FetchLocations(id)
+	place, err3 := models.FetchLocations(id)
 	Envoi.Lieux = place
 
-	moment, err4 := utils.FetchDates(id)
+	moment, err4 := models.FetchDates(id)
 	Envoi.Days = moment
 
-	if err1 != nil || err2 != nil || err3 !=nil || err4 !=nil {
+	if err1 != nil || err2 != nil || err3 != nil || err4 != nil {
 		w.WriteHeader(500)
-		utils.Render(w, "error", utils.Err[500])
+		utils.Render(w, "error", models.Err[500])
 		log.Println("BasePage error:", err)
 		return
 	}
@@ -95,12 +96,12 @@ func Middleware(next http.HandlerFunc) http.HandlerFunc {
 
 		if !found {
 			w.WriteHeader(404)
-			utils.Render(w, "error", utils.Err[404])
+			utils.Render(w, "error", models.Err[404])
 			return
 		} else {
 			if r.Method != method {
 				w.WriteHeader(405)
-				utils.Render(w, "error", utils.Err[405])
+				utils.Render(w, "error", models.Err[405])
 				return
 			}
 		}

@@ -1,12 +1,12 @@
 package utils
 
 import (
-	"groupie/internals/utils"
+	"groupie/internals/models"
 	"testing"
 )
 
 func TestFetchArtists(t *testing.T) {
-	artists, err := utils.FetchArtists()
+	artists, err := models.FetchArtists()
 	if err != nil {
 		t.Errorf("Failed to fetch artists: %s", err)
 		return
@@ -17,7 +17,7 @@ func TestFetchArtists(t *testing.T) {
 }
 
 func TestFetchRelations(t *testing.T) {
-	relation, err := utils.FetchRelations(1)
+	relation, err := models.FetchRelations(1)
 	if err != nil {
 		t.Errorf("Failed to fetch relation for ID 1: %s", err)
 		return
@@ -28,7 +28,7 @@ func TestFetchRelations(t *testing.T) {
 }
 
 func TestFetchLocations(t *testing.T) {
-	location, err := utils.FetchLocations(1)
+	location, err := models.FetchLocations(1)
 	if err != nil {
 		t.Errorf("Failed to fetch location for ID 1: %s", err)
 		return
@@ -39,7 +39,7 @@ func TestFetchLocations(t *testing.T) {
 }
 
 func TestFetchDates(t *testing.T) {
-	moment, err := utils.FetchDates(1)
+	moment, err := models.FetchDates(1)
 	if err != nil {
 		t.Errorf("Failed to fetch dates for ID 1: %s", err)
 		return
