@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 // `routes` struct represents an individual route with its path, handler function, and associated HTTP method.
@@ -112,6 +113,7 @@ func Middleware(next http.HandlerFunc) http.HandlerFunc {
 }
 
 func Compare(w http.ResponseWriter, r *http.Request) {
+	value := strings.Split(r.FormValue("search"), "-")
 	artists, err := models.FetchArtists()
 	if err != nil {
 		fmt.Println(err)
@@ -119,16 +121,16 @@ func Compare(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, artist := range artists {
 		for i := 0; i < len(artist.Members); i++ {
-			if artist.Name == r.FormValue("search") {
+			if artist.Name == value[0] {
 				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
 				break
-			} else if artist.FirstAlbum == r.FormValue("search") {
+			} else if artist.FirstAlbum == value[0] {
 				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
 				break
-			} else if strconv.Itoa(artist.CreationDate) == r.FormValue("search") {
+			} else if strconv.Itoa(artist.CreationDate) == value[0] {
 				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
 				break
-			} else if artist.Members[i] == r.FormValue("search") {
+			} else if artist.Members[i] == value[0] {
 				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
 				break
 			}
