@@ -9,13 +9,24 @@
 <body>
     <header>
         <h1>Groupie Tracker</h1>
+        <label for="bandFound">Search something</label>
+        <input list="recommandations" id="bandFound" name="search-element" />
+        <datalist id="recommandations">
+            {{range .}}
+            <option value="{{.Name}}"></option>
+            {{range .Members}}
+            <option value="{{.}}"></option>
+            {{end}}
+            <option value="{{.FirstAlbum}}"></option>
+            <option value="{{.CreationDate}}"></option>
+            {{end}}
+        </datalist>
     </header>
-    
     <section>
         <div class="grid-container">
             {{range .}}
             <div class="artist-card">
-                <a href="/info-page?id={{.ID}}">
+                <a href="/info-page?id={{.ID}}&search=search">
                     <img src="{{.Image}}" alt="{{.Name}}">
                     <h5>{{.Name}}</h5>
                 </a>
