@@ -9,24 +9,27 @@
 <body>
     <header>
         <h1>Groupie Tracker</h1>
-        <label for="bandFound">Search something</label>
-        <input list="recommandations" id="bandFound" name="search-element" />
-        <datalist id="recommandations">
-            {{range .}}
-            <option value="{{.Name}}"></option>
-            {{range .Members}}
-            <option value="{{.}}"></option>
-            {{end}}
-            <option value="{{.FirstAlbum}}"></option>
-            <option value="{{.CreationDate}}"></option>
-            {{end}}
-        </datalist>
+        <form action="/">
+            <label for="bandFound">Search something</label>
+            <input list="recommandations" id="bandFound" name="search" />
+            <datalist id="recommandations">
+                {{range .}}
+                <option value={{.Name}}></option>
+                {{range .Members}}
+                <option value="{{.}}"></option>
+                {{end}}
+                <option value="{{.FirstAlbum}}"></option>
+                <option value="{{.CreationDate}}"></option>
+                {{end}}
+            </datalist>
+            <input type="button" value="search">
+        </form>
     </header>
     <section>
         <div class="grid-container">
             {{range .}}
             <div class="artist-card">
-                <a href="/info-page?id={{.ID}}&search=search">
+                <a href="/info-page?id={{.ID}}">
                     <img src="{{.Image}}" alt="{{.Name}}">
                     <h5>{{.Name}}</h5>
                 </a>

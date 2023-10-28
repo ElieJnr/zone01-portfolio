@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"groupie/internals/models"
 	"groupie/internals/utils"
 	"log"
@@ -32,6 +33,7 @@ type Donnee struct {
 // `HomePage` is the handler function for the home page route.
 // It fetches and displays a list of artists.
 func HomePage(w http.ResponseWriter, r *http.Request) {
+	Compare( w, r)
 	bands, err := models.FetchArtists()
 	if err != nil {
 		w.WriteHeader(500)
@@ -106,5 +108,19 @@ func Middleware(next http.HandlerFunc) http.HandlerFunc {
 			}
 		}
 		next.ServeHTTP(w, r)
+	}
+}
+
+func Compare( w http.ResponseWriter, r *http.Request) {
+	artists, err := models.FetchArtists()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	for _, artist := range artists {
+		if artist.Name == r.FormValue("search") {
+			http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
+			break
+		}
 	}
 }
