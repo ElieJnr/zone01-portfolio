@@ -14,12 +14,12 @@
             <input list="recommandations" id="bandFound" name="search" />
             <datalist id="recommandations">
                 {{range .}}
-                <option value="{{.Name}}- artist/band"> </option>
+                <option value="{{.Name}}_ artist/band"> </option>
                 {{range .Members}}
-                <option value="{{.}}- members"></option>
+                <option value="{{.}}_ members"></option>
                 {{end}}
-                <option value="{{.FirstAlbum}}- firstAlbum"></option>
-                <option value="{{.CreationDate}}- creationDate"></option>
+                <option value="{{.FirstAlbum}}_ firstAlbum"></option>
+                <option value="{{.CreationDate}}_ creationDate"></option>
                 {{end}}
             </datalist>
         </form>

@@ -113,26 +113,29 @@ func Middleware(next http.HandlerFunc) http.HandlerFunc {
 }
 
 func Compare(w http.ResponseWriter, r *http.Request) {
-	value := strings.Split(r.FormValue("search"), "-")
+	value := strings.Split(r.FormValue("search"), "_")
 	artists, err := models.FetchArtists()
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
+	fmt.Println(value[0])
 	for _, artist := range artists {
 		for i := 0; i < len(artist.Members); i++ {
-			if artist.Name == value[0] {
+			if strings.EqualFold(artist.Name, value[0]) {
 				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
-				break
+				return
 			} else if artist.FirstAlbum == value[0] {
 				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
-				break
-			} else if strconv.Itoa(artist.CreationDate) == value[0] {
+				return
+			} else if strconv.Itoa(artist.CreationDate) == strings.ToLower(value[0]) {
+				if artist.Name == value[2] {
+					http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
+				}
+				return
+			} else if strings.EqualFold(artist.Members[i], value[0]) {
 				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
-				break
-			} else if artist.Members[i] == value[0] {
-				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
-				break
+				return
 			}
 		}
 	}
