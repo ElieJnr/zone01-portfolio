@@ -5,7 +5,6 @@
     <title>Groupie Tracker</title>
     <link rel="stylesheet" href="./static/style.css">
 </head>
-
 <body>
     <header>
         <h1>Groupie Tracker</h1>
@@ -13,20 +12,25 @@
             <label for="bandFound">Search something</label>
             <input list="recommandations" id="bandFound" name="search" />
             <datalist id="recommandations">
-                {{range .}}
-                <option value="{{.Name}}_ artist/band"> </option>
+                {{range .Band}}
+                <option value="{{.Name}}_artist"> </option>
                 {{range .Members}}
                 <option value="{{.}}_ members"></option>
                 {{end}}
                 <option value="{{.FirstAlbum}}_ firstAlbum"></option>
-                <option value="{{.CreationDate}}_ creationDate"></option>
+                <option value="{{.CreationDate}}_ creationDate _{{.Name}}"></option>
+                {{end}}
+                {{range .Place.Index}}
+                {{range .Locations}}
+                <option value="{{.}}_ Locations"></option>
+                {{end}}
                 {{end}}
             </datalist>
         </form>
     </header>
     <section>
         <div class="grid-container">
-            {{range .}}
+            {{range .Band}}
             <div class="artist-card">
                 <a href="/info-page?id={{.ID}}">
                     <img src="{{.Image}}" alt="{{.Name}}">
@@ -39,5 +43,5 @@
     <footer>
     </footer>
 </body>
-
 </html>
+

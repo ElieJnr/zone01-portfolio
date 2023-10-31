@@ -31,18 +31,31 @@ type Donnee struct {
 	Days      models.Moment
 }
 
+func SearchPage(w http.ResponseWriter, r *http.Request) {
+
+}
+
 // `HomePage` is the handler function for the home page route.
 // It fetches and displays a list of artists.
 func HomePage(w http.ResponseWriter, r *http.Request) {
-	Compare(w, r)
+	Compare2(w, r)
+	var test models.All
+	// var result []interface{}
 	bands, err := models.FetchArtists()
+	test.Band = bands
+	bands2 := models.FetchArtists3()
+	test.Moment = bands2
+
+	bands3 := models.FetchArtists4()
+	test.Place = bands3
+
 	if err != nil {
 		w.WriteHeader(500)
 		utils.Render(w, "error", models.Err[500])
 		log.Println("HomePage error:", err)
 		return
 	}
-	utils.Render(w, "home", bands)
+	utils.Render(w, "home", test)
 }
 
 // `BasePage` is the handler function for the info page route.
@@ -112,31 +125,42 @@ func Middleware(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-func Compare(w http.ResponseWriter, r *http.Request) {
+func Compare2(w http.ResponseWriter, r *http.Request) {
 	value := strings.Split(r.FormValue("search"), "_")
-	artists, err := models.FetchArtists()
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	fmt.Println(value[0])
-	for _, artist := range artists {
-		for i := 0; i < len(artist.Members); i++ {
-			if strings.EqualFold(artist.Name, value[0]) {
-				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
-				return
-			} else if artist.FirstAlbum == value[0] {
-				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
-				return
-			} else if strconv.Itoa(artist.CreationDate) == strings.ToLower(value[0]) {
-				if artist.Name == value[2] {
-					http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
-				}
-				return
-			} else if strings.EqualFold(artist.Members[i], value[0]) {
-				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(artist.ID), http.StatusTemporaryRedirect)
+	fmt.Println(value)
+	fmt.Println(len(value))
+	// var Result models.All
+	var test models.All
+
+	bands, _ := models.FetchArtists()
+	test.Band = bands
+	bands2 := models.FetchArtists3()
+	test.Moment = bands2
+
+	bands3 := models.FetchArtists4()
+	test.Place = bands3
+
+	for j, n := range test.Band {
+		for _, member := range n.Members {
+			if member == value[0] {
+				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(n.ID), http.StatusTemporaryRedirect)
 				return
 			}
 		}
+
+		for _, location := range test.Place.Index {
+			if j < len(location.Locations) && location.Locations[j] == value[0] {
+				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(n.ID), http.StatusTemporaryRedirect)
+				return
+			}
+		}
+
+		if strconv.Itoa(n.CreationDate) == value[0] ||
+			n.Name == value[0] ||
+			n.FirstAlbum == value[0] {
+			http.Redirect(w, r, "/info-page?id="+strconv.Itoa(n.ID), http.StatusTemporaryRedirect)
+			return
+		}
 	}
+
 }

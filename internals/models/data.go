@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"io/ioutil"
 	"net/http"
 )
 
@@ -40,13 +41,34 @@ type Event struct {
 	DatesLocations map[string][]string `json:"datesLocations"`
 }
 
+type All struct {
+	Band   []Band
+	Moment Moment2
+	Place  Place2
+}
+
 // Place structure defines the format of a location.
+type Place2 struct {
+	Index []struct {
+		ID        int      `json:"id"`
+		Locations []string `json:"locations"`
+		Dates     string   `json:"dates"`
+	} `json:"index"`
+}
+
 type Place struct {
 	Locations []string `json:"locations"`
 	Dates     string   `json:"dates"`
 }
 
 // Moment structure defines the format for a list of dates.
+type Moment2 struct {
+	Index []struct {
+		ID    int      `json:"id"`
+		Dates []string `json:"dates"`
+	} `json:"index"`
+}
+
 type Moment struct {
 	Dates []string `json:"dates"`
 }
@@ -79,6 +101,73 @@ func FetchArtists() ([]Band, error) {
 	url := "https://groupietrackers.herokuapp.com/api/artists"
 	err := FetchApi(url, &artists)
 	return artists, err
+}
+
+func FetchArtists4() Place2 {
+	resp, err := http.Get("https://groupietrackers.herokuapp.com/api/locations")
+	if err != nil {
+		fmt.Println("Error making the HTTP request:", err)
+		// return nil
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != 200 {
+		fmt.Println("HTTP request returned a non-200 status code:", resp.Status)
+		// return nil
+	}
+
+	body, err := ioutil.ReadAll(resp.Body)
+	// fmt.Println(string(body))
+	if err != nil {
+		fmt.Println("Error reading response body:", err)
+		// return nil
+	}
+
+	var result Place2
+	err = json.Unmarshal(body, &result)
+	if err != nil {
+		fmt.Println("Error unmarshaling JSON:", err)
+		// return nil
+	}
+	// fmt.Println(result)
+	return result
+}
+
+func FetchArtists3() Moment2 {
+	resp, err := http.Get("https://groupietrackers.herokuapp.com/api/dates")
+	if err != nil {
+		fmt.Println("Error making the HTTP request:", err)
+		// return nil
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != 200 {
+		fmt.Println("HTTP request returned a non-200 status code:", resp.Status)
+		// return nil
+	}
+
+	body, err := ioutil.ReadAll(resp.Body)
+	// fmt.Println(string(body))
+	if err != nil {
+		fmt.Println("Error reading response body:", err)
+		// return nil
+	}
+
+	var result Moment2
+	err = json.Unmarshal(body, &result)
+	if err != nil {
+		fmt.Println("Error unmarshaling JSON:", err)
+		// return nil
+	}
+	// fmt.Println(result)
+	return result
+}
+
+func FetchLocations2() ([]Place, error) {
+	var lieux []Place
+	url := "https://groupietrackers.herokuapp.com/api/locations"
+	err := FetchApi(url, &lieux)
+	return lieux, err
 }
 
 // FetchRelations fetches event relationships for a specific artist using their ID.
