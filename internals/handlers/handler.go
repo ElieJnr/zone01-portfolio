@@ -150,7 +150,7 @@ func Compare2(w http.ResponseWriter, r *http.Request) {
 
 		for _, location := range test.Place.Index {
 			if j < len(location.Locations) && location.Locations[j] == value[0] {
-				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(n.ID), http.StatusTemporaryRedirect)
+				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(location.ID), http.StatusTemporaryRedirect)
 				return
 			}
 		}
