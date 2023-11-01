@@ -14,6 +14,10 @@ type Error struct {
 	Message string
 }
 
+type Searchid struct {
+	search []int
+}
+
 // Err is a map linking HTTP status codes to their respective Error structures.
 var Err = map[int]Error{
 	404: {
@@ -42,9 +46,10 @@ type Event struct {
 }
 
 type All struct {
-	Band   []Band
-	Moment Moment2
-	Place  Place2
+	Band      []Band
+	Moment    Moment2
+	Place     Place2
+	Searchids Searchid
 }
 
 // Place structure defines the format of a location.

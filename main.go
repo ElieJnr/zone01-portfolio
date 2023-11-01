@@ -15,6 +15,7 @@ type routes struct {
 var Routes = []routes{
 	{"/", handlers.HomePage},
 	{"/info-page", handlers.BasePage},
+	{"/searchpage", handlers.SearchPage},
 }
 
 const port = ":8080"

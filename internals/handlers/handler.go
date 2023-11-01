@@ -21,6 +21,7 @@ type routes struct {
 var Routes = []routes{
 	{"/", HomePage, "GET"},
 	{"/info-page", BasePage, "GET"},
+	{"/searchpage", SearchPage, "GET"},
 }
 
 // `Donnee` struct aggregates various data types from the `utils` package.
@@ -32,7 +33,33 @@ type Donnee struct {
 }
 
 func SearchPage(w http.ResponseWriter, r *http.Request) {
+	var test models.All
 
+	bands, err := models.FetchArtists()
+	if err != nil {
+		w.WriteHeader(500)
+		utils.Render(w, "error", models.Err[500])
+		log.Println("HomePage error:", err)
+		return
+	}
+
+	// Call Compare2 to get the matching IDs
+	ids := Compare2(w, r)
+
+	// Filter the artist data to include only the artists with matching IDs
+	var matchingBands []models.Band
+	for _, id := range ids {
+		for _, band := range bands {
+			if band.ID == id {
+				matchingBands = append(matchingBands, band)
+			}
+		}
+	}
+
+	// Set the filtered artist data in the test struct
+	test.Band = matchingBands
+
+	utils.Render(w, "searchpage", test)
 }
 
 // `HomePage` is the handler function for the home page route.
@@ -125,11 +152,10 @@ func Middleware(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-func Compare2(w http.ResponseWriter, r *http.Request) {
+func Compare2(w http.ResponseWriter, r *http.Request) []int {
 	value := strings.Split(r.FormValue("search"), "_")
 	fmt.Println(value)
 	fmt.Println(len(value))
-	// var Result models.All
 	var test models.All
 
 	bands, _ := models.FetchArtists()
@@ -140,27 +166,25 @@ func Compare2(w http.ResponseWriter, r *http.Request) {
 	bands3 := models.FetchArtists4()
 	test.Place = bands3
 
+	var res []int
+
 	for j, n := range test.Band {
 		for _, member := range n.Members {
 			if member == value[0] {
-				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(n.ID), http.StatusTemporaryRedirect)
-				return
+				res = append(res, n.ID)
 			}
 		}
 
 		for _, location := range test.Place.Index {
 			if j < len(location.Locations) && location.Locations[j] == value[0] {
-				http.Redirect(w, r, "/info-page?id="+strconv.Itoa(location.ID), http.StatusTemporaryRedirect)
-				return
+				res = append(res, location.ID)
 			}
 		}
 
-		if strconv.Itoa(n.CreationDate) == value[0] ||
-			n.Name == value[0] ||
-			n.FirstAlbum == value[0] {
-			http.Redirect(w, r, "/info-page?id="+strconv.Itoa(n.ID), http.StatusTemporaryRedirect)
-			return
+		if strconv.Itoa(n.CreationDate) == value[0] || n.Name == value[0] || n.FirstAlbum == value[0] {
+			res = append(res, n.ID)
 		}
 	}
-
+	fmt.Println(res)
+	return res
 }
