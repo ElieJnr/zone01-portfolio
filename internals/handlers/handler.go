@@ -176,18 +176,18 @@ func Compare2(w http.ResponseWriter, r *http.Request) []int {
 
 	for j, n := range test.Band {
 		for _, member := range n.Members {
-			if member == value[0] {
+			if strings.EqualFold(member, value[0]) {
 				res = append(res, n.ID)
 			}
 		}
 
 		for _, location := range test.Place.Index {
-			if j < len(location.Locations) && location.Locations[j] == value[0] {
+			if j < len(location.Locations) && strings.EqualFold(location.Locations[j], value[0]) {
 				res = append(res, location.ID)
 			}
 		}
 
-		if strconv.Itoa(n.CreationDate) == value[0] || n.Name == value[0] || n.FirstAlbum == value[0] {
+		if strconv.Itoa(n.CreationDate) == value[0] || strings.EqualFold(n.Name, value[0]) || n.FirstAlbum == value[0] {
 			res = append(res, n.ID)
 		}
 	}
