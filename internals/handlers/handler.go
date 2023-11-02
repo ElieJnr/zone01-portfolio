@@ -45,7 +45,11 @@ func SearchPage(w http.ResponseWriter, r *http.Request) {
 
 	// Call Compare2 to get the matching IDs
 	ids := Compare2(w, r)
-
+	if len(ids) == 0 && r.FormValue("search") != "" {
+		http.Redirect(w, r, "/", http.StatusTemporaryRedirect)
+	} else if r.FormValue("search") == "" {
+		http.Redirect(w, r, "/", http.StatusTemporaryRedirect)
+	}
 	// Filter the artist data to include only the artists with matching IDs
 	var matchingBands []models.Band
 	for _, id := range ids {
@@ -67,7 +71,6 @@ func SearchPage(w http.ResponseWriter, r *http.Request) {
 func HomePage(w http.ResponseWriter, r *http.Request) {
 
 	var test models.All
-	// var result []interface{}
 	bands, err := models.FetchArtists()
 	test.Band = bands
 	bands2 := models.FetchArtists3()
@@ -158,9 +161,7 @@ func Middleware(next http.HandlerFunc) http.HandlerFunc {
 }
 
 func Compare2(w http.ResponseWriter, r *http.Request) []int {
-	value := strings.Split(r.FormValue("search"), "_")
-	fmt.Println(value)
-	fmt.Println(len(value))
+	value := strings.Split(r.FormValue("search"), "#")
 	var test models.All
 
 	bands, _ := models.FetchArtists()
@@ -190,24 +191,12 @@ func Compare2(w http.ResponseWriter, r *http.Request) []int {
 			res = append(res, n.ID)
 		}
 	}
-
-	if len(res) == 0 && r.FormValue("search") != "" {
-		utils.Render(w, "error", models.Err[404])
-	} else if r.FormValue("search") == "" {
-		utils.Render(w, "home", test)
-	}
-	fmt.Println(len(res))
-	// if len(res) == 0 {
-	// 	utils.Render(w, "error", models.Err[404])
-	// }
-	// fmt.Println(res)
 	return res
 }
 func CheckUrl(w http.ResponseWriter, r *http.Request) {
 	url := r.URL.String()
 	tab := strings.Split(url, "?")
 	for _, route := range Routes {
-		fmt.Println(route.path)
 		if len(tab) > 1 {
 			if tab[0] == route.path {
 				newtab := strings.Split(tab[1], "=")
@@ -219,7 +208,6 @@ func CheckUrl(w http.ResponseWriter, r *http.Request) {
 					return
 				}
 			}
-
 		}
 	}
 }
