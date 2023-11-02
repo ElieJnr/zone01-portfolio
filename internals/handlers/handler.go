@@ -65,7 +65,7 @@ func SearchPage(w http.ResponseWriter, r *http.Request) {
 // `HomePage` is the handler function for the home page route.
 // It fetches and displays a list of artists.
 func HomePage(w http.ResponseWriter, r *http.Request) {
-	Compare2(w, r)
+
 	var test models.All
 	// var result []interface{}
 	bands, err := models.FetchArtists()
@@ -75,13 +75,14 @@ func HomePage(w http.ResponseWriter, r *http.Request) {
 
 	bands3 := models.FetchArtists4()
 	test.Place = bands3
-
+	Compare2(w, r)
 	if err != nil {
 		w.WriteHeader(500)
 		utils.Render(w, "error", models.Err[500])
 		log.Println("HomePage error:", err)
 		return
 	}
+
 	utils.Render(w, "home", test)
 }
 
@@ -93,6 +94,7 @@ func BasePage(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.URL.Query().Get("id"))
 
 	if err != nil || (id > len(bands) || id < 1) {
+		// fmt.Println(err)
 		w.WriteHeader(404)
 		utils.Render(w, "error", models.Err[404])
 		return
@@ -109,6 +111,8 @@ func BasePage(w http.ResponseWriter, r *http.Request) {
 	Envoi.Days = moment
 
 	if err1 != nil || err2 != nil || err3 != nil || err4 != nil {
+		fmt.Println(err)
+
 		w.WriteHeader(500)
 		utils.Render(w, "error", models.Err[500])
 		log.Println("BasePage error:", err)
@@ -127,6 +131,7 @@ func BasePage(w http.ResponseWriter, r *http.Request) {
 // `Middleware` ensures that a request matches one of the predefined routes and has the correct HTTP method.
 func Middleware(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		CheckUrl(w, r)
 		found := false
 		var method string
 		for _, route := range Routes {
@@ -185,6 +190,36 @@ func Compare2(w http.ResponseWriter, r *http.Request) []int {
 			res = append(res, n.ID)
 		}
 	}
-	fmt.Println(res)
+
+	if len(res) == 0 && r.FormValue("search") != "" {
+		utils.Render(w, "error", models.Err[404])
+	} else if r.FormValue("search") == "" {
+		utils.Render(w, "home", test)
+	}
+	fmt.Println(len(res))
+	// if len(res) == 0 {
+	// 	utils.Render(w, "error", models.Err[404])
+	// }
+	// fmt.Println(res)
 	return res
+}
+func CheckUrl(w http.ResponseWriter, r *http.Request) {
+	url := r.URL.String()
+	tab := strings.Split(url, "?")
+	for _, route := range Routes {
+		fmt.Println(route.path)
+		if len(tab) > 1 {
+			if tab[0] == route.path {
+				newtab := strings.Split(tab[1], "=")
+				if newtab[0] == "id" || newtab[0] == "search" {
+					continue
+				} else {
+					w.WriteHeader(400)
+					utils.Render(w, "error", models.Err[400])
+					return
+				}
+			}
+
+		}
+	}
 }

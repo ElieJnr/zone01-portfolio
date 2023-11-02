@@ -28,6 +28,10 @@ var Err = map[int]Error{
 		http.StatusInternalServerError,
 		"Internal Server Error",
 	},
+	400: {
+		http.StatusBadRequest,
+		"Bad Request",
+	},
 }
 
 // Band structure defines the format of a music band.
