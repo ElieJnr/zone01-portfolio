@@ -161,12 +161,15 @@ func Middleware(next http.HandlerFunc) http.HandlerFunc {
 }
 
 func Compare2(w http.ResponseWriter, r *http.Request) []int {
-	value := strings.Split(r.FormValue("search"), "#")
+	value := strings.Split(r.FormValue("search"), "# ")
+	fmt.Println(value)
 	if len(value) > 2 {
 		return nil
 	}
 	if len(value) == 2 {
-		if value[1] != "artits/band" || value[1] != "members" || value[1] != "Locations" || value[1] != "firstAlbum" || value[1] != "creationDate" {
+		if value[1] == "artist/band" || value[1] == "members" || value[1] == "Locations" || value[1] == "firstAlbum" || value[1] == "creationDate" {
+			fmt.Println("0")
+		} else {
 			return nil
 		}
 	}
@@ -210,14 +213,29 @@ func Compare2(w http.ResponseWriter, r *http.Request) []int {
 				}
 			}
 		}
-		if strings.Contains(strings.ToLower(n.Name), strings.ToLower(value[0])) || strings.EqualFold(n.FirstAlbum, value[0]) {
+		if strings.Contains(strings.ToLower(n.Name), strings.ToLower(value[0])) {
+			if len(value) == 2 {
+				if value[1] == "artist/band" {
+					if Verify(res, n.ID) {
+						res = append(res, n.ID)
+					}
+				} else if len(value) == 1 {
+					if Verify(res, n.ID) {
+						res = append(res, n.ID)
+					}
+				}
+			}
+		}
+		if strings.EqualFold(n.FirstAlbum, value[0]) {
 			if Verify(res, n.ID) {
 				res = append(res, n.ID)
 			}
 		}
 	}
+	fmt.Println(res)
 	return res
 }
+
 func Verify(first_result []int, id int) bool {
 	for _, s := range first_result {
 		if id == s {

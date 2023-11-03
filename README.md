@@ -1,4 +1,4 @@
-# Groupie-Tracker
+# Groupie-Tracker-Search-bar
 
 ## Authors 
 [muciss](https://learn.zone01dakar.sn/git/muciss)
@@ -9,8 +9,7 @@
 
 ## Description
 
-Groupie Trackers consists on receiving a given API and manipulate the data contained in it, in order to create a site, displaying the information.
- 
+Groupie tracker search bar consists of creating a functional program that searches, inside your website, for a specific text input. So the focus of this project is to create a way for the client to search a member or artist or any other attribute in the data system you made. 
 
 ## Usage
 
@@ -30,6 +29,24 @@ bash Docker_run.sh
 go run .
 ```
 
+ ## How it Works
+1. You can type something in the searchbar if it matches something then it will display the name and the image of the corresponding research.
+2. You can type something specifying the structure(date, creationdate, artist/band) Ex: "Phil Collins# artist/band" i will display 
+
+## Disclaimer
+When you search something it is going to search the matching strings. So for exemple if you are looking for "paris" for exemple it is going to display the name and the image of the artists/band.\
+If what you are searching is matching nothing then you will be redirect to the HomePage
+
+## Structure
+ `main.go` : Entry point of the application\
+ `internals/` : Contains \
+    --> `handlers/`: Emplacement of  all the Handlers \
+    -->`utils/` : Emplacement of the render function \
+    -->`models` : Emplacement of the fetching functions\
+`static/` : Contains all the css files\
+`templates/` : Contains all the html files\
+`test/` : Where we put our test functions\
+ 
 ## Depedencies
 
 `bufio`\
@@ -42,13 +59,4 @@ go run .
 `html/template`\
 `encoding/json`
 
-## Structure
- `main.go` : Entry point of the application\
- `internals/` : Contains \
-    --> `handlers/`: Emplacement of  all the Handlers \
-    -->`utils/` : Emplacement of the render function and the fetching functions\
-`static/` : Contains all the css files\
-`templates/` : Contains all the html files\
-`test/` : Where we put our test functions\
- 
 
