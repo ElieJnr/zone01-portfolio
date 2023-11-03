@@ -163,35 +163,43 @@ func Middleware(next http.HandlerFunc) http.HandlerFunc {
 func Compare2(w http.ResponseWriter, r *http.Request) []int {
 	value := strings.Split(r.FormValue("search"), "#")
 	var test models.All
-
 	bands, _ := models.FetchArtists()
 	test.Band = bands
 	bands2 := models.FetchArtists3()
 	test.Moment = bands2
-
 	bands3 := models.FetchArtists4()
 	test.Place = bands3
-
 	var res []int
-
 	for j, n := range test.Band {
 		for _, member := range n.Members {
-			if strings.EqualFold(member, value[0]) {
+			if strings.Contains(strings.ToLower(member), strings.ToLower(value[0])) {
+				if Verify(res, n.ID) {
+					res = append(res, n.ID)
+				}
+			}
+		}
+		for _, location := range test.Place.Index {
+			if j < len(location.Locations) && strings.Contains(location.Locations[j], value[0]) {
+				if Verify(res, location.ID) {
+					res = append(res, location.ID)
+				}
+			}
+		}
+		if strings.Contains(strconv.Itoa(n.CreationDate), value[0]) || strings.Contains(strings.ToLower(n.Name), strings.ToLower(value[0])) || strings.Contains(n.FirstAlbum, value[0]) {
+			if Verify(res, n.ID) {
 				res = append(res, n.ID)
 			}
 		}
-
-		for _, location := range test.Place.Index {
-			if j < len(location.Locations) && strings.EqualFold(location.Locations[j], value[0]) {
-				res = append(res, location.ID)
-			}
-		}
-
-		if strconv.Itoa(n.CreationDate) == value[0] || strings.EqualFold(n.Name, value[0]) || n.FirstAlbum == value[0] {
-			res = append(res, n.ID)
-		}
 	}
 	return res
+}
+func Verify(first_result []int, id int) bool {
+	for _, s := range first_result {
+		if id == s {
+			return false
+		}
+	}
+	return true
 }
 func CheckUrl(w http.ResponseWriter, r *http.Request) {
 	url := r.URL.String()
