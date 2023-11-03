@@ -162,6 +162,14 @@ func Middleware(next http.HandlerFunc) http.HandlerFunc {
 
 func Compare2(w http.ResponseWriter, r *http.Request) []int {
 	value := strings.Split(r.FormValue("search"), "#")
+	if len(value) > 2 {
+		return nil
+	}
+	if len(value) == 2 {
+		if value[1] != "artits/band" || value[1] != "members" || value[1] != "Locations" || value[1] != "firstAlbum" || value[1] != "creationDate" {
+			return nil
+		}
+	}
 	var test models.All
 	bands, _ := models.FetchArtists()
 	test.Band = bands
