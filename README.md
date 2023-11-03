@@ -31,7 +31,7 @@ go run .
 
  ## How it Works
 1. You can type something in the searchbar if it matches something then it will display the name and the image of the corresponding research.
-2. You can type something specifying the structure(date, creationdate, artist/band) Ex: "Phil Collins# artist/band" i will display 
+2. You can type something specifying the structure(date, creationdate, artist/band) Ex: "1973# creationDate" i will display the matching artist that hase a creation date 1973
 
 ## Disclaimer
 When you search something it is going to search the matching strings. So for exemple if you are looking for "paris" for exemple it is going to display the name and the image of the artists/band.\
