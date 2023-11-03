@@ -185,7 +185,24 @@ func Compare2(w http.ResponseWriter, r *http.Request) []int {
 				}
 			}
 		}
-		if strings.Contains(strconv.Itoa(n.CreationDate), value[0]) || strings.Contains(strings.ToLower(n.Name), strings.ToLower(value[0])) || strings.Contains(n.FirstAlbum, value[0]) {
+		if strings.Contains(strconv.Itoa(n.CreationDate), value[0]) {
+			if len(value) == 2 {
+				if value[1] == "creationDate" {
+					if Verify(res, n.ID) {
+						res = append(res, n.ID)
+					}
+				} else {
+					if Verify(res, n.ID) {
+						res = append(res, n.ID)
+					}
+				}
+			} else if len(value) == 1 {
+				if Verify(res, n.ID) {
+					res = append(res, n.ID)
+				}
+			}
+		}
+		if strings.Contains(strings.ToLower(n.Name), strings.ToLower(value[0])) || strings.EqualFold(n.FirstAlbum, value[0]) {
 			if Verify(res, n.ID) {
 				res = append(res, n.ID)
 			}
