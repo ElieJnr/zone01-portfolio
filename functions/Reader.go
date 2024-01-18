@@ -41,10 +41,16 @@ func CheckFile(TabContent []string) {
 	for i := range link {
 		fmt.Println(link[i])
 	}
-	fmt.Println("room")
-	room:=CheckRoom(TabContent)
-	for j:=range room{
+	
+	room,roomname := CheckRoom(TabContent)
+	fmt.Println("---room---")
+	for j := range room {
 		fmt.Println(room[j])
+	}
+
+	fmt.Println("---roomname--")
+	for j := range roomname {
+		fmt.Println((roomname[j]))
 	}
 
 }
@@ -82,7 +88,7 @@ func Checklink(TabContent []string) []string {
 	for i := range TabContent {
 		if strings.Contains(TabContent[i], "-") &&
 			len(strings.Split(TabContent[i], "-")) == 2 {
-			tab := strings.Split(TabContent[i],"-") 
+			tab := strings.Split(TabContent[i], "-")
 			if tab[0] == "" || tab[1] == "" {
 				fmt.Println("ERROR: invalid data format, invalid link detected,too much or not enough -")
 				os.Exit(0)
@@ -102,42 +108,53 @@ func Checklink(TabContent []string) []string {
 		}
 	}
 	for i := range Tablink {
-		if strings.Contains((Tablink[i]), " ") && len(strings.Split(Tablink[i], " "))==2 {
+		if strings.Contains((Tablink[i]), " ") && len(strings.Split(Tablink[i], " ")) == 2 {
 			fmt.Println("ERROR: invalid data format, invalid link detected,espace between")
 			os.Exit(0)
 		}
-		if len(strings.Split(Tablink[i], " "))==1{
-			FinalTablink=append(FinalTablink, Tablink[i])
+		if len(strings.Split(Tablink[i], " ")) == 1 {
+			FinalTablink = append(FinalTablink, Tablink[i])
 		}
 	}
 	return FinalTablink
 }
 
-
-func CheckRoom(TabContent []string)[]string{
-	tabroom:=[]string{}
-	for j:=range TabContent{
-		for k:=range TabContent[j]{
-			if TabContent[j][k]==' ' && TabContent[j][k+1]==' '{
+func CheckRoom(TabContent []string) (tabroom []string ,tabroomname []string) {
+	
+	for j := range TabContent {
+		for k := range TabContent[j] {
+			if TabContent[j][k] == ' ' && TabContent[j][k+1] == ' ' {
 				fmt.Println("ERROR: invalid data format, invalid room detected")
 				os.Exit(0)
 			}
 		}
 	}
 
-	for k:=range TabContent{
-		if len(strings.Split(TabContent[k]," "))==2{
+	for k := range TabContent {
+		if len(strings.Split(TabContent[k], " ")) == 2 {
 			fmt.Println("ERROR: invalid data format, invalid room detected")
-				os.Exit(0)
+			os.Exit(0)
 		}
 	}
 
-
-	// finaltabroom:=[]string{}
-	for i:=range TabContent{
-		if len(strings.Split(TabContent[i], " "))==3{
-			tabroom=append(tabroom, TabContent[i])
+	for i := range TabContent {
+		if len(strings.Split(TabContent[i], " ")) == 3 {
+			tabroom = append(tabroom, TabContent[i])
 		}
 	}
-	return tabroom
+	for i := range tabroom {
+		fmt.Println(tabroom[i])
+	}
+
+	for i := range tabroom {
+		_, err := strconv.Atoi(strings.Split(tabroom[i], " ")[1])
+		_, err2 := strconv.Atoi(strings.Split(tabroom[i], " ")[2])
+		if err != nil || err2 != nil {
+			fmt.Println("ERROR: invalid data format, invalid room detected")
+			os.Exit(0)
+		}
+		tabroomname=append(tabroomname, strings.Split(tabroom[i], " ")[0])
+	}
+
+	return tabroom , tabroomname
 }
