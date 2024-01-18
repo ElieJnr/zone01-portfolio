@@ -41,6 +41,12 @@ func CheckFile(TabContent []string) {
 	for i := range link {
 		fmt.Println(link[i])
 	}
+	fmt.Println("room")
+	room:=CheckRoom(TabContent)
+	for j:=range room{
+		fmt.Println(room[j])
+	}
+
 }
 
 // this function check the nbr of ant
@@ -105,4 +111,33 @@ func Checklink(TabContent []string) []string {
 		}
 	}
 	return FinalTablink
+}
+
+
+func CheckRoom(TabContent []string)[]string{
+	tabroom:=[]string{}
+	for j:=range TabContent{
+		for k:=range TabContent[j]{
+			if TabContent[j][k]==' ' && TabContent[j][k+1]==' '{
+				fmt.Println("ERROR: invalid data format, invalid room detected")
+				os.Exit(0)
+			}
+		}
+	}
+
+	for k:=range TabContent{
+		if len(strings.Split(TabContent[k]," "))==2{
+			fmt.Println("ERROR: invalid data format, invalid room detected")
+				os.Exit(0)
+		}
+	}
+
+
+	// finaltabroom:=[]string{}
+	for i:=range TabContent{
+		if len(strings.Split(TabContent[i], " "))==3{
+			tabroom=append(tabroom, TabContent[i])
+		}
+	}
+	return tabroom
 }
