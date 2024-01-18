@@ -1,15 +1,13 @@
 package main
 
 import (
-	"lem-in/functions"
+	"lem-in/utils"
+	"os"
 )
 
 func main() {
-	functions.CheckFile(functions.Reader("test.txt"))
-
-	// essai := strings.Split("12  34 56", " ")
-	// fmt.Println("_____")
-	// for i := range essai {
-	// 	fmt.Println(essai[i])
-	// }
+	if len(os.Args) == 2 {
+		fichier := os.Args[1]
+		utils.Format(fichier)
+	}
 }
