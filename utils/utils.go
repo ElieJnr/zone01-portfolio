@@ -106,6 +106,6 @@ func Reformat(numberOfAnt int, startRoom, endRoom, room, links []string) []strin
 	FinalTab = append(FinalTab, room...)
 	FinalTab = append(FinalTab, endRoom...)
 	FinalTab = append(FinalTab, links...)
-
+	FinalTab=append(FinalTab, "")
 	return FinalTab
 }

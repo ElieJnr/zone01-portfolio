@@ -17,17 +17,6 @@ func Travel(Paths [][]*Room, Ants []Ant) {
 		PlaceAntOnShortestPath(Travel, v)
 	}
 	AttributeTrue(Travel)
-
-	for _, parcours := range Travel {
-		for _, namepath := range parcours.Chemin {
-			fmt.Print(namepath.ID, " ")
-		}
-		fmt.Println("")
-		for _, ants := range parcours.Ants {
-			fmt.Print("ants Name: ", ants.Name, " ")
-		}
-		fmt.Println("")
-	}
 	solver := Solver(Travel)
 	for i, line := range solver {
 		for _, v := range line {
