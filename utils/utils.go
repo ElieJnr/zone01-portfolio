@@ -1,51 +1,55 @@
 package utils
 
 import (
+	"ant/functions"
 	"bufio"
 	"fmt"
-	"lem-in/functions"
 	"os"
 	"strconv"
 	"strings"
 )
 
-func Format(filename string) {
+// cette fonction gere la la verification de la lecture du fichier
+func Format(filename string) (int, string, []string, string, []string) {
 	content, err := ReadLines(filename)
 	if err != nil || len(content) == 0 {
 		fmt.Println("ERROR: invalid data format, ", err)
-		return
-	}
-	if !IsValid(content) {
-		return
+		os.Exit(0)
 	}
 
 	str := functions.RemoveComment(content)
+
+	if !IsValid(str) {
+		os.Exit(0)
+	}
 
 	NumberOfAnt := functions.CheckNbrAnt(str)
 	Start, StartRoom := functions.CheckStartRoom(str)
 	End, EndRoom := functions.CheckEndRoom(str)
 	Room, RoomName := functions.CheckRoom(str)
 	Links := functions.Checklink(str)
+	RoomName = append(RoomName, StartRoom, EndRoom)
 	functions.CheckValidRoom(Links, RoomName)
 	// nbr de fourmis
-	fmt.Println(NumberOfAnt)
-	fmt.Println(Start)
-	// room
-	fmt.Println(Room)
-	fmt.Println(End)
-	// lien
-	fmt.Println(Links)
-	// entre
-	fmt.Println("start room", StartRoom)
-	// sortie
-	fmt.Println("end room", EndRoom)
-	// nom de chaque room
-	fmt.Println("Room Name", RoomName)
-	fmt.Println("Affichage normal")
+	// fmt.Println(NumberOfAnt)
+	// fmt.Println(Start)
+	// // room
+	// fmt.Println(Room)
+	// fmt.Println(End)
+	// // lien
+	// fmt.Println(Links)
+	// // entre
+	// fmt.Println("start room", StartRoom)
+	// // sortie
+	// fmt.Println("end room", EndRoom)
+	// // nom de chaque room
+	// fmt.Println("Room Name", RoomName)
+	// fmt.Println("Affichage normal")
 	contents := Reformat(NumberOfAnt, Start, End, Room, Links)
 	for _, v := range contents {
 		fmt.Println(v)
 	}
+	return NumberOfAnt, StartRoom, RoomName, EndRoom, Links
 }
 
 // verifie si le fichier ne commence pas par # ou l verirfie s'il y'a pas de duplication de start et end et s'il n'y a pas espaces
@@ -66,7 +70,7 @@ func IsValid(content []string) bool {
 		foundStart := strings.Count(strings.Join(content, ""), "##start")
 		foundEnd := strings.Count(strings.Join(content, ""), "##end")
 		if foundStart != 1 || foundEnd != 1 {
-			fmt.Println("ERROR: invalid data format, The file must contain a ##start and a ##end")
+			fmt.Println("ERROR: invalid data format, The file must contain one ##start and one ##end")
 			return false
 		}
 	}

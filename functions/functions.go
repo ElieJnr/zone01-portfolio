@@ -81,7 +81,7 @@ func CheckNbrAnt(TabContent []string) (NbrAnt int) {
 	return NbrAnt
 }
 
-// cette partie permet de ttrier les Links
+// cette partie permet de trier les Links
 func Checklink(TabContent []string) []string {
 	var FinalTablink []string
 	var Tablink []string
@@ -145,6 +145,8 @@ func Checklink(TabContent []string) []string {
 
 // cette partie permet de trier les Room
 func CheckRoom(TabContent []string) (tabroom []string, tabroomname []string) {
+	var tabverifroom []string
+	var found int
 	for j := range TabContent {
 		for k := range TabContent[j] {
 			if TabContent[j][k] == ' ' && TabContent[j][k+1] == ' ' {
@@ -163,7 +165,15 @@ func CheckRoom(TabContent []string) (tabroom []string, tabroomname []string) {
 
 	for i := range TabContent {
 		if len(strings.Split(TabContent[i], " ")) == 3 {
-			tabroom = append(tabroom, TabContent[i])
+			if i != 0 {
+				if TabContent[i-1] == "##start" || TabContent[i-1] == "##end" {
+					continue
+				} else {
+					tabroom = append(tabroom, TabContent[i])
+				}
+			} else {
+				tabroom = append(tabroom, TabContent[i])
+			}
 		}
 		if len(strings.Split(TabContent[i], " ")) > 3 {
 			fmt.Println("ERROR: invalid data format, invalid room detected")
@@ -178,7 +188,20 @@ func CheckRoom(TabContent []string) (tabroom []string, tabroomname []string) {
 			fmt.Println("ERROR: invalid data format, invalid room detected")
 			os.Exit(0)
 		}
+		tabverifroom = append(tabverifroom, strings.Split(tabroom[i], " ")[0])
 		tabroomname = append(tabroomname, strings.Split(tabroom[i], " ")[0])
+	}
+	for _, v := range tabroomname {
+		found = 0
+		for _, w := range tabverifroom {
+			if v == w {
+				found++
+			}
+		}
+		if found > 1 {
+			fmt.Println("ERROR: invalid data format, duplicate room")
+			os.Exit(0)
+		}
 	}
 
 	return tabroom, tabroomname
@@ -195,7 +218,7 @@ func RemoveComment(content []string) []string {
 	return Filtered
 }
 
-// cette partie verifie l'existance d'une room 
+// cette partie verifie l'existance d'une room
 func CheckValidRoom(link []string, room []string) {
 	var tlinks []string
 	found := false

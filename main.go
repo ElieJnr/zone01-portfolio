@@ -1,13 +1,19 @@
 package main
 
 import (
-	"lem-in/utils"
+	"ant/config"
+	"ant/utils"
+	"fmt"
 	"os"
 )
 
 func main() {
+
 	if len(os.Args) == 2 {
 		fichier := os.Args[1]
-		utils.Format(fichier)
+		ant, start, Room, end, links := utils.Format(fichier)
+		config.Connect(ant, start, Room, end, links)
+	} else {
+		fmt.Println("ERROR: USAGE go run . fichier.txt")
 	}
 }
