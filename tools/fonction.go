@@ -2,6 +2,7 @@ package tools
 
 import (
 	"fmt"
+	"os"
 	"sort"
 )
 
@@ -12,7 +13,7 @@ func NewRoom(id string) *Room {
 	}
 }
 
-//cette partie crée une connexion bidirectionnelle entre deux pièces en les ajoutant mutuellement à leurs listes de connexions respectives.
+// cette partie crée une connexion bidirectionnelle entre deux pièces en les ajoutant mutuellement à leurs listes de connexions respectives.
 func ConnectRooms(room1, room2 *Room) {
 	room1.Connections = append(room1.Connections, room2)
 	room2.Connections = append(room2.Connections, room1)
@@ -28,7 +29,7 @@ func (r *Room) DisplayLink() {
 	}
 }
 
-//cette partie génère tous les chemins possibles entre deux pièces en utilisant une approche de recherche en profondeur avec backtracking, et les stocke dans la slice paths.
+// cette partie génère tous les chemins possibles entre deux pièces en utilisant une approche de recherche en profondeur avec backtracking, et les stocke dans la slice paths.
 func FindPath(current, destination *Room, usedRooms, visited map[*Room]bool, path []*Room, paths *[][]*Room) {
 	visited[current] = true
 
@@ -47,7 +48,7 @@ func FindPath(current, destination *Room, usedRooms, visited map[*Room]bool, pat
 	visited[current] = false
 }
 
-//cette partie filtre les chemins en éliminant ceux qui ne satisfont pas certaines conditions, en assurant que les pièces sont uniques et enregistrant les pièces utilisées.
+// cette partie filtre les chemins en éliminant ceux qui ne satisfont pas certaines conditions, en assurant que les pièces sont uniques et enregistrant les pièces utilisées.
 func FilterPath2(paths [][]*Room) [][]*Room {
 	var uniquePaths [][]*Room
 	usedRooms := make(map[*Room]bool)
@@ -72,7 +73,7 @@ func FilterPath2(paths [][]*Room) [][]*Room {
 	return uniquePaths
 }
 
-//cette partie filtre les chemins en éliminant ceux qui ne satisfont pas certaines conditions, en assurant que les pièces sont uniques et enregistrant les pièces utilisées.
+// cette partie filtre les chemins en éliminant ceux qui ne satisfont pas certaines conditions, en assurant que les pièces sont uniques et enregistrant les pièces utilisées.
 func FilterPath1(paths [][]*Room, start, end *Room) [][]*Room {
 	var uniquePaths [][]*Room
 	usedRooms := make(map[*Room]bool)
@@ -99,7 +100,7 @@ func FilterPath1(paths [][]*Room, start, end *Room) [][]*Room {
 	return uniquePaths
 }
 
-//cette partie utilise deux filtres sur une liste de chemins, compare les résultats en fonction de certaines conditions, et retourne la liste filtrée finale.
+// cette partie utilise deux filtres sur une liste de chemins, compare les résultats en fonction de certaines conditions, et retourne la liste filtrée finale.
 func FilterPath(paths [][]*Room, start, end *Room) [][]*Room {
 	backup := paths
 	N := FilterPath2(paths)
@@ -118,7 +119,7 @@ func FilterPath(paths [][]*Room, start, end *Room) [][]*Room {
 	return N
 }
 
-//cette partie sert à marquer les pièces spécifiées dans la slice tab comme utilisées en les ajoutant à la carte used.
+// cette partie sert à marquer les pièces spécifiées dans la slice tab comme utilisées en les ajoutant à la carte used.
 func Register(used map[*Room]bool, tab []*Room) {
 	for _, v := range tab {
 		used[v] = true
@@ -130,6 +131,10 @@ func Dfs(Curent, destination *Room, usedRooms map[*Room]bool) [][]*Room {
 	var Paths [][]*Room
 	visited := make(map[*Room]bool)
 	FindPath(Curent, destination, usedRooms, visited, nil, &Paths)
+	if len(Paths) < 1 {
+		fmt.Println("No exit path found")
+		os.Exit(0)
+	}
 	return Paths
 }
 
