@@ -17,14 +17,3 @@ type Ant struct {
 	IsArrive   bool
 }
 
-//	type Move struct {
-//		Ant      string
-//		Path     []string
-//		Position int
-//		IsArrive bool
-//	}
-// type TravelPath struct {
-// 	Path []string
-// }
-
-// var AllRoute []TravelPath

@@ -30,21 +30,6 @@ func Format(filename string) (int, string, []string, string, []string) {
 	Links := functions.Checklink(str)
 	RoomName = append(RoomName, StartRoom, EndRoom)
 	functions.CheckValidRoom(Links, RoomName)
-	// nbr de fourmis
-	// fmt.Println(NumberOfAnt)
-	// fmt.Println(Start)
-	// // room
-	// fmt.Println(Room)
-	// fmt.Println(End)
-	// // lien
-	// fmt.Println(Links)
-	// // entre
-	// fmt.Println("start room", StartRoom)
-	// // sortie
-	// fmt.Println("end room", EndRoom)
-	// // nom de chaque room
-	// fmt.Println("Room Name", RoomName)
-	// fmt.Println("Affichage normal")
 	contents := Reformat(NumberOfAnt, Start, End, Room, Links)
 	for _, v := range contents {
 		fmt.Println(v)

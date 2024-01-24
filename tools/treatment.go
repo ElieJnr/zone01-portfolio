@@ -33,6 +33,7 @@ func Travel(Paths [][]*Room, Ants []Ant) {
 func CountStep(Parc Parcours, Fourmi Ant) int {
 	return len(Parc.Chemin) + len(Parc.Ants)
 }
+
 func AttributeTrue(Travel []*Parcours) {
 	i := 0
 	for _, parcours := range Travel {
