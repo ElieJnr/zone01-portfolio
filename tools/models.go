@@ -16,4 +16,3 @@ type Ant struct {
 	Position   int
 	IsArrive   bool
 }
-

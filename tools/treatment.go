@@ -4,6 +4,7 @@ import (
 	"fmt"
 )
 
+//cette partie organise le déplacement des fourmis le long des chemins spécifiés en utilisant plusieurs fonctions auxiliaires.
 func Travel(Paths [][]*Room, Ants []Ant) {
 	Travel := []*Parcours{}
 	for _, v := range Paths {
@@ -30,10 +31,12 @@ func Travel(Paths [][]*Room, Ants []Ant) {
 	}
 }
 
+//cette partie calcule et renvoie le nombre total d'étapes dans un parcours en ajoutant la longueur du chemin à la quantité de fourmis présentes dans le parcours.
 func CountStep(Parc Parcours, Fourmi Ant) int {
 	return len(Parc.Chemin) + len(Parc.Ants)
 }
 
+//cette partie attribue la valeur true à la propriété Deplacable de la première fourmi dans chaque parcours qui possède au moins une fourmi.
 func AttributeTrue(Travel []*Parcours) {
 	i := 0
 	for _, parcours := range Travel {
@@ -43,6 +46,7 @@ func AttributeTrue(Travel []*Parcours) {
 	}
 }
 
+//cette partie place une fourmi sur le chemin le plus court parmi les parcours disponibles en utilisant la fonction CountStep pour évaluer la longueur de chaque chemin.
 func PlaceAntOnShortestPath(Travel []*Parcours, Ants Ant) {
 	shortestPathIndex := -1
 	var shortestSteps int
@@ -60,6 +64,7 @@ func PlaceAntOnShortestPath(Travel []*Parcours, Ants Ant) {
 	}
 }
 
+//cette partie résout le problème en déplaçant les fourmis le long de leurs chemins jusqu'à ce qu'elles atteignent leur destination
 func Solver(Travel []*Parcours) [][]string {
 	i := 1
 	tab := [][]string{}
@@ -91,6 +96,7 @@ func Solver(Travel []*Parcours) [][]string {
 	return tab
 }
 
+//cette partie vérifie si toutes les fourmis dans tous les parcours ont atteint leur destination
 func AllReachedEnd(Travel []*Parcours) bool {
 	for _, parcours := range Travel {
 		for _, ants := range parcours.Ants {
