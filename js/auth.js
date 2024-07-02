@@ -36,6 +36,9 @@ export function authenticateUser(username, password) {
             if (data.error) {
                 let badPassword = document.querySelector('.badPassword')
                 badPassword.style.display = 'block'
+                setTimeout(() => {
+                    badPassword.style.display = 'none'
+                }, 3000)
             } else {
                 localStorage.setItem('authToken', data);
                 fetchGraphQLData(data);
@@ -131,7 +134,7 @@ function getXp(token, user) {
             } else {
                 if (data.data.allProject.length) {
                     serveUserPage(user, convert(data.data.transaction_aggregate.aggregate.sum.amount), data.data.allProject.length);
-                } else {                    
+                } else {
                     localStorage.removeItem('authToken')
                     window.location.reload()
                 }
