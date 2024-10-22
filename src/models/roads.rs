@@ -21,49 +21,47 @@ pub struct Road {
 impl Road {
     pub fn new(screen_size: i32) -> Self {
         let mut lines = Vec::new();
-        let mut start = 300;
-        let end = 600;
-        while start <= end {
-            match start {
-                350 | 400 | 500 | 550 => {
-                    let mut y = 0;
-                    while y <= screen_size {
-                        let line = Line::new(start, y, start, y + 10);
-                        y += 20;
-                        lines.push(line);
-                    }
-                }
-                _ => {
-                    let line = Line::new(start, 0, start, 900);
-                    lines.push(line);
-                }
-            }
+        const START: i32 = 300;
+        const END: i32 = 600;
+        const INTERVAL: i32 = 50;
+        const DASHED_INTERVAL: i32 = 20;
+        const DASH_SIZE: i32 = 10;
 
-            start += 50;
+        let mut add_lines = |start: i32, length: i32, is_dashed: bool, horizontal: bool| {
+            let mut pos = 0;
+            while pos <= length {
+                let (x1, y1, x2, y2) = if horizontal {
+                    (
+                        pos,
+                        start,
+                        pos + if is_dashed { DASH_SIZE } else { length },
+                        start,
+                    )
+                } else {
+                    (
+                        start,
+                        pos,
+                        start,
+                        pos + if is_dashed { DASH_SIZE } else { length },
+                    )
+                };
+                lines.push(Line::new(x1, y1, x2, y2));
+                pos += if is_dashed { DASHED_INTERVAL } else { length };
+            }
+        };
+
+        for start in (START..=END).step_by(INTERVAL as usize) {
+            let is_dashed = matches!(start, 350 | 400 | 500 | 550);
+            add_lines(start, screen_size, is_dashed, false);
+            add_lines(start, screen_size, is_dashed, true);
         }
 
-        start = 300;
-
-        while start <= end {
-            match start {
-                350 | 400 | 500 | 550 => {
-                    let mut x = 0;
-                    while x <= screen_size {
-                        let line = Line::new(x, start, x + 10, start);
-                        x += 20;
-                        lines.push(line);
-                    }
-                }
-                _ => {
-                    let line = Line::new(0, start, 900, start);
-                    lines.push(line);
-                }
-            }
-
-            start += 50;
-        }
-
-        let intersection = Rect::new(300, 300, 301, 301);
+        let intersection = Rect::new(
+            START,
+            START,
+            (END - START + 1) as u32,
+            (END - START + 1) as u32,
+        );
         Road {
             lines,
             intersection,
@@ -72,7 +70,7 @@ impl Road {
 
     pub fn draw(&self, canvas: &mut Canvas<Window>) -> Result<(), String> {
         canvas.set_draw_color(Color::WHITE);
-        for line in self.lines.iter() {
+        for line in &self.lines {
             canvas.draw_line(line.0, line.1)?;
         }
         canvas.set_draw_color(Color::BLACK);
