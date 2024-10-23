@@ -56,12 +56,7 @@ impl Road {
             add_lines(start, screen_size, is_dashed, true);
         }
 
-        let intersection = Rect::new(
-            START,
-            START,
-            (END - START + 1) as u32,
-            (END - START + 1) as u32,
-        );
+        let intersection = Rect::new(START, START, (START + 1) as u32, (START + 1) as u32);
         Road {
             lines,
             intersection,

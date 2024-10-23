@@ -1,5 +1,4 @@
 extern crate sdl2;
-
 use sdl2::event::Event;
 use sdl2::keyboard::Keycode;
 use sdl2::render::Canvas;
@@ -8,6 +7,7 @@ use sdl2::EventPump;
 use std::time::Duration;
 
 use crate::models::roads::Road;
+use crate::models::vehicle::{Direction, Vehicles};
 
 const SCREEN_SIZE: u32 = 900;
 
@@ -25,6 +25,7 @@ pub fn window() -> (Canvas<Window>, EventPump) {
 
     let canvas = window.into_canvas().build().unwrap();
     let event_pump = sdl_context.event_pump().unwrap();
+
     (canvas, event_pump)
 }
 
@@ -41,6 +42,38 @@ pub fn event_loop() {
                     keycode: Some(Keycode::Escape),
                     ..
                 } => break 'running,
+                Event::KeyDown {
+                    keycode: Some(Keycode::R),
+                    ..
+                } => println!("r"),
+                Event::KeyDown {
+                    keycode: Some(Keycode::Up),
+                    ..
+                } => {
+                    let v = Vehicles::new(Direction::South, false);
+                    v.draw(&mut canvas);
+                }
+                Event::KeyDown {
+                    keycode: Some(Keycode::Down),
+                    ..
+                } => {
+                    let v = Vehicles::new(Direction::North, false);
+                    v.draw(&mut canvas);
+                }
+                Event::KeyDown {
+                    keycode: Some(Keycode::Left),
+                    ..
+                } => {
+                    let v = Vehicles::new(Direction::West, false);
+                    v.draw(&mut canvas);
+                }
+                Event::KeyDown {
+                    keycode: Some(Keycode::Right),
+                    ..
+                } => {
+                    let v = Vehicles::new(Direction::East, false);
+                    v.draw(&mut canvas);
+                }
                 _ => {}
             }
         }
