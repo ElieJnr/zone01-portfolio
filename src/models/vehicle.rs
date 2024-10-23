@@ -42,12 +42,33 @@ impl Vehicles {
         }
     }
 
-    pub fn draw(self, canvas: &mut Canvas<Window>) {
-        image::init(InitFlag::PNG)
-            .map_err(|e| e.to_string())
-            .unwrap();
-        let texture_creator = canvas.texture_creator();
+    pub fn update_position(&mut self) {
+        match self.direction {
+            Direction::East => {
+                if self.rect.x < 900 {
+                    self.rect.x += 1;
+                }
+            }
+            Direction::North => {
+                if self.rect.y < 900 {
+                    self.rect.y += 1;
+                }
+            }
+            Direction::South => {
+                if self.rect.y > 0 {
+                    self.rect.y -= 1;
+                }
+            }
+            Direction::West => {
+                if self.rect.x > 0 {
+                    self.rect.x -= 1;
+                }
+            }
+        }
+    }
 
+    pub fn draw(&self, canvas: &mut Canvas<Window>) {
+        let texture_creator = canvas.texture_creator();
         let texture = texture_creator
             .load_texture("src/assets/car.png")
             .map_err(|e| e.to_string())
@@ -68,9 +89,7 @@ impl Vehicles {
             .unwrap();
     }
 
-    pub fn drive( self) {
-      
-    }
+    pub fn drive(self) {}
 }
 
 pub fn randomize_position(direction: Direction, rand: bool) -> (Point, Route, f64) {

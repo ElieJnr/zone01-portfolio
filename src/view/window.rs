@@ -28,13 +28,13 @@ pub fn window() -> (Canvas<Window>, EventPump) {
 
     (canvas, event_pump)
 }
-
 pub fn event_loop() {
     let (mut canvas, mut event_pump) = window();
-    'running: loop {
-        let map = Road::new(SCREEN_SIZE as i32);
-        map.draw(&mut canvas).unwrap();
+    let mut vehicles: Vec<Vehicles> = Vec::new(); // Store all vehicles in this vector
 
+    let map = Road::new(SCREEN_SIZE as i32);
+
+    'running: loop {
         for event in event_pump.poll_iter() {
             match event {
                 Event::Quit { .. }
@@ -51,33 +51,42 @@ pub fn event_loop() {
                     ..
                 } => {
                     let v = Vehicles::new(Direction::South, false);
-                    v.draw(&mut canvas);
+                    vehicles.push(v); // Add new vehicle
                 }
                 Event::KeyDown {
                     keycode: Some(Keycode::Down),
                     ..
                 } => {
                     let v = Vehicles::new(Direction::North, false);
-                    v.draw(&mut canvas);
+                    vehicles.push(v);
                 }
                 Event::KeyDown {
                     keycode: Some(Keycode::Left),
                     ..
                 } => {
                     let v = Vehicles::new(Direction::West, false);
-                    v.draw(&mut canvas);
+                    vehicles.push(v);
                 }
                 Event::KeyDown {
                     keycode: Some(Keycode::Right),
                     ..
                 } => {
                     let v = Vehicles::new(Direction::East, false);
-                    v.draw(&mut canvas);
+                    vehicles.push(v);
                 }
                 _ => {}
             }
         }
+
+        canvas.clear();
+        map.draw(&mut canvas).unwrap();
+
+        for vehicle in vehicles.iter_mut() {
+            vehicle.update_position(); 
+            vehicle.draw(&mut canvas); 
+        }
+
         canvas.present();
-        ::std::thread::sleep(Duration::new(0, 1_000_000_000u32 / 60));
+        ::std::thread::sleep(Duration::new(0, 1_000_000_000u32 / 60)); 
     }
 }
