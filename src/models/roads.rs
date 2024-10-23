@@ -1,11 +1,8 @@
-use sdl2::{
-    pixels::Color,
-    rect::{Point, Rect},
-    render::Canvas,
-    video::Window,
-};
+use sdl2::rect::{Point, Rect};
 
-pub struct Line(Point, Point);
+pub struct Line(pub Point, pub Point);
+pub const SCREEN_SIZE: u32 = 900;
+pub const TITLE: &str = "SMART ROAD";
 
 impl Line {
     pub fn new(x1: i32, y1: i32, x2: i32, y2: i32) -> Self {
@@ -61,15 +58,5 @@ impl Road {
             lines,
             intersection,
         }
-    }
-
-    pub fn draw(&self, canvas: &mut Canvas<Window>) -> Result<(), String> {
-        canvas.set_draw_color(Color::WHITE);
-        for line in &self.lines {
-            canvas.draw_line(line.0, line.1)?;
-        }
-        canvas.set_draw_color(Color::BLACK);
-        canvas.fill_rect(self.intersection)?;
-        Ok(())
     }
 }

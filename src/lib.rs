@@ -1,2 +1,3 @@
-pub mod view;
 pub mod models;
+pub mod utils;
+pub mod view;

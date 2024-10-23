@@ -1,8 +1,9 @@
-use rand::Rng;
-use sdl2::image::{self, InitFlag, LoadTexture};
+use sdl2::image::LoadTexture;
 use sdl2::rect::{Point, Rect};
 use sdl2::render::Canvas;
 use sdl2::video::Window;
+
+use crate::utils::utils_f::randomize_position;
 
 #[derive(Debug, Clone, Copy)]
 pub enum Direction {
@@ -46,22 +47,22 @@ impl Vehicles {
         match self.direction {
             Direction::East => {
                 if self.rect.x < 900 {
-                    self.rect.x += 1;
+                    self.rect.x += 2;
                 }
             }
             Direction::North => {
                 if self.rect.y < 900 {
-                    self.rect.y += 1;
+                    self.rect.y += 2;
                 }
             }
             Direction::South => {
-                if self.rect.y > 0 {
-                    self.rect.y -= 1;
+                if self.rect.y > -40 {
+                    self.rect.y -= 2;
                 }
             }
             Direction::West => {
-                if self.rect.x > 0 {
-                    self.rect.x -= 1;
+                if self.rect.x > -40 {
+                    self.rect.x -= 2;
                 }
             }
         }
@@ -88,56 +89,55 @@ impl Vehicles {
             )
             .unwrap();
     }
-
-    pub fn drive(self) {}
-}
-
-pub fn randomize_position(direction: Direction, rand: bool) -> (Point, Route, f64) {
-    let mut rng = rand::thread_rng();
-    let i = rng.gen_range(0..3);
-    let mut new_direction = direction;
-    if rand {
-        let all_direction = [
-            Direction::East,
-            Direction::North,
-            Direction::South,
-            Direction::West,
-        ];
-        let j = rng.gen_range(0..4);
-        new_direction = all_direction[j];
+    pub fn turn(&mut self) {
+        match (self.direction, self.route) {
+            (Direction::North, Route::Rigth) => {
+                self.direction = Direction::West;
+                self.angle = 360.;
+            }
+            (Direction::North, Route::Left) => {
+                self.direction = Direction::East;
+                self.angle = 180.;
+            }
+            (Direction::South, Route::Rigth) => {
+                self.direction = Direction::East;
+                self.angle = 180.;
+            }
+            (Direction::South, Route::Left) => {
+                self.direction = Direction::West;
+                self.angle = 360.;
+            }
+            (Direction::West, Route::Left) => {
+                self.direction = Direction::North;
+                self.angle = 270.;
+            }
+            (Direction::West, Route::Rigth) => {
+                self.direction = Direction::South;
+                self.angle = 90.;
+            }
+            (Direction::East, Route::Left) => {
+                self.direction = Direction::South;
+                self.angle = 90.;
+            }
+            (Direction::East, Route::Rigth) => {
+                self.direction = Direction::North;
+                self.angle = 270.;
+            }
+            _ => {}
+        }
     }
-    match new_direction {
-        Direction::East => {
-            let all_position = [
-                (Point::new(0, 455), Route::Rigth, 180.),
-                (Point::new(0, 505), Route::Ahead, 180.),
-                (Point::new(0, 555), Route::Left, 180.),
-            ];
-            all_position[i]
-        }
-        Direction::North => {
-            let all_position = [
-                (Point::new(305, 0), Route::Rigth, 270.),
-                (Point::new(355, 0), Route::Ahead, 270.),
-                (Point::new(405, 0), Route::Left, 270.),
-            ];
-            all_position[i]
-        }
-        Direction::South => {
-            let all_position = [
-                (Point::new(455, 850), Route::Rigth, 90.),
-                (Point::new(505, 850), Route::Ahead, 90.),
-                (Point::new(555, 850), Route::Left, 90.),
-            ];
-            all_position[i]
-        }
-        Direction::West => {
-            let all_position = [
-                (Point::new(850, 305), Route::Rigth, 0.),
-                (Point::new(850, 355), Route::Ahead, 0.),
-                (Point::new(850, 405), Route::Left, 0.),
-            ];
-            all_position[i]
+    pub fn intersect(&self) -> bool {
+        match (self.direction, self.route) {
+            (Direction::North, Route::Rigth) => self.rect.top() == 300,
+            (Direction::North, Route::Left) => self.rect.top() == 450,
+            (Direction::South, Route::Rigth) => self.rect.bottom() == 600,
+            (Direction::South, Route::Left) => self.rect.bottom() == 450,
+            (Direction::West, Route::Rigth) => self.rect.left() == 550,
+            (Direction::West, Route::Left) => self.rect.left() == 400,
+            (Direction::East, Route::Rigth) => self.rect.left() == 300,
+            (Direction::East, Route::Left) => self.rect.left() == 450,
+
+            _ => false,
         }
     }
 }
