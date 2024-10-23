@@ -68,7 +68,9 @@ impl Vehicles {
             .unwrap();
     }
 
-    pub fn drive(self) {}
+    pub fn drive( self) {
+      
+    }
 }
 
 pub fn randomize_position(direction: Direction, rand: bool) -> (Point, Route, f64) {
