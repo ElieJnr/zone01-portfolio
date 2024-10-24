@@ -166,4 +166,10 @@ impl Vehicles {
             Direction::West => self.rect.x <= 0,
         }
     }
+
+    pub fn distance_to(&self, other: &Vehicles) -> f32 {
+        let dx = self.rect.x - other.rect.x;
+        let dy = self.rect.y - other.rect.y;
+        ((dx * dx + dy * dy) as f32).sqrt()
+    }
 }

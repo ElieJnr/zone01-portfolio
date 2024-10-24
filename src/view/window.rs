@@ -4,16 +4,17 @@ use uuid::Uuid;
 
 use crate::{
     models::vehicle::Vehicles,
-    utils::utils_f::{window, InputHandler},
+    utils::utils_f::{match_key, window},
 };
 use std::time::Duration;
 
 use super::interface::draw_map;
 
+const MIN_SPAWN_DISTANCE: f32 = 50.0;
+
 pub fn event_loop() {
     let (mut canvas, mut event_pump) = window();
     let mut vehicles: Vec<Vehicles> = Vec::new();
-    let mut input_handler = InputHandler::new(Duration::from_millis(1000));
 
     'running: loop {
         for event in event_pump.poll_iter() {
@@ -24,8 +25,21 @@ pub fn event_loop() {
                     ..
                 } => break 'running,
                 Event::KeyDown { .. } => {
-                    if let Some(vehicle) = input_handler.match_key(event) {
-                        vehicles.push(vehicle);
+                    let vehicle = match_key(event);
+                    if let Some(new_vehicle) = vehicle {
+                        let mut can_spawn = true;
+                        for vehicle in &vehicles {
+                            if vehicle.distance_to(&new_vehicle) < MIN_SPAWN_DISTANCE {
+                                can_spawn = false;
+                                break;
+                            }
+                        }
+
+                        if can_spawn {
+                            vehicles.push(new_vehicle);
+                        } else {
+                            println!("too close... ");
+                        }
                     }
                 }
                 _ => {}
@@ -35,7 +49,7 @@ pub fn event_loop() {
         canvas.clear();
 
         draw_map(&mut canvas);
-        
+
         println!("before retain{}", vehicles.clone().len());
 
         let mut all_position: Vec<(Rect, Uuid)> = vec![];
