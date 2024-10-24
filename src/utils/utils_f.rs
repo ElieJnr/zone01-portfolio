@@ -2,6 +2,8 @@ use rand::Rng;
 use sdl2::{
     event::Event, keyboard::Keycode, rect::Point, render::Canvas, video::Window, EventPump,
 };
+use std::collections::HashSet;
+use std::time::{Duration, Instant};
 
 use crate::models::{
     roads::{SCREEN_SIZE, TITLE},
@@ -26,7 +28,7 @@ pub fn window() -> (Canvas<Window>, EventPump) {
 
 pub fn randomize_position(direction: Direction, rand: bool) -> (Point, Route, f64) {
     let mut rng = rand::thread_rng();
-    let i = rng.gen_range(0..3);
+    let i = 1;
     let mut new_direction = direction;
     if rand {
         let all_direction: [Direction; 4] = [
@@ -73,29 +75,52 @@ pub fn randomize_position(direction: Direction, rand: bool) -> (Point, Route, f6
         }
     }
 }
+pub struct InputHandler {
+    last_pressed: HashSet<Keycode>,
+    last_press_time: Instant,
+    debounce_duration: Duration,
+}
 
-pub fn match_key(event: Event) -> Option<Vehicles> {
-    match event {
-        // Event::KeyDown {
-        //     keycode: Some(Keycode::R),
-        //     ..
-        // } => println!("r"),
-        Event::KeyDown {
-            keycode: Some(Keycode::Up),
-            ..
-        } => Some(Vehicles::new(Direction::South, false)),
-        Event::KeyDown {
-            keycode: Some(Keycode::Down),
-            ..
-        } => Some(Vehicles::new(Direction::North, false)),
-        Event::KeyDown {
-            keycode: Some(Keycode::Left),
-            ..
-        } => Some(Vehicles::new(Direction::West, false)),
-        Event::KeyDown {
-            keycode: Some(Keycode::Right),
-            ..
-        } => Some(Vehicles::new(Direction::East, false)),
-        _ => None,
+impl InputHandler {
+    pub fn new(debounce_duration: Duration) -> Self {
+        InputHandler {
+            last_pressed: HashSet::new(),
+            last_press_time: Instant::now(),
+            debounce_duration,
+        }
+    }
+
+    pub fn match_key(&mut self, event: Event) -> Option<Vehicles> {
+        match event {
+            Event::KeyDown {
+                keycode: Some(key), ..
+            } => {
+                let now = Instant::now();
+                if now.duration_since(self.last_press_time) >= self.debounce_duration
+                    || !self.last_pressed.contains(&key)
+                {
+                    self.last_pressed.insert(key);
+                    self.last_press_time = now;
+                    match key {
+                        Keycode::Up => Some(Vehicles::new(Direction::South, false)),
+                        Keycode::Down => Some(Vehicles::new(Direction::North, false)),
+                        Keycode::Left => Some(Vehicles::new(Direction::West, false)),
+                        Keycode::Right => Some(Vehicles::new(Direction::East, false)),
+                        _ => None,
+                    }
+                } else {
+                    None
+                }
+            }
+            Event::KeyUp {
+                keycode: Some(key), ..
+            } => {
+                self.last_pressed.remove(&key);
+                None
+            }
+            _ => None,
+        }
     }
 }
+
+

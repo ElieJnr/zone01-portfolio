@@ -2,10 +2,11 @@ use sdl2::image::LoadTexture;
 use sdl2::rect::{Point, Rect};
 use sdl2::render::Canvas;
 use sdl2::video::Window;
+use uuid::Uuid;
 
 use crate::utils::utils_f::randomize_position;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Direction {
     North,
     East,
@@ -23,23 +24,27 @@ pub enum Route {
 #[derive(Debug, Clone, Copy)]
 
 pub struct Vehicles {
+    pub id: Uuid,
     pub starting_point: Point,
     pub rect: Rect,
     pub direction: Direction,
     pub route: Route,
     pub angle: f64,
+    pub velocity: i32,
 }
 
 impl Vehicles {
     pub fn new(direction: Direction, rand: bool) -> Self {
         let position = randomize_position(direction, rand);
-
+        // COUNT += 1;
         Vehicles {
+            id: Uuid::new_v4(),
             starting_point: position.0,
             rect: Rect::new(position.0.x, position.0.y, 40, 40),
             direction,
             route: position.1,
             angle: position.2,
+            velocity: 2,
         }
     }
 
@@ -47,22 +52,22 @@ impl Vehicles {
         match self.direction {
             Direction::East => {
                 if self.rect.x < 900 {
-                    self.rect.x += 2;
+                    self.rect.x += self.velocity;
                 }
             }
             Direction::North => {
                 if self.rect.y < 900 {
-                    self.rect.y += 2;
+                    self.rect.y += self.velocity;
                 }
             }
             Direction::South => {
                 if self.rect.y > -40 {
-                    self.rect.y -= 2;
+                    self.rect.y -= self.velocity;
                 }
             }
             Direction::West => {
                 if self.rect.x > -40 {
-                    self.rect.x -= 2;
+                    self.rect.x -= self.velocity;
                 }
             }
         }
@@ -138,6 +143,27 @@ impl Vehicles {
             (Direction::East, Route::Left) => self.rect.left() == 450,
 
             _ => false,
+        }
+    }
+
+    pub fn collision(&mut self, vehicles: Vec<(Rect, Uuid)>) {
+        // println!("vehicles: {:#?}", vehicles);
+        for vehicle in vehicles.iter() {
+            if self.id != vehicle.1 {
+                if !self.rect.intersection(vehicle.0).is_none() {
+                    self.velocity = 0;
+                } else {
+                    self.velocity = 2;
+                };
+            }
+        }
+    }
+    pub fn is_out_of_windows(&self) -> bool {
+        match self.direction {
+            Direction::North => self.rect.y >= 900,
+            Direction::South => self.rect.y <= 0,
+            Direction::East => self.rect.x >= 900,
+            Direction::West => self.rect.x <= 0,
         }
     }
 }
