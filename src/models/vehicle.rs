@@ -26,7 +26,6 @@ pub enum Route {
 pub struct Vehicles {
     pub id: Uuid,
     pub security_rec: Rect,
-    pub canmove: bool,
     pub starting_point: Point,
     pub rect: Rect,
     pub direction: Direction,
@@ -41,7 +40,6 @@ impl Vehicles {
         Vehicles {
             id: Uuid::new_v4(),
             security_rec: generate_rect(direction, position),
-            canmove: true,
             starting_point: position.0,
             rect: Rect::new(position.0.x, position.0.y, 40, 40),
             direction,
@@ -55,28 +53,26 @@ impl Vehicles {
         match self.direction {
             Direction::East => {
                 if self.rect.x < 900 {
-                    self.security_rec.x += self.velocity;
-                    self.rect.x += self.velocity;
+                    self.security_rec.offset(self.velocity, 0);
+                    self.rect.offset(self.velocity, 0);
                 }
             }
             Direction::North => {
                 if self.rect.y < 900 {
-                    self.security_rec.y += self.velocity;
-                    self.rect.y += self.velocity;
+                    self.security_rec.offset(0, self.velocity);
+                    self.rect.offset(0, self.velocity);
                 }
             }
             Direction::South => {
                 if self.rect.y > -40 {
-                    self.security_rec.y -= self.velocity;
-
-                    self.rect.y -= self.velocity;
+                    self.security_rec.offset(0, -self.velocity);
+                    self.rect.offset(0, -self.velocity);
                 }
             }
             Direction::West => {
                 if self.rect.x > -40 {
-                    self.security_rec.x -= self.velocity;
-
-                    self.rect.x -= self.velocity;
+                    self.security_rec.offset(-self.velocity, 0);
+                    self.rect.offset(-self.velocity, 0);
                 }
             }
         }
@@ -84,12 +80,10 @@ impl Vehicles {
 
     pub fn draw(&self, canvas: &mut Canvas<Window>) {
         let texture_creator = canvas.texture_creator();
-        let texture = texture_creator
-            .load_texture("src/assets/car.png")
-            .map_err(|e| e.to_string())
-            .unwrap();
+        let texture = texture_creator.load_texture("src/assets/car.png").unwrap();
 
-        let rotation_center = Point::new(self.rect.w as i32 / 2, self.rect.h as i32 / 2);
+        let rotation_center =
+            Point::new(self.rect.width() as i32 / 2, self.rect.height() as i32 / 2);
 
         canvas
             .copy_ex(
@@ -103,74 +97,26 @@ impl Vehicles {
             )
             .unwrap();
     }
+
     pub fn turn(&mut self) {
-        match (self.direction, self.route) {
-            (Direction::North, Route::Rigth) => {
-                self.direction = Direction::West;
-                self.security_rec = generate_rect(
-                    self.direction,
-                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
-                );
-                self.angle = 360.;
-            }
-            (Direction::North, Route::Left) => {
-                self.direction = Direction::East;
-                self.security_rec = generate_rect(
-                    self.direction,
-                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
-                );
-                self.angle = 180.;
-            }
-            (Direction::South, Route::Rigth) => {
-                self.direction = Direction::East;
-                self.security_rec = generate_rect(
-                    self.direction,
-                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
-                );
-                self.angle = 180.;
-            }
-            (Direction::South, Route::Left) => {
-                self.direction = Direction::West;
-                self.security_rec = generate_rect(
-                    self.direction,
-                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
-                );
-                self.angle = 360.;
-            }
-            (Direction::West, Route::Left) => {
-                self.direction = Direction::North;
-                self.security_rec = generate_rect(
-                    self.direction,
-                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
-                );
-                self.angle = 270.;
-            }
-            (Direction::West, Route::Rigth) => {
-                self.direction = Direction::South;
-                self.security_rec = generate_rect(
-                    self.direction,
-                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
-                );
-                self.angle = 90.;
-            }
-            (Direction::East, Route::Left) => {
-                self.direction = Direction::South;
-                self.security_rec = generate_rect(
-                    self.direction,
-                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
-                );
-                self.angle = 90.;
-            }
-            (Direction::East, Route::Rigth) => {
-                self.direction = Direction::North;
-                self.security_rec = generate_rect(
-                    self.direction,
-                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
-                );
-                self.angle = 270.;
-            }
-            _ => {}
-        }
+        let (new_direction, new_angle) = match (self.direction, self.route) {
+            (Direction::North, Route::Rigth) => (Direction::West, 360.),
+            (Direction::North, Route::Left) => (Direction::East, 180.),
+            (Direction::South, Route::Rigth) => (Direction::East, 180.),
+            (Direction::South, Route::Left) => (Direction::West, 360.),
+            (Direction::West, Route::Left) => (Direction::North, 270.),
+            (Direction::West, Route::Rigth) => (Direction::South, 90.),
+            (Direction::East, Route::Left) => (Direction::South, 90.),
+            (Direction::East, Route::Rigth) => (Direction::North, 270.),
+            _ => return,
+        };
+
+        self.direction = new_direction;
+        self.angle = new_angle;
+        self.security_rec = generate_rect(
+            self.direction,
+            (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
+        );
     }
     pub fn intersect(&self) -> bool {
         match (self.direction, self.route) {
@@ -187,28 +133,28 @@ impl Vehicles {
         }
     }
 
-    pub fn collision(&mut self, vehicles: Vec<(Uuid, Rect)>) -> bool {
-        let mut collision_detected = false;
+    // pub fn collision(&mut self, vehicles: Vec<(Uuid, Rect)>) {
+    //     let mut collision_detected = false;
 
-        for (id, rect) in vehicles.iter() {
-            // if self.id != *id {
-            if !self.security_rec.intersection(*rect).is_none()
-                || !rect.intersection(self.security_rec).is_none()
-            {
-                println!("approaching collision");
-                collision_detected = true;
-                break;
-            }
-            // }
-        }
+    //     for (id, rect) in vehicles.iter() {
+    //         if self.id != *id {
+    //             if self.security_rec.has_intersection(*rect)
+    //                 || rect.has_intersection(self.security_rec)
+    //                 || self.rect.has_intersection(*rect)
+    //             {
+    //                 println!("approaching collision");
+    //                 collision_detected = true;
+    //                 break;
+    //             }
+    //         }
+    //     }
 
-        // if collision_detected {
-        //     self.velocity = 0;
-        // } else {
-        //     self.velocity = 2;
-        // }
-        collision_detected
-    }
+    //     if collision_detected {
+    //         self.velocity = 0;
+    //     } else {
+    //         self.velocity = 2;
+    //     }
+    // }
 
     pub fn is_out_of_windows(&self) -> bool {
         match self.direction {

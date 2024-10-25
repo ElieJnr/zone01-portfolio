@@ -95,11 +95,14 @@ pub fn match_key(event: Event) -> Option<Vehicles> {
 }
 
 pub fn generate_rect(direction: Direction, position: (Point, Route, f64)) -> Rect {
-    let future_self = match direction {
-        Direction::North => Rect::new(position.0.x, position.0.y, 50, 90),
-        Direction::South => Rect::new(position.0.x, position.0.y - 40, 50, 90),
-        Direction::East => Rect::new(position.0.x, position.0.y, 80, 50),
-        Direction::West => Rect::new(position.0.x - 40, position.0.y, 80, 50),
+    let future_self = match position.1 {
+        Route::Rigth => Rect::new(position.0.x, position.0.y, 40, 40),
+        _ => match direction {
+            Direction::North => Rect::new(position.0.x, position.0.y, 40, 80),
+            Direction::South => Rect::new(position.0.x, position.0.y - 40, 40, 80),
+            Direction::East => Rect::new(position.0.x, position.0.y, 80, 40),
+            Direction::West => Rect::new(position.0.x - 40, position.0.y, 80, 40),
+        },
     };
     future_self
 }
