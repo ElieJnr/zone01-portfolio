@@ -3,14 +3,14 @@ use sdl2::{event::Event, keyboard::Keycode, rect::Rect};
 use uuid::Uuid;
 
 use crate::{
-    models::vehicle::Vehicles,
+    models::vehicle::{Direction, Vehicles},
     utils::utils_f::{match_key, window},
 };
 use std::time::Duration;
 
 use super::interface::draw_map;
 
-const MIN_SPAWN_DISTANCE: f32 = 50.0;
+const MIN_SPAWN_DISTANCE: f32 = 100.0;
 
 pub fn event_loop() {
     let (mut canvas, mut event_pump) = window();
@@ -50,20 +50,24 @@ pub fn event_loop() {
 
         draw_map(&mut canvas);
 
-        println!("before retain{}", vehicles.clone().len());
+        let mut all_position: Vec<(Rect, Uuid, i32, Direction)> = vec![];
 
-        let mut all_position: Vec<(Rect, Uuid)> = vec![];
-        println!("after retain{}", vehicles.clone().len());
         vehicles.retain(|&x| !x.is_out_of_windows());
+
         for vehicle in vehicles.iter_mut() {
             vehicle.update_position();
 
             if vehicle.intersect() {
                 vehicle.turn();
             }
-            all_position.push((vehicle.rect, vehicle.id));
+            all_position.push(( 
+                vehicle.rect,
+                vehicle.id,
+                vehicle.velocity,
+                vehicle.direction,
+            ));
 
-            vehicle.collision(all_position.clone());
+            vehicle.collision(all_position.clone(),&mut canvas);
 
             vehicle.draw(&mut canvas);
         }
@@ -72,16 +76,3 @@ pub fn event_loop() {
         ::std::thread::sleep(Duration::new(0, 1_000_000_000u32 / 60));
     }
 }
-
-// let mut all_positions: HashMap<uuid::Uuid, (Rect, Direction)> = HashMap::new();
-// if let Some(position) = all_positions.get_mut(&vehicle.id) {
-//     *position = (vehicle.rect, vehicle.direction);
-// } else {
-//     all_positions.insert(vehicle.id, (vehicle.rect, vehicle.direction));
-// }
-// if vehicle.gonna_crash(all_positions.clone()) {
-//     vehicle.velocity = 0;
-// } else {
-//     vehicle.velocity = 2;
-// }
-// println!("{:#?}", all_positions);

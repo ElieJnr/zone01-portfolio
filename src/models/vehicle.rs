@@ -1,4 +1,5 @@
 use sdl2::image::LoadTexture;
+use sdl2::pixels::Color;
 use sdl2::rect::{Point, Rect};
 use sdl2::render::Canvas;
 use sdl2::video::Window;
@@ -146,18 +147,34 @@ impl Vehicles {
         }
     }
 
-    pub fn collision(&mut self, vehicles: Vec<(Rect, Uuid)>) {
-        // println!("vehicles: {:#?}", vehicles);
-        for vehicle in vehicles.iter() {
-            if self.id != vehicle.1 {
-                if !self.rect.intersection(vehicle.0).is_none() {
-                    self.velocity = 0;
-                } else {
-                    self.velocity = 2;
-                };
+    pub fn collision(
+        &mut self,
+        vehicles: Vec<(Rect, Uuid, i32, Direction)>,
+        canvas: &mut Canvas<Window>,
+    ) {
+        let mut collision_detected = false;
+
+        for (rect, id, velocity, direction) in vehicles.iter() {
+            if self.id != *id {
+                let (r1, r2) = self.generate_rect((*rect, *id, *velocity, *direction), 40);
+                canvas.set_draw_color(Color::GREEN);
+                canvas.draw_rect(r1).unwrap();
+                canvas.set_draw_color(Color::BLACK);
+                if !r1.intersection(r2).is_none() || !self.rect.intersection(*rect).is_none() {
+                    println!("approaching collision {:?} {:?}", self.direction, direction);
+                    collision_detected = true;
+                    break;
+                }
             }
         }
+
+        if collision_detected {
+            self.velocity = 0;
+        } else {
+            self.velocity = 2;
+        }
     }
+
     pub fn is_out_of_windows(&self) -> bool {
         match self.direction {
             Direction::North => self.rect.y >= 900,
@@ -171,5 +188,67 @@ impl Vehicles {
         let dx = self.rect.x - other.rect.x;
         let dy = self.rect.y - other.rect.y;
         ((dx * dx + dy * dy) as f32).sqrt()
+    }
+
+    fn generate_rect(
+        &self,
+        other: (Rect, Uuid, i32, Direction),
+        check_distance: i32,
+    ) -> (Rect, Rect) {
+        let future_self = match self.direction {
+            Direction::North => Rect::new(
+                self.rect.x,
+                self.rect.y + check_distance,
+                self.rect.width(),
+                self.rect.height(),
+            ),
+            Direction::South => Rect::new(
+                self.rect.x,
+                self.rect.y - check_distance,
+                self.rect.width(),
+                self.rect.height(),
+            ),
+            Direction::East => Rect::new(
+                self.rect.x + check_distance,
+                self.rect.y,
+                self.rect.width(),
+                self.rect.height(),
+            ),
+            Direction::West => Rect::new(
+                self.rect.x - check_distance,
+                self.rect.y,
+                self.rect.width(),
+                self.rect.height(),
+            ),
+        };
+
+        let future_vehicle = match other.3 {
+            Direction::North => Rect::new(
+                other.0.x,
+                other.0.y + check_distance,
+                other.0.width(),
+                other.0.height(),
+            ),
+            Direction::South => Rect::new(
+                other.0.x,
+                other.0.y - check_distance,
+                other.0.width(),
+                other.0.height(),
+            ),
+            Direction::East => Rect::new(
+                other.0.x + check_distance,
+                other.0.y,
+                other.0.width(),
+                other.0.height(),
+            ),
+            Direction::West => Rect::new(
+                other.0.x - check_distance,
+                other.0.y,
+                other.0.width(),
+                other.0.height(),
+            ),
+        };
+
+        (future_self, future_vehicle)
     }
 }

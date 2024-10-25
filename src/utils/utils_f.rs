@@ -26,7 +26,7 @@ pub fn window() -> (Canvas<Window>, EventPump) {
 
 pub fn randomize_position(direction: Direction, rand: bool) -> (Point, Route, f64) {
     let mut rng = rand::thread_rng();
-    let i = 1;
+    let i = rng.gen_range(0..3);
     let mut new_direction = direction;
     if rand {
         let all_direction: [Direction; 4] = [
@@ -49,9 +49,9 @@ pub fn randomize_position(direction: Direction, rand: bool) -> (Point, Route, f6
         }
         Direction::North => {
             let all_position = [
+                (Point::new(405, 0), Route::Left, 270.),
                 (Point::new(305, 0), Route::Rigth, 270.),
                 (Point::new(355, 0), Route::Ahead, 270.),
-                (Point::new(405, 0), Route::Left, 270.),
             ];
             all_position[i]
         }
@@ -65,9 +65,9 @@ pub fn randomize_position(direction: Direction, rand: bool) -> (Point, Route, f6
         }
         Direction::West => {
             let all_position = [
+                (Point::new(850, 405), Route::Left, 0.),
                 (Point::new(850, 305), Route::Rigth, 0.),
                 (Point::new(850, 355), Route::Ahead, 0.),
-                (Point::new(850, 405), Route::Left, 0.),
             ];
             all_position[i]
         }
@@ -88,3 +88,6 @@ pub fn match_key(event: Event) -> Option<Vehicles> {
         _ => None,
     }
 }
+// pub fn just(others: Vec<Vehicles>) {
+
+// }
