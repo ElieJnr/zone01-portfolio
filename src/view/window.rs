@@ -1,9 +1,9 @@
 extern crate sdl2;
-use sdl2::{event::Event, keyboard::Keycode, rect::Rect};
+use sdl2::{event::Event, keyboard::Keycode, pixels::Color, rect::Rect};
 use uuid::Uuid;
 
 use crate::{
-    models::vehicle::{Direction, Vehicles},
+    models::vehicle::Vehicles,
     utils::utils_f::{match_key, window},
 };
 use std::time::Duration;
@@ -50,26 +50,26 @@ pub fn event_loop() {
 
         draw_map(&mut canvas);
 
-        let mut all_position: Vec<(Rect, Uuid, i32, Direction)> = vec![];
+        let mut all_position: Vec<(Uuid, Rect)> = vec![];
 
         vehicles.retain(|&x| !x.is_out_of_windows());
 
         for vehicle in vehicles.iter_mut() {
+            vehicle.collision(all_position.clone());
+
             vehicle.update_position();
 
             if vehicle.intersect() {
                 vehicle.turn();
             }
-            all_position.push(( 
-                vehicle.rect,
-                vehicle.id,
-                vehicle.velocity,
-                vehicle.direction,
-            ));
+            all_position.push((vehicle.id, vehicle.security_rec));
 
-            vehicle.collision(all_position.clone(),&mut canvas);
+            vehicle.collision(all_position.clone());
 
             vehicle.draw(&mut canvas);
+            canvas.set_draw_color(Color::GREEN);
+            canvas.draw_rect(vehicle.security_rec).unwrap();
+            canvas.set_draw_color(Color::BLACK);
         }
 
         canvas.present();

@@ -1,6 +1,11 @@
 use rand::Rng;
 use sdl2::{
-    event::Event, keyboard::Keycode, rect::Point, render::Canvas, video::Window, EventPump,
+    event::Event,
+    keyboard::Keycode,
+    rect::{Point, Rect},
+    render::Canvas,
+    video::Window,
+    EventPump,
 };
 
 use crate::models::{
@@ -91,3 +96,13 @@ pub fn match_key(event: Event) -> Option<Vehicles> {
 // pub fn just(others: Vec<Vehicles>) {
 
 // }
+
+pub fn generate_rect(direction: Direction, position: (Point, Route, f64)) -> Rect {
+    let future_self = match direction {
+        Direction::North => Rect::new(position.0.x, position.0.y, 40, 80),
+        Direction::South => Rect::new(position.0.x, position.0.y - 40, 40, 80),
+        Direction::East => Rect::new(position.0.x, position.0.y, 80, 40),
+        Direction::West => Rect::new(position.0.x - 40, position.0.y, 80, 40),
+    };
+    future_self
+}

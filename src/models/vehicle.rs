@@ -1,11 +1,10 @@
 use sdl2::image::LoadTexture;
-use sdl2::pixels::Color;
 use sdl2::rect::{Point, Rect};
 use sdl2::render::Canvas;
 use sdl2::video::Window;
 use uuid::Uuid;
 
-use crate::utils::utils_f::randomize_position;
+use crate::utils::utils_f::{generate_rect, randomize_position};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Direction {
@@ -26,6 +25,7 @@ pub enum Route {
 
 pub struct Vehicles {
     pub id: Uuid,
+    pub security_rec: Rect,
     pub starting_point: Point,
     pub rect: Rect,
     pub direction: Direction,
@@ -40,6 +40,7 @@ impl Vehicles {
         // COUNT += 1;
         Vehicles {
             id: Uuid::new_v4(),
+            security_rec: generate_rect(direction, position),
             starting_point: position.0,
             rect: Rect::new(position.0.x, position.0.y, 40, 40),
             direction,
@@ -53,21 +54,27 @@ impl Vehicles {
         match self.direction {
             Direction::East => {
                 if self.rect.x < 900 {
+                    self.security_rec.x += self.velocity;
                     self.rect.x += self.velocity;
                 }
             }
             Direction::North => {
                 if self.rect.y < 900 {
+                    self.security_rec.y += self.velocity;
                     self.rect.y += self.velocity;
                 }
             }
             Direction::South => {
                 if self.rect.y > -40 {
+                    self.security_rec.y -= self.velocity;
+
                     self.rect.y -= self.velocity;
                 }
             }
             Direction::West => {
                 if self.rect.x > -40 {
+                    self.security_rec.x -= self.velocity;
+
                     self.rect.x -= self.velocity;
                 }
             }
@@ -99,34 +106,66 @@ impl Vehicles {
         match (self.direction, self.route) {
             (Direction::North, Route::Rigth) => {
                 self.direction = Direction::West;
+                self.security_rec = generate_rect(
+                    self.direction,
+                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
+                );
                 self.angle = 360.;
             }
             (Direction::North, Route::Left) => {
                 self.direction = Direction::East;
+                self.security_rec = generate_rect(
+                    self.direction,
+                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
+                );
                 self.angle = 180.;
             }
             (Direction::South, Route::Rigth) => {
                 self.direction = Direction::East;
+                self.security_rec = generate_rect(
+                    self.direction,
+                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
+                );
                 self.angle = 180.;
             }
             (Direction::South, Route::Left) => {
                 self.direction = Direction::West;
+                self.security_rec = generate_rect(
+                    self.direction,
+                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
+                );
                 self.angle = 360.;
             }
             (Direction::West, Route::Left) => {
                 self.direction = Direction::North;
+                self.security_rec = generate_rect(
+                    self.direction,
+                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
+                );
                 self.angle = 270.;
             }
             (Direction::West, Route::Rigth) => {
                 self.direction = Direction::South;
+                self.security_rec = generate_rect(
+                    self.direction,
+                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
+                );
                 self.angle = 90.;
             }
             (Direction::East, Route::Left) => {
                 self.direction = Direction::South;
+                self.security_rec = generate_rect(
+                    self.direction,
+                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
+                );
                 self.angle = 90.;
             }
             (Direction::East, Route::Rigth) => {
                 self.direction = Direction::North;
+                self.security_rec = generate_rect(
+                    self.direction,
+                    (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
+                );
                 self.angle = 270.;
             }
             _ => {}
@@ -147,21 +186,15 @@ impl Vehicles {
         }
     }
 
-    pub fn collision(
-        &mut self,
-        vehicles: Vec<(Rect, Uuid, i32, Direction)>,
-        canvas: &mut Canvas<Window>,
-    ) {
+    pub fn collision(&mut self, vehicles: Vec<(Uuid, Rect)>) {
         let mut collision_detected = false;
 
-        for (rect, id, velocity, direction) in vehicles.iter() {
+        for (id, rect) in vehicles.iter() {
             if self.id != *id {
-                let (r1, r2) = self.generate_rect((*rect, *id, *velocity, *direction), 40);
-                canvas.set_draw_color(Color::GREEN);
-                canvas.draw_rect(r1).unwrap();
-                canvas.set_draw_color(Color::BLACK);
-                if !r1.intersection(r2).is_none() || !self.rect.intersection(*rect).is_none() {
-                    println!("approaching collision {:?} {:?}", self.direction, direction);
+                if !self.security_rec.intersection(*rect).is_none()
+                    || !rect.intersection(self.security_rec).is_none()
+                {
+                    println!("approaching collision");
                     collision_detected = true;
                     break;
                 }
@@ -190,65 +223,65 @@ impl Vehicles {
         ((dx * dx + dy * dy) as f32).sqrt()
     }
 
-    fn generate_rect(
-        &self,
-        other: (Rect, Uuid, i32, Direction),
-        check_distance: i32,
-    ) -> (Rect, Rect) {
-        let future_self = match self.direction {
-            Direction::North => Rect::new(
-                self.rect.x,
-                self.rect.y + check_distance,
-                self.rect.width(),
-                self.rect.height(),
-            ),
-            Direction::South => Rect::new(
-                self.rect.x,
-                self.rect.y - check_distance,
-                self.rect.width(),
-                self.rect.height(),
-            ),
-            Direction::East => Rect::new(
-                self.rect.x + check_distance,
-                self.rect.y,
-                self.rect.width(),
-                self.rect.height(),
-            ),
-            Direction::West => Rect::new(
-                self.rect.x - check_distance,
-                self.rect.y,
-                self.rect.width(),
-                self.rect.height(),
-            ),
-        };
+    // fn generate_rect(
+    //     &self,
+    //     other: (Rect, Uuid, i32, Direction),
+    //     check_distance: i32,
+    // ) -> (Rect, Rect) {
+    //     let future_self = match self.direction {
+    //         Direction::North => Rect::new(
+    //             self.rect.x,
+    //             self.rect.y,
+    //             self.rect.width(),
+    //             self.rect.height() + 40,
+    //         ),
+    //         Direction::South => Rect::new(
+    //             self.rect.x,
+    //             self.rect.y - check_distance,
+    //             self.rect.width(),
+    //             self.rect.height() + 40,
+    //         ),
+    //         Direction::East => Rect::new(
+    //             self.rect.x,
+    //             self.rect.y,
+    //             self.rect.width() + 40,
+    //             self.rect.height(),
+    //         ),
+    //         Direction::West => Rect::new(
+    //             self.rect.x - check_distance,
+    //             self.rect.y,
+    //             self.rect.width() + 40,
+    //             self.rect.height(),
+    //         ),
+    //     };
 
-        let future_vehicle = match other.3 {
-            Direction::North => Rect::new(
-                other.0.x,
-                other.0.y + check_distance,
-                other.0.width(),
-                other.0.height(),
-            ),
-            Direction::South => Rect::new(
-                other.0.x,
-                other.0.y - check_distance,
-                other.0.width(),
-                other.0.height(),
-            ),
-            Direction::East => Rect::new(
-                other.0.x + check_distance,
-                other.0.y,
-                other.0.width(),
-                other.0.height(),
-            ),
-            Direction::West => Rect::new(
-                other.0.x - check_distance,
-                other.0.y,
-                other.0.width(),
-                other.0.height(),
-            ),
-        };
+    //     let future_vehicle = match other.3 {
+    //         Direction::North => Rect::new(
+    //             other.0.x,
+    //             other.0.y + check_distance,
+    //             other.0.width(),
+    //             other.0.height() + 40,
+    //         ),
+    //         Direction::South => Rect::new(
+    //             other.0.x - check_distance,
+    //             other.0.y,
+    //             other.0.width(),
+    //             other.0.height() + 40,
+    //         ),
+    //         Direction::East => Rect::new(
+    //             other.0.x + check_distance,
+    //             other.0.y,
+    //             other.0.width() + 40,
+    //             other.0.height(),
+    //         ),
+    //         Direction::West => Rect::new(
+    //             other.0.x - check_distance,
+    //             other.0.y,
+    //             other.0.width() + 40,
+    //             other.0.height(),
+    //         ),
+    //     };
 
-        (future_self, future_vehicle)
-    }
+    //     (future_self, future_vehicle)
+    // }
 }
