@@ -26,6 +26,7 @@ pub enum Route {
 pub struct Vehicles {
     pub id: Uuid,
     pub security_rec: Rect,
+    pub canmove: bool,
     pub starting_point: Point,
     pub rect: Rect,
     pub direction: Direction,
@@ -37,10 +38,10 @@ pub struct Vehicles {
 impl Vehicles {
     pub fn new(direction: Direction, rand: bool) -> Self {
         let position = randomize_position(direction, rand);
-        // COUNT += 1;
         Vehicles {
             id: Uuid::new_v4(),
             security_rec: generate_rect(direction, position),
+            canmove: true,
             starting_point: position.0,
             rect: Rect::new(position.0.x, position.0.y, 40, 40),
             direction,
@@ -186,26 +187,27 @@ impl Vehicles {
         }
     }
 
-    pub fn collision(&mut self, vehicles: Vec<(Uuid, Rect)>) {
+    pub fn collision(&mut self, vehicles: Vec<(Uuid, Rect)>) -> bool {
         let mut collision_detected = false;
 
         for (id, rect) in vehicles.iter() {
-            if self.id != *id {
-                if !self.security_rec.intersection(*rect).is_none()
-                    || !rect.intersection(self.security_rec).is_none()
-                {
-                    println!("approaching collision");
-                    collision_detected = true;
-                    break;
-                }
+            // if self.id != *id {
+            if !self.security_rec.intersection(*rect).is_none()
+                || !rect.intersection(self.security_rec).is_none()
+            {
+                println!("approaching collision");
+                collision_detected = true;
+                break;
             }
+            // }
         }
 
-        if collision_detected {
-            self.velocity = 0;
-        } else {
-            self.velocity = 2;
-        }
+        // if collision_detected {
+        //     self.velocity = 0;
+        // } else {
+        //     self.velocity = 2;
+        // }
+        collision_detected
     }
 
     pub fn is_out_of_windows(&self) -> bool {
@@ -222,66 +224,4 @@ impl Vehicles {
         let dy = self.rect.y - other.rect.y;
         ((dx * dx + dy * dy) as f32).sqrt()
     }
-
-    // fn generate_rect(
-    //     &self,
-    //     other: (Rect, Uuid, i32, Direction),
-    //     check_distance: i32,
-    // ) -> (Rect, Rect) {
-    //     let future_self = match self.direction {
-    //         Direction::North => Rect::new(
-    //             self.rect.x,
-    //             self.rect.y,
-    //             self.rect.width(),
-    //             self.rect.height() + 40,
-    //         ),
-    //         Direction::South => Rect::new(
-    //             self.rect.x,
-    //             self.rect.y - check_distance,
-    //             self.rect.width(),
-    //             self.rect.height() + 40,
-    //         ),
-    //         Direction::East => Rect::new(
-    //             self.rect.x,
-    //             self.rect.y,
-    //             self.rect.width() + 40,
-    //             self.rect.height(),
-    //         ),
-    //         Direction::West => Rect::new(
-    //             self.rect.x - check_distance,
-    //             self.rect.y,
-    //             self.rect.width() + 40,
-    //             self.rect.height(),
-    //         ),
-    //     };
-
-    //     let future_vehicle = match other.3 {
-    //         Direction::North => Rect::new(
-    //             other.0.x,
-    //             other.0.y + check_distance,
-    //             other.0.width(),
-    //             other.0.height() + 40,
-    //         ),
-    //         Direction::South => Rect::new(
-    //             other.0.x - check_distance,
-    //             other.0.y,
-    //             other.0.width(),
-    //             other.0.height() + 40,
-    //         ),
-    //         Direction::East => Rect::new(
-    //             other.0.x + check_distance,
-    //             other.0.y,
-    //             other.0.width() + 40,
-    //             other.0.height(),
-    //         ),
-    //         Direction::West => Rect::new(
-    //             other.0.x - check_distance,
-    //             other.0.y,
-    //             other.0.width() + 40,
-    //             other.0.height(),
-    //         ),
-    //     };
-
-    //     (future_self, future_vehicle)
-    // }
 }

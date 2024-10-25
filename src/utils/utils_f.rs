@@ -31,7 +31,7 @@ pub fn window() -> (Canvas<Window>, EventPump) {
 
 pub fn randomize_position(direction: Direction, rand: bool) -> (Point, Route, f64) {
     let mut rng = rand::thread_rng();
-    let i = rng.gen_range(0..3);
+    let i = rng.gen_range(1..3);
     let mut new_direction = direction;
     if rand {
         let all_direction: [Direction; 4] = [
@@ -93,16 +93,13 @@ pub fn match_key(event: Event) -> Option<Vehicles> {
         _ => None,
     }
 }
-// pub fn just(others: Vec<Vehicles>) {
-
-// }
 
 pub fn generate_rect(direction: Direction, position: (Point, Route, f64)) -> Rect {
     let future_self = match direction {
-        Direction::North => Rect::new(position.0.x, position.0.y, 40, 80),
-        Direction::South => Rect::new(position.0.x, position.0.y - 40, 40, 80),
-        Direction::East => Rect::new(position.0.x, position.0.y, 80, 40),
-        Direction::West => Rect::new(position.0.x - 40, position.0.y, 80, 40),
+        Direction::North => Rect::new(position.0.x, position.0.y, 50, 90),
+        Direction::South => Rect::new(position.0.x, position.0.y - 40, 50, 90),
+        Direction::East => Rect::new(position.0.x, position.0.y, 80, 50),
+        Direction::West => Rect::new(position.0.x - 40, position.0.y, 80, 50),
     };
     future_self
 }

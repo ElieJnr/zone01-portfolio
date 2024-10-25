@@ -37,8 +37,6 @@ pub fn event_loop() {
 
                         if can_spawn {
                             vehicles.push(new_vehicle);
-                        } else {
-                            println!("too close... ");
                         }
                     }
                 }
@@ -55,16 +53,19 @@ pub fn event_loop() {
         vehicles.retain(|&x| !x.is_out_of_windows());
 
         for vehicle in vehicles.iter_mut() {
-            vehicle.collision(all_position.clone());
-
-            vehicle.update_position();
+            if vehicle.collision(all_position.clone()) {
+                vehicle.canmove = false;
+            } else {
+                vehicle.canmove = true
+            }
+            if vehicle.canmove {
+                vehicle.update_position();
+            }
 
             if vehicle.intersect() {
                 vehicle.turn();
             }
             all_position.push((vehicle.id, vehicle.security_rec));
-
-            vehicle.collision(all_position.clone());
 
             vehicle.draw(&mut canvas);
             canvas.set_draw_color(Color::GREEN);
