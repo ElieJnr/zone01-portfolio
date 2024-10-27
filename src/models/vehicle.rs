@@ -13,8 +13,9 @@ pub enum Direction {
     South,
     West,
 }
+const START: i32 = 300;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Route {
     Rigth,
     Ahead,
@@ -22,7 +23,6 @@ pub enum Route {
 }
 
 #[derive(Debug, Clone, Copy)]
-
 pub struct Vehicles {
     pub id: Uuid,
     pub security_rec: Rect,
@@ -32,6 +32,7 @@ pub struct Vehicles {
     pub route: Route,
     pub angle: f64,
     pub velocity: i32,
+    pub has_turned: bool,
 }
 
 impl Vehicles {
@@ -46,19 +47,20 @@ impl Vehicles {
             route: position.1,
             angle: position.2,
             velocity: 2,
+            has_turned: false,
         }
     }
 
     pub fn update_position(&mut self) {
         match self.direction {
             Direction::East => {
-                if self.rect.x < 900 {
+                if self.rect.x < 940 {
                     self.security_rec.offset(self.velocity, 0);
                     self.rect.offset(self.velocity, 0);
                 }
             }
             Direction::North => {
-                if self.rect.y < 900 {
+                if self.rect.y < 940 {
                     self.security_rec.offset(0, self.velocity);
                     self.rect.offset(0, self.velocity);
                 }
@@ -98,7 +100,33 @@ impl Vehicles {
             .unwrap();
     }
 
+    pub fn intersect(&self) -> bool {
+        if self.has_turned {
+            return false;
+        }
+
+        match (self.direction, self.route) {
+            (Direction::North, Route::Rigth) => self.rect.top() >= 298 && self.rect.top() <= 302,
+            (Direction::North, Route::Left) => self.rect.top() >= 448 && self.rect.top() <= 452,
+            (Direction::South, Route::Rigth) => {
+                self.rect.bottom() >= 598 && self.rect.bottom() <= 602
+            }
+            (Direction::South, Route::Left) => {
+                self.rect.bottom() >= 448 && self.rect.bottom() <= 452
+            }
+            (Direction::West, Route::Rigth) => self.rect.left() >= 548 && self.rect.left() <= 552,
+            (Direction::West, Route::Left) => self.rect.left() >= 398 && self.rect.left() <= 402,
+            (Direction::East, Route::Rigth) => self.rect.left() >= 298 && self.rect.left() <= 302,
+            (Direction::East, Route::Left) => self.rect.left() >= 448 && self.rect.left() <= 452,
+            _ => false,
+        }
+    }
+
     pub fn turn(&mut self) {
+        if self.has_turned {
+            return;
+        }
+
         let (new_direction, new_angle) = match (self.direction, self.route) {
             (Direction::North, Route::Rigth) => (Direction::West, 360.),
             (Direction::North, Route::Left) => (Direction::East, 180.),
@@ -111,50 +139,90 @@ impl Vehicles {
             _ => return,
         };
 
+        // Ajuster la position exactement au point de tournant
+        match self.direction {
+            Direction::North => {
+                if self.route == Route::Rigth {
+                    self.rect.set_y(300);
+                } else {
+                    self.rect.set_y(450);
+                }
+            }
+            Direction::South => {
+                if self.route == Route::Rigth {
+                    self.rect.set_y(self.rect.y() - (self.rect.bottom() - 600));
+                } else {
+                    self.rect.set_y(self.rect.y() - (self.rect.bottom() - 450));
+                }
+            }
+            Direction::West => {
+                if self.route == Route::Rigth {
+                    self.rect.set_x(550);
+                } else {
+                    self.rect.set_x(400);
+                }
+            }
+            Direction::East => {
+                if self.route == Route::Rigth {
+                    self.rect.set_x(300);
+                } else {
+                    self.rect.set_x(450);
+                }
+            }
+        }
+
         self.direction = new_direction;
         self.angle = new_angle;
         self.security_rec = generate_rect(
             self.direction,
             (Point::new(self.rect.x, self.rect.y), self.route, self.angle),
         );
+        self.has_turned = true;
     }
-    pub fn intersect(&self) -> bool {
-        match (self.direction, self.route) {
-            (Direction::North, Route::Rigth) => self.rect.top() == 300,
-            (Direction::North, Route::Left) => self.rect.top() == 450,
-            (Direction::South, Route::Rigth) => self.rect.bottom() == 600,
-            (Direction::South, Route::Left) => self.rect.bottom() == 450,
-            (Direction::West, Route::Rigth) => self.rect.left() == 550,
-            (Direction::West, Route::Left) => self.rect.left() == 400,
-            (Direction::East, Route::Rigth) => self.rect.left() == 300,
-            (Direction::East, Route::Left) => self.rect.left() == 450,
 
-            _ => false,
+    pub fn detect_collision(
+        &mut self,
+        all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>,
+    ) -> bool {
+        let mut collision_detected = false;
+        for (other_id, other_rect, _, _, _) in all_positions {
+            if self.id != *other_id {
+                if self.security_rec.has_intersection(*other_rect) {
+                    collision_detected = true;
+                    break;
+                }
+            }
         }
+        collision_detected
+    }
+    pub fn hard_collision(
+        &mut self,
+        all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>,
+    ) -> bool {
+        let mut hard_collision_detected = false;
+        for (other_id, _, other_rect, _, _) in all_positions {
+            if self.id != *other_id {
+                if self.security_rec.has_intersection(*other_rect) {
+                    hard_collision_detected = true;
+                    break;
+                }
+            }
+        }
+        hard_collision_detected
     }
 
-    // pub fn collision(&mut self, vehicles: Vec<(Uuid, Rect)>) {
-    //     let mut collision_detected = false;
-
-    //     for (id, rect) in vehicles.iter() {
-    //         if self.id != *id {
-    //             if self.security_rec.has_intersection(*rect)
-    //                 || rect.has_intersection(self.security_rec)
-    //                 || self.rect.has_intersection(*rect)
-    //             {
-    //                 println!("approaching collision");
-    //                 collision_detected = true;
-    //                 break;
-    //             }
-    //         }
-    //     }
-
-    //     if collision_detected {
-    //         self.velocity = 0;
-    //     } else {
-    //         self.velocity = 2;
-    //     }
-    // }
+    pub fn crash(&self, all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>) -> bool {
+        let mut crash = false;
+        for (other_id, _, other_rect, _, _) in all_positions {
+            if self.id != *other_id {
+                if self.rect.has_intersection(*other_rect) {
+                    crash = true;
+                    break;
+                }
+            }
+        }
+        crash
+    }
 
     pub fn is_out_of_windows(&self) -> bool {
         match self.direction {
@@ -169,5 +237,52 @@ impl Vehicles {
         let dx = self.rect.x - other.rect.x;
         let dy = self.rect.y - other.rect.y;
         ((dx * dx + dy * dy) as f32).sqrt()
+    }
+
+    pub fn controle_for_left(&mut self) -> bool {
+        let mut inter = false;
+        let intersection = Rect::new(START, START, (START + 1) as u32, (START + 1) as u32);
+        if self.security_rec.has_intersection(intersection) && self.route == Route::Left {
+            inter = true;
+        }
+        inter
+    }
+
+    pub fn priority(&self, all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>) -> bool {
+        let intersection = Rect::new(START, START, (START + 1) as u32, (START + 1) as u32);
+        let mut priority = false;
+
+        match self.direction {
+            Direction::North => {
+                priority = true;
+            }
+            Direction::South => {
+                priority = !all_positions
+                    .iter()
+                    .any(|(_, other_rect, _, direction, _)| {
+                        *direction == Direction::North && other_rect.has_intersection(intersection)
+                    });
+            }
+            Direction::West => {
+                priority = !all_positions
+                    .iter()
+                    .any(|(_, other_rect, _, direction, _)| {
+                        (*direction == Direction::North || *direction == Direction::South)
+                            && other_rect.has_intersection(intersection)
+                    });
+            }
+            Direction::East => {
+                priority = !all_positions
+                    .iter()
+                    .any(|(_, other_rect, _, direction, _)| {
+                        (*direction == Direction::North
+                            || *direction == Direction::South
+                            || *direction == Direction::West)
+                            && other_rect.has_intersection(intersection)
+                    });
+            }
+        }
+
+        priority
     }
 }

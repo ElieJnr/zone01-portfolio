@@ -31,7 +31,7 @@ pub fn window() -> (Canvas<Window>, EventPump) {
 
 pub fn randomize_position(direction: Direction, rand: bool) -> (Point, Route, f64) {
     let mut rng = rand::thread_rng();
-    let i = rng.gen_range(1..3);
+    let i =  rng.gen_range(0..2);
     let mut new_direction = direction;
     if rand {
         let all_direction: [Direction; 4] = [
