@@ -248,9 +248,36 @@ impl Vehicles {
         inter
     }
 
+    pub fn already_occupied(
+        &self,
+        all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>,
+    ) -> bool {
+        let intersection = Rect::new(START, START, (START + 1) as u32, (START + 1) as u32);
+        let mut vehicle_in_intersection = false;
+        for (id, _, rect, direction, route) in all_positions {
+            if rect.has_intersection(intersection)
+                && *id != self.id
+                && *direction != self.direction
+                && *route == Route::Left
+            {
+                vehicle_in_intersection = true
+            }
+        }
+        vehicle_in_intersection
+    }
+
+    pub fn in_intersection(&self) -> bool {
+        let intersection = Rect::new(START, START, (START + 1) as u32, (START + 1) as u32);
+        self.rect.has_intersection(intersection)
+    }
+
     pub fn priority(&self, all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>) -> bool {
         let intersection = Rect::new(START, START, (START + 1) as u32, (START + 1) as u32);
         let mut priority = false;
+
+        if self.already_occupied(all_positions) {
+            return false;
+        }
 
         match self.direction {
             Direction::North => {
@@ -259,28 +286,32 @@ impl Vehicles {
             Direction::South => {
                 priority = !all_positions
                     .iter()
-                    .any(|(_, other_rect, _, direction, _)| {
-                        *direction == Direction::North && other_rect.has_intersection(intersection)
+                    .any(|(_, other_rect, _, direction, route)| {
+                        *direction == Direction::North
+                            && other_rect.has_intersection(intersection)
+                            && *route == Route::Left
                     });
             }
             Direction::West => {
                 priority = !all_positions
                     .iter()
-                    .any(|(_, other_rect, _, direction, _)| {
+                    .any(|(_, other_rect, _, direction, route)| {
                         (*direction == Direction::North || *direction == Direction::South)
                             && other_rect.has_intersection(intersection)
+                            && *route == Route::Left
                     });
             }
             Direction::East => {
                 priority = !all_positions
                     .iter()
-                    .any(|(_, other_rect, _, direction, _)| {
+                    .any(|(_, other_rect, _, direction, route)| {
                         (*direction == Direction::North
                             || *direction == Direction::South
                             || *direction == Direction::West)
                             && other_rect.has_intersection(intersection)
+                            && *route == Route::Left
                     });
-            }
+            } // }
         }
 
         priority
