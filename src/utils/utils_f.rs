@@ -3,19 +3,22 @@ use sdl2::{
     event::Event,
     keyboard::Keycode,
     rect::{Point, Rect},
-    render::Canvas,
+    render::{Canvas, WindowCanvas},
+    ttf::{Font, Sdl2TtfContext},
     video::Window,
     EventPump,
 };
 
 use crate::models::{
     roads::{SCREEN_SIZE, TITLE},
+    stats::Stats,
     vehicle::{Direction, Route, Vehicles},
 };
 
-pub fn window() -> (Canvas<Window>, EventPump) {
+pub fn window() -> (Canvas<Window>, EventPump, Sdl2TtfContext) {
     let sdl_context = sdl2::init().unwrap();
     let video_subsystem = sdl_context.video().unwrap();
+    let ttf_context = sdl2::ttf::init().unwrap();
 
     let window = video_subsystem
         .window(TITLE, SCREEN_SIZE, SCREEN_SIZE)
@@ -26,7 +29,7 @@ pub fn window() -> (Canvas<Window>, EventPump) {
     let canvas = window.into_canvas().build().unwrap();
     let event_pump = sdl_context.event_pump().unwrap();
 
-    (canvas, event_pump)
+    (canvas, event_pump, ttf_context)
 }
 
 pub fn randomize_position(direction: Direction, rand: bool) -> (Point, Route, f64) {
@@ -105,4 +108,42 @@ pub fn generate_rect(direction: Direction, position: (Point, Route, f64)) -> Rec
         },
     };
     future_self
+}
+
+pub fn stats_layout(canvas: &mut WindowCanvas, stats: Stats, font: &Font) {
+    canvas.clear();
+    let mut surface = font
+        .render("Stats")
+        .blended(sdl2::pixels::Color::WHITE)
+        .unwrap();
+    let mut size = surface.size();
+    let texture_creator = canvas.texture_creator();
+    let mut texture = texture_creator
+        .create_texture_from_surface(&surface)
+        .unwrap();
+    let mut rect = Rect::new(300, 260, size.0, size.1);
+    canvas.copy(&texture, None, rect).unwrap();
+    for i in 0..8 {
+        let mut text = format!("Collision  {} s", stats.collision);
+        match i {
+            0 => text = format!("total cars: {}", stats.car_count),
+            1 => text = format!("Cars passed Intersection: {}", stats.car_passed),
+            2 => text = format!("max velocity: {} px/s", stats.max_speed),
+            3 => text = format!("min velocity: {} px/s", stats.min_speed),
+            4 => text = format!("max time: {} s", stats.max_time),
+            5 => text = format!("min time: {} s", stats.min_time),
+            6 => text = format!("Close Call: {} s", stats.close_call),
+            _ => {}
+        }
+        surface = font
+            .render(&text)
+            .blended(sdl2::pixels::Color::WHITE)
+            .unwrap();
+        size = surface.size();
+        rect = Rect::new(300, 320 + 40 * i, size.0, size.1);
+        texture = texture_creator
+            .create_texture_from_surface(&surface)
+            .unwrap();
+        canvas.copy(&texture, None, rect).unwrap();
+    }
 }

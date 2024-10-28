@@ -3,8 +3,8 @@ use sdl2::{event::Event, keyboard::Keycode, pixels::Color, rect::Rect};
 use uuid::Uuid;
 
 use crate::{
-    models::vehicle::{Direction, Route, Vehicles},
-    utils::utils_f::{match_key, window},
+    models::{stats::Stats, vehicle::{Direction, Route, Vehicles}},
+    utils::utils_f::{match_key, stats_layout, window},
 };
 use std::time::Duration;
 
@@ -15,8 +15,11 @@ const NORMAL_VELOCITY: i32 = 6;
 const REDUCED_VELOCITY: i32 = 2;
 
 pub fn event_loop() {
-    let (mut canvas, mut event_pump) = window();
+    let (mut canvas, mut event_pump,  ttf_context) = window();
     let mut vehicles: Vec<Vehicles> = Vec::new();
+    let mut statistic = Stats::new();
+    let font = ttf_context.load_font("src/assets/Roboto-Black.ttf", 32).unwrap();
+
 
     'running: loop {
         for event in event_pump.poll_iter() {
@@ -25,7 +28,13 @@ pub fn event_loop() {
                 | Event::KeyDown {
                     keycode: Some(Keycode::Escape),
                     ..
-                } => break 'running,
+                } => 
+                { if statistic.is_open {
+                    break 'running
+                }else {
+                   statistic.is_open = true;
+                }
+                   },
                 Event::KeyDown { .. } => {
                     let vehicle = match_key(event);
                     if let Some(new_vehicle) = vehicle {
@@ -44,6 +53,7 @@ pub fn event_loop() {
                         } else {
                             println!("too close... ");
                         }
+
                     }
                 }
                 _ => {}
@@ -59,6 +69,7 @@ pub fn event_loop() {
             .collect();
 
         vehicles.retain(|&x| !x.is_out_of_windows());
+
 
         for vehicle in vehicles.iter_mut() {
             let collision_detected = vehicle.detect_collision(&all_positions);
@@ -103,6 +114,10 @@ pub fn event_loop() {
             canvas.draw_rect(vehicle.security_rec).unwrap();
             canvas.set_draw_color(Color::BLACK);
         }
+        if statistic.is_open {
+            stats_layout(&mut canvas, statistic, &font);
+        }
+
 
         canvas.present();
         ::std::thread::sleep(Duration::new(0, 1_000_000_000u32 / 60));
