@@ -93,6 +93,12 @@ pub fn match_key(event: Event) -> Option<Vehicles> {
             Keycode::Down => Some(Vehicles::new(Direction::North, false)),
             Keycode::Left => Some(Vehicles::new(Direction::West, false)),
             Keycode::Right => Some(Vehicles::new(Direction::East, false)),
+            Keycode::R => {
+                let all_direction = [Direction::East, Direction::North,Direction::South,Direction::West];
+                let mut rng = rand::thread_rng();
+                let i = rng.gen_range(0..3);
+                Some(Vehicles::new(all_direction[i], false))
+            }
             _ => None,
         },
         _ => None,
@@ -132,8 +138,18 @@ pub fn stats_layout(canvas: &mut WindowCanvas, stats: Stats, font: &Font) {
             1 => text = format!("Cars passed Intersection: {}", stats.car_passed),
             2 => text = format!("max velocity: {} px/s", stats.max_speed),
             3 => text = format!("min velocity: {} px/s", stats.min_speed),
-            4 => text = format!("max time: {:?} ", stats.max_time.unwrap_or(Duration::new(0, 0))),
-            5 => text = format!("min time: {:?} ", stats.min_time.unwrap_or(Duration::new(0, 0))),
+            4 => {
+                text = format!(
+                    "max time: {:?} ",
+                    stats.max_time.unwrap_or(Duration::new(0, 0))
+                )
+            }
+            5 => {
+                text = format!(
+                    "min time: {:?} ",
+                    stats.min_time.unwrap_or(Duration::new(0, 0))
+                )
+            }
             6 => text = format!("Close Call: {} ", stats.close_call),
             _ => {}
         }

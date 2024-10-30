@@ -80,9 +80,9 @@ pub fn event_loop() {
             let from_left = vehicle.controle_for_left();
             let priority = vehicle.priority(&all_positions);
 
-            if too_close && vehicle.in_intersection() {
-                statistic.close_call += 1;
-            }
+            // if too_close && vehicle.in_intersection() {
+            //     statistic.close_call += 1;
+            // }
             if hard_collision_detected {
                 vehicle.velocity = 0;
             } else if collision_detected {
