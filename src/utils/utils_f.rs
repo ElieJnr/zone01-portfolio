@@ -140,14 +140,14 @@ pub fn stats_layout(canvas: &mut WindowCanvas, stats: Stats, font: &Font) {
             3 => text = format!("min velocity: {} px/s", stats.min_speed),
             4 => {
                 text = format!(
-                    "max time: {:?} ",
-                    stats.max_time.unwrap_or(Duration::new(0, 0))
+                    "max time: {:.2}s ",
+                    stats.max_time.unwrap_or(Duration::new(0, 0)).as_secs_f64()
                 )
             }
             5 => {
                 text = format!(
-                    "min time: {:?} ",
-                    stats.min_time.unwrap_or(Duration::new(0, 0))
+                    "min time: {:.2}s ",
+                    stats.min_time.unwrap_or(Duration::new(0, 0)).as_secs_f64()
                 )
             }
             6 => text = format!("Close Call: {} ", stats.close_call),

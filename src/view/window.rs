@@ -55,9 +55,7 @@ pub fn event_loop() {
                         if can_spawn {
                             vehicles.push(new_vehicle);
                             statistic.car_count += 1;
-                        } else {
-                            // println!("too close... ");
-                        }
+                        } 
                     }
                 }
                 _ => {}
@@ -80,44 +78,44 @@ pub fn event_loop() {
             let from_left = vehicle.controle_for_left();
             let priority = vehicle.priority(&all_positions);
 
-            // if too_close && vehicle.in_intersection() {
-            //     statistic.close_call += 1;
-            // }
+            if vehicle.in_intersection() {
+                vehicle.pass_intersection = true;
+            }
+
             if hard_collision_detected {
                 vehicle.velocity = 0;
             } else if collision_detected {
                 vehicle.velocity = REDUCED_VELOCITY;
-            } else if vehicle.route == Route::Left {
-                if !priority && vehicle.in_intersection() {
-                    if vehicle.route == Route::Ahead {
-                        vehicle.velocity = 20;
-                    } else {
-                        vehicle.velocity = NORMAL_VELOCITY;
-                    }
-                } else {
-                    if (from_left || collision_detected) && !priority {
-                        vehicle.velocity = 0;
-                    } else {
-                        if vehicle.route == Route::Ahead {
-                            vehicle.velocity = 20;
-                        } else {
+            } else {
+                match vehicle.route {
+                    Route::Left => {
+                        if !priority && vehicle.in_intersection() {
                             vehicle.velocity = NORMAL_VELOCITY;
+                        } else {
+                            vehicle.velocity = if (from_left || collision_detected) && !priority {
+                                0
+                            } else {
+                                NORMAL_VELOCITY
+                            };
                         }
                     }
+                    _ => {
+                        vehicle.velocity = NORMAL_VELOCITY;
+                    }
                 }
-            } else {
-                if vehicle.route == Route::Ahead {
-                    vehicle.velocity = 20;
-                } else {
-                    vehicle.velocity = NORMAL_VELOCITY;
-                }
+            }
+
+            if !vehicle.in_intersection() && vehicle.has_left_intersection() {
+                vehicle.velocity += 30;
             }
 
             if vehicle.crash(&all_positions) {
                 statistic.collision += 1;
             }
 
-            vehicle.update_position();
+            if !statistic.is_open {
+                vehicle.update_position();
+            }
 
             if vehicle.intersect() {
                 vehicle.turn();
@@ -142,21 +140,16 @@ pub fn event_loop() {
             if vehicle.is_out_of_windows() {
                 let elapsed_time = vehicle.entry_time.elapsed();
 
-                if let Some(max) = statistic.max_time {
-                    if elapsed_time > max {
-                        statistic.max_time = Some(elapsed_time);
-                    }
-                } else {
-                    statistic.max_time = Some(elapsed_time);
-                }
-
-                if let Some(min) = statistic.min_time {
-                    if elapsed_time < min {
-                        statistic.min_time = Some(elapsed_time);
-                    }
-                } else {
-                    statistic.min_time = Some(elapsed_time);
-                }
+                statistic.max_time = Some(
+                    statistic
+                        .max_time
+                        .map_or(elapsed_time, |max| max.max(elapsed_time)),
+                );
+                statistic.min_time = Some(
+                    statistic
+                        .min_time
+                        .map_or(elapsed_time, |min| min.min(elapsed_time)),
+                );
 
                 statistic.car_passed += 1;
             }

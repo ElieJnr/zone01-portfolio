@@ -8,6 +8,8 @@ use uuid::Uuid;
 
 use crate::utils::utils_f::{generate_rect, randomize_position};
 
+use super::roads::SCREEN_SIZE;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Direction {
     North,
@@ -35,6 +37,7 @@ pub struct Vehicles {
     pub angle: f64,
     pub velocity: i32,
     pub entry_time: Instant,
+    pub pass_intersection: bool,
     pub has_turned: bool,
 }
 
@@ -51,6 +54,7 @@ impl Vehicles {
             angle: position.2,
             velocity: 2,
             entry_time: Instant::now(),
+            pass_intersection: false,
             has_turned: false,
         }
     }
@@ -214,7 +218,6 @@ impl Vehicles {
                 let dy = (self_center.y - other_center.y).pow(2) as f32;
                 let distance = (dx + dy).sqrt();
                 if distance < distance_threshold {
-                    println!("safe distance {}",distance);
                     too_close = true
                 }
 
@@ -331,9 +334,29 @@ impl Vehicles {
                             && other_rect.has_intersection(intersection)
                             && *route == Route::Left
                     });
-            } // }
+            } 
         }
 
         priority
+    }
+
+    pub fn has_left_intersection(&self) -> bool {
+        if !self.pass_intersection {
+            return false;
+        }
+
+        let mid_width = SCREEN_SIZE / 2;
+
+        let intersection_x_min = (mid_width - 150) as i32;
+        let intersection_x_max = (mid_width + 150) as i32;
+        let intersection_y_min = (mid_width - 150) as i32;
+        let intersection_y_max = (mid_width + 150) as i32;
+
+        let is_now_outside_intersection = self.rect.x < intersection_x_min
+            || self.rect.x > intersection_x_max
+            || self.rect.y < intersection_y_min
+            || self.rect.y > intersection_y_max;
+
+        is_now_outside_intersection
     }
 }
