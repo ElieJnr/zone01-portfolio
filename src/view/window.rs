@@ -3,23 +3,27 @@ use sdl2::{event::Event, keyboard::Keycode, pixels::Color, rect::Rect};
 use uuid::Uuid;
 
 use crate::{
-    models::{stats::Stats, vehicle::{Direction, Route, Vehicles}},
+    models::{
+        stats::Stats,
+        vehicle::{Direction, Route, Vehicles},
+    },
     utils::utils_f::{match_key, stats_layout, window},
 };
 use std::time::Duration;
 
 use super::interface::draw_map;
 
-const MIN_SPAWN_DISTANCE: f32 = 300.0;
+const MIN_SPAWN_DISTANCE: f32 = 400.0;
 const NORMAL_VELOCITY: i32 = 6;
-const REDUCED_VELOCITY: i32 = 2;
+const REDUCED_VELOCITY: i32 = 1;
 
 pub fn event_loop() {
-    let (mut canvas, mut event_pump,  ttf_context) = window();
+    let (mut canvas, mut event_pump, ttf_context) = window();
     let mut vehicles: Vec<Vehicles> = Vec::new();
     let mut statistic = Stats::new();
-    let font = ttf_context.load_font("src/assets/Roboto-Black.ttf", 32).unwrap();
-
+    let font = ttf_context
+        .load_font("src/assets/Roboto-Black.ttf", 32)
+        .unwrap();
 
     'running: loop {
         for event in event_pump.poll_iter() {
@@ -28,20 +32,20 @@ pub fn event_loop() {
                 | Event::KeyDown {
                     keycode: Some(Keycode::Escape),
                     ..
-                } => 
-                { if statistic.is_open {
-                    break 'running
-                }else {
-                   statistic.is_open = true;
+                } => {
+                    if statistic.is_open {
+                        break 'running;
+                    } else {
+                        statistic.is_open = true;
+                    }
                 }
-                   },
                 Event::KeyDown { .. } => {
                     let vehicle = match_key(event);
                     if let Some(new_vehicle) = vehicle {
                         let mut can_spawn = true;
                         for vehicle in &vehicles {
                             if vehicle.distance_to(&new_vehicle) < MIN_SPAWN_DISTANCE
-                                // && vehicle.route == new_vehicle.route
+                                && vehicle.route == new_vehicle.route
                             {
                                 can_spawn = false;
                                 break;
@@ -53,7 +57,6 @@ pub fn event_loop() {
                         } else {
                             println!("too close... ");
                         }
-
                     }
                 }
                 _ => {}
@@ -70,7 +73,6 @@ pub fn event_loop() {
 
         vehicles.retain(|&x| !x.is_out_of_windows());
 
-
         for vehicle in vehicles.iter_mut() {
             let collision_detected = vehicle.detect_collision(&all_positions);
             let hard_collision_detected = vehicle.hard_collision(&all_positions);
@@ -80,19 +82,31 @@ pub fn event_loop() {
             if hard_collision_detected {
                 vehicle.velocity = 0;
             } else if collision_detected {
-                vehicle.velocity = NORMAL_VELOCITY;
+                vehicle.velocity = REDUCED_VELOCITY;
             } else if vehicle.route == Route::Left {
                 if !priority && vehicle.in_intersection() {
-                    vehicle.velocity = NORMAL_VELOCITY;
+                    if vehicle.route == Route::Ahead {
+                        vehicle.velocity = 20;
+                    } else {
+                        vehicle.velocity = NORMAL_VELOCITY;
+                    }
                 } else {
                     if (from_left || collision_detected) && !priority {
                         vehicle.velocity = 0;
                     } else {
-                        vehicle.velocity = NORMAL_VELOCITY;
+                        if vehicle.route == Route::Ahead {
+                            vehicle.velocity = 20;
+                        } else {
+                            vehicle.velocity = NORMAL_VELOCITY;
+                        }
                     }
                 }
             } else {
-                vehicle.velocity = NORMAL_VELOCITY;
+                if vehicle.route == Route::Ahead {
+                    vehicle.velocity = 20;
+                } else {
+                    vehicle.velocity = NORMAL_VELOCITY;
+                }
             }
 
             if vehicle.crash(&all_positions) {
@@ -117,7 +131,6 @@ pub fn event_loop() {
         if statistic.is_open {
             stats_layout(&mut canvas, statistic, &font);
         }
-
 
         canvas.present();
         ::std::thread::sleep(Duration::new(0, 1_000_000_000u32 / 60));
