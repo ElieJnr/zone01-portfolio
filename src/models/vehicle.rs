@@ -213,9 +213,13 @@ impl Vehicles {
 
     pub fn crash(&self, all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>) -> bool {
         let mut crash = false;
-        for (other_id, _, other_rect, _, _) in all_positions {
+        for (other_id, _, other_rect, direction, route) in all_positions {
             if self.id != *other_id {
                 if self.rect.has_intersection(*other_rect) {
+                    println!(
+                        "crash between {:?} and route {:?} and {:?} with route {:?}",
+                        self.direction, self.route, direction, route
+                    );
                     crash = true;
                     break;
                 }

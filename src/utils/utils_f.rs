@@ -101,10 +101,10 @@ pub fn generate_rect(direction: Direction, position: (Point, Route, f64)) -> Rec
     let future_self = match position.1 {
         Route::Rigth => Rect::new(position.0.x, position.0.y, 40, 40),
         _ => match direction {
-            Direction::North => Rect::new(position.0.x, position.0.y, 40, 80),
-            Direction::South => Rect::new(position.0.x, position.0.y - 40, 40, 80),
-            Direction::East => Rect::new(position.0.x, position.0.y, 80, 40),
-            Direction::West => Rect::new(position.0.x - 40, position.0.y, 80, 40),
+            Direction::North => Rect::new(position.0.x, position.0.y, 45, 100),
+            Direction::South => Rect::new(position.0.x, position.0.y - 60, 40, 100),
+            Direction::East => Rect::new(position.0.x, position.0.y, 100, 45),
+            Direction::West => Rect::new(position.0.x - 60, position.0.y, 100, 40),
         },
     };
     future_self

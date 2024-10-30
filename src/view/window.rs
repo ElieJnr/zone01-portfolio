@@ -41,7 +41,7 @@ pub fn event_loop() {
                         let mut can_spawn = true;
                         for vehicle in &vehicles {
                             if vehicle.distance_to(&new_vehicle) < MIN_SPAWN_DISTANCE
-                                && vehicle.route == new_vehicle.route
+                                // && vehicle.route == new_vehicle.route
                             {
                                 can_spawn = false;
                                 break;
@@ -80,7 +80,7 @@ pub fn event_loop() {
             if hard_collision_detected {
                 vehicle.velocity = 0;
             } else if collision_detected {
-                vehicle.velocity = REDUCED_VELOCITY;
+                vehicle.velocity = NORMAL_VELOCITY;
             } else if vehicle.route == Route::Left {
                 if !priority && vehicle.in_intersection() {
                     vehicle.velocity = NORMAL_VELOCITY;
