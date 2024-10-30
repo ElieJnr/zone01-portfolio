@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use rand::Rng;
 use sdl2::{
     event::Event,
@@ -113,7 +115,7 @@ pub fn generate_rect(direction: Direction, position: (Point, Route, f64)) -> Rec
 pub fn stats_layout(canvas: &mut WindowCanvas, stats: Stats, font: &Font) {
     canvas.clear();
     let mut surface = font
-        .render("Stats")
+        .render("STATS")
         .blended(sdl2::pixels::Color::WHITE)
         .unwrap();
     let mut size = surface.size();
@@ -124,15 +126,15 @@ pub fn stats_layout(canvas: &mut WindowCanvas, stats: Stats, font: &Font) {
     let mut rect = Rect::new(300, 260, size.0, size.1);
     canvas.copy(&texture, None, rect).unwrap();
     for i in 0..8 {
-        let mut text = format!("Collision  {} s", stats.collision);
+        let mut text = format!("Collision  {} ", stats.collision);
         match i {
             0 => text = format!("total cars: {}", stats.car_count),
             1 => text = format!("Cars passed Intersection: {}", stats.car_passed),
             2 => text = format!("max velocity: {} px/s", stats.max_speed),
             3 => text = format!("min velocity: {} px/s", stats.min_speed),
-            4 => text = format!("max time: {} s", stats.max_time),
-            5 => text = format!("min time: {} s", stats.min_time),
-            6 => text = format!("Close Call: {} s", stats.close_call),
+            4 => text = format!("max time: {:?} ", stats.max_time.unwrap_or(Duration::new(0, 0))),
+            5 => text = format!("min time: {:?} ", stats.min_time.unwrap_or(Duration::new(0, 0))),
+            6 => text = format!("Close Call: {} ", stats.close_call),
             _ => {}
         }
         surface = font

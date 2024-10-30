@@ -1,3 +1,5 @@
+use std::time::Instant;
+
 use sdl2::image::LoadTexture;
 use sdl2::rect::{Point, Rect};
 use sdl2::render::Canvas;
@@ -32,6 +34,7 @@ pub struct Vehicles {
     pub route: Route,
     pub angle: f64,
     pub velocity: i32,
+    pub entry_time: Instant,
     pub has_turned: bool,
 }
 
@@ -47,6 +50,7 @@ impl Vehicles {
             route: position.1,
             angle: position.2,
             velocity: 2,
+            entry_time: Instant::now(),
             has_turned: false,
         }
     }
@@ -198,17 +202,29 @@ impl Vehicles {
     pub fn hard_collision(
         &mut self,
         all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>,
-    ) -> bool {
+    ) -> (bool, bool) {
         let mut hard_collision_detected = false;
+        let mut too_close = false;
+        let distance_threshold = 60.0;
         for (other_id, _, other_rect, _, _) in all_positions {
             if self.id != *other_id {
+                let self_center = self.rect.center();
+                let other_center = other_rect.center();
+                let dx = (self_center.x - other_center.x).pow(2) as f32;
+                let dy = (self_center.y - other_center.y).pow(2) as f32;
+                let distance = (dx + dy).sqrt();
+                if distance < distance_threshold {
+                    println!("safe distance {}",distance);
+                    too_close = true
+                }
+
                 if self.security_rec.has_intersection(*other_rect) {
                     hard_collision_detected = true;
                     break;
                 }
             }
         }
-        hard_collision_detected
+        (hard_collision_detected, too_close)
     }
 
     pub fn crash(&self, all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>) -> bool {

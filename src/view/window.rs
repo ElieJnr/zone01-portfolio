@@ -54,8 +54,9 @@ pub fn event_loop() {
 
                         if can_spawn {
                             vehicles.push(new_vehicle);
+                            statistic.car_count += 1;
                         } else {
-                            println!("too close... ");
+                            // println!("too close... ");
                         }
                     }
                 }
@@ -75,10 +76,13 @@ pub fn event_loop() {
 
         for vehicle in vehicles.iter_mut() {
             let collision_detected = vehicle.detect_collision(&all_positions);
-            let hard_collision_detected = vehicle.hard_collision(&all_positions);
+            let (hard_collision_detected, too_close) = vehicle.hard_collision(&all_positions);
             let from_left = vehicle.controle_for_left();
             let priority = vehicle.priority(&all_positions);
 
+            if too_close && vehicle.in_intersection() {
+                statistic.close_call += 1;
+            }
             if hard_collision_detected {
                 vehicle.velocity = 0;
             } else if collision_detected {
@@ -110,7 +114,7 @@ pub fn event_loop() {
             }
 
             if vehicle.crash(&all_positions) {
-                panic!("");
+                statistic.collision += 1;
             }
 
             vehicle.update_position();
@@ -127,7 +131,37 @@ pub fn event_loop() {
             });
             canvas.draw_rect(vehicle.security_rec).unwrap();
             canvas.set_draw_color(Color::BLACK);
+
+            statistic.max_speed = statistic.max_speed.max(vehicle.velocity as u8);
+            statistic.min_speed = if statistic.min_speed == 0 {
+                vehicle.velocity as u8
+            } else {
+                statistic.min_speed.min(vehicle.velocity as u8)
+            };
+
+            if vehicle.is_out_of_windows() {
+                let elapsed_time = vehicle.entry_time.elapsed();
+
+                if let Some(max) = statistic.max_time {
+                    if elapsed_time > max {
+                        statistic.max_time = Some(elapsed_time);
+                    }
+                } else {
+                    statistic.max_time = Some(elapsed_time);
+                }
+
+                if let Some(min) = statistic.min_time {
+                    if elapsed_time < min {
+                        statistic.min_time = Some(elapsed_time);
+                    }
+                } else {
+                    statistic.min_time = Some(elapsed_time);
+                }
+
+                statistic.car_passed += 1;
+            }
         }
+
         if statistic.is_open {
             stats_layout(&mut canvas, statistic, &font);
         }
