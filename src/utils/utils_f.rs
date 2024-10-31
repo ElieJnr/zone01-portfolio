@@ -182,3 +182,4 @@ pub fn generate_top(direction: Direction, position: (Point, Route, f64)) -> Rect
         },
     }
 }
+

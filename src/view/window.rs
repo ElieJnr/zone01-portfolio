@@ -5,7 +5,7 @@ use uuid::Uuid;
 use crate::{
     models::{
         stats::Stats,
-        vehicle::{self, Direction, Route, Vehicles},
+        vehicle::{Direction, Route, Vehicles},
     },
     utils::utils_f::{match_key, stats_layout, window},
 };
@@ -89,7 +89,11 @@ pub fn event_loop() {
             } else if collision_detected && touch_another_car {
                 vehicle.velocity = REDUCED_VELOCITY;
             } else if collision_detected && !touch_another_car {
-                vehicle.velocity = NORMAL_VELOCITY
+                if vehicle.has_turned {
+                    vehicle.velocity = 20;
+                } else {
+                    vehicle.velocity = NORMAL_VELOCITY
+                }
             } else {
                 match vehicle.route {
                     Route::Left => {
@@ -98,6 +102,8 @@ pub fn event_loop() {
                         } else {
                             vehicle.velocity = if (from_left || collision_detected) && !priority {
                                 0
+                            } else if vehicle.has_turned {
+                                20
                             } else {
                                 NORMAL_VELOCITY
                             };
@@ -137,12 +143,12 @@ pub fn event_loop() {
             }
 
             vehicle.draw(&mut canvas);
-            canvas.set_draw_color(match (hard_collision_detected, collision_detected) {
-                (true, _) => Color::RED,
-                (_, true) => Color::YELLOW,
-                _ => Color::GREEN,
-            });
-            canvas.draw_rect(vehicle.security_rec).unwrap();
+            // canvas.set_draw_color(match (hard_collision_detected, collision_detected) {
+            //     (true, _) => Color::RED,
+            //     (_, true) => Color::YELLOW,
+            //     _ => Color::GREEN,
+            // });
+            // canvas.draw_rect(vehicle.security_rec).unwrap();
             canvas.set_draw_color(Color::BLACK);
 
             statistic.max_speed = statistic.max_speed.max(vehicle.velocity as u8);

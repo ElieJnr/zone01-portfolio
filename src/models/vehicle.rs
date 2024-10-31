@@ -149,7 +149,6 @@ impl Vehicles {
             _ => return,
         };
 
-        // Ajuster la position exactement au point de tournant
         match self.direction {
             Direction::North => {
                 if self.route == Route::Rigth {
@@ -298,7 +297,7 @@ impl Vehicles {
 
     pub fn priority(&self, all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>) -> bool {
         let intersection = Rect::new(START, START, (START + 1) as u32, (START + 1) as u32);
-        let mut priority = false;
+        let mut _priority = false;
 
         if self.already_occupied(all_positions) {
             return false;
@@ -306,10 +305,10 @@ impl Vehicles {
 
         match self.direction {
             Direction::North => {
-                priority = true;
+                _priority = true;
             }
             Direction::South => {
-                priority = !all_positions
+                _priority = !all_positions
                     .iter()
                     .any(|(_, other_rect, _, direction, route)| {
                         *direction == Direction::North
@@ -318,7 +317,7 @@ impl Vehicles {
                     });
             }
             Direction::West => {
-                priority = !all_positions
+                _priority = !all_positions
                     .iter()
                     .any(|(_, other_rect, _, direction, route)| {
                         (*direction == Direction::North || *direction == Direction::South)
@@ -327,7 +326,7 @@ impl Vehicles {
                     });
             }
             Direction::East => {
-                priority = !all_positions
+                _priority = !all_positions
                     .iter()
                     .any(|(_, other_rect, _, direction, route)| {
                         (*direction == Direction::North
@@ -339,7 +338,7 @@ impl Vehicles {
             }
         }
 
-        priority
+        _priority
     }
 
     pub fn has_left_intersection(&self) -> bool {
