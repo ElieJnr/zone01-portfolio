@@ -116,8 +116,12 @@ pub fn event_loop() {
                 }
             }
 
+            if _too_close {
+                statistic.close_call += 1;
+            }
+
             if !vehicle.in_intersection() && vehicle.has_left_intersection() {
-                vehicle.velocity += 30;
+                vehicle.velocity += 20;
             }
 
             if vehicle.crash(&all_positions) {

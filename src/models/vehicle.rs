@@ -211,7 +211,7 @@ impl Vehicles {
     ) -> (bool, bool) {
         let mut hard_collision_detected = false;
         let mut too_close = false;
-        let distance_threshold = 60.0;
+        let distance_threshold = 50.0;
         for (other_id, _, other_rect, _, _) in all_positions {
             if self.id != *other_id {
                 let self_center = self.rect.center();
@@ -219,12 +219,12 @@ impl Vehicles {
                 let dx = (self_center.x - other_center.x).pow(2) as f32;
                 let dy = (self_center.y - other_center.y).pow(2) as f32;
                 let distance = (dx + dy).sqrt();
-                if distance < distance_threshold {
-                    too_close = true
-                }
-
                 if self.security_rec.has_intersection(*other_rect) {
+                    if distance < distance_threshold {
+                        too_close = true
+                    }
                     hard_collision_detected = true;
+
                     break;
                 }
             }
