@@ -89,11 +89,7 @@ pub fn event_loop() {
             } else if collision_detected && touch_another_car {
                 vehicle.velocity = REDUCED_VELOCITY;
             } else if collision_detected && !touch_another_car {
-                if vehicle.has_turned {
-                    vehicle.velocity = 20;
-                } else {
                     vehicle.velocity = NORMAL_VELOCITY
-                }
             } else {
                 match vehicle.route {
                     Route::Left => {
@@ -102,9 +98,7 @@ pub fn event_loop() {
                         } else {
                             vehicle.velocity = if (from_left || collision_detected) && !priority {
                                 0
-                            } else if vehicle.has_turned {
-                                20
-                            } else {
+                            }else {
                                 NORMAL_VELOCITY
                             };
                         }
