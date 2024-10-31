@@ -5,7 +5,7 @@ use uuid::Uuid;
 use crate::{
     models::{
         stats::Stats,
-        vehicle::{Direction, Route, Vehicles},
+        vehicle::{self, Direction, Route, Vehicles},
     },
     utils::utils_f::{match_key, stats_layout, window},
 };
@@ -14,7 +14,7 @@ use std::time::Duration;
 use super::interface::draw_map;
 
 const MIN_SPAWN_DISTANCE: f32 = 400.0;
-const NORMAL_VELOCITY: i32 = 6;
+const NORMAL_VELOCITY: i32 = 4;
 const REDUCED_VELOCITY: i32 = 1;
 
 pub fn event_loop() {
@@ -55,7 +55,7 @@ pub fn event_loop() {
                         if can_spawn {
                             vehicles.push(new_vehicle);
                             statistic.car_count += 1;
-                        } 
+                        }
                     }
                 }
                 _ => {}
@@ -74,9 +74,10 @@ pub fn event_loop() {
 
         for vehicle in vehicles.iter_mut() {
             let collision_detected = vehicle.detect_collision(&all_positions);
-            let (hard_collision_detected, too_close) = vehicle.hard_collision(&all_positions);
+            let (hard_collision_detected, _too_close) = vehicle.hard_collision(&all_positions);
             let from_left = vehicle.controle_for_left();
             let priority = vehicle.priority(&all_positions);
+            let touch_another_car = vehicle.top_touch(&all_positions);
 
             if vehicle.in_intersection() {
                 vehicle.pass_intersection = true;
@@ -84,11 +85,13 @@ pub fn event_loop() {
 
             if hard_collision_detected {
                 vehicle.velocity = 0;
-            } else if collision_detected {
+            } else if collision_detected && touch_another_car {
                 vehicle.velocity = REDUCED_VELOCITY;
+            } else if collision_detected && !touch_another_car {
+                vehicle.velocity = NORMAL_VELOCITY
             } else {
                 match vehicle.route {
-                    Route::Left => {
+                    Route::Left | Route::Ahead => {
                         if !priority && vehicle.in_intersection() {
                             vehicle.velocity = NORMAL_VELOCITY;
                         } else {

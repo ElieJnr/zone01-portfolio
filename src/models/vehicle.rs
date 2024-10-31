@@ -6,7 +6,7 @@ use sdl2::render::Canvas;
 use sdl2::video::Window;
 use uuid::Uuid;
 
-use crate::utils::utils_f::{generate_rect, randomize_position};
+use crate::utils::utils_f::{generate_rect, generate_top, randomize_position};
 
 use super::roads::SCREEN_SIZE;
 
@@ -39,6 +39,7 @@ pub struct Vehicles {
     pub entry_time: Instant,
     pub pass_intersection: bool,
     pub has_turned: bool,
+    pub top_of_car: Rect,
 }
 
 impl Vehicles {
@@ -49,6 +50,7 @@ impl Vehicles {
             security_rec: generate_rect(direction, position),
             starting_point: position.0,
             rect: Rect::new(position.0.x, position.0.y, 40, 40),
+            top_of_car: generate_top(direction, position),
             direction,
             route: position.1,
             angle: position.2,
@@ -334,7 +336,7 @@ impl Vehicles {
                             && other_rect.has_intersection(intersection)
                             && *route == Route::Left
                     });
-            } 
+            }
         }
 
         priority
@@ -358,5 +360,20 @@ impl Vehicles {
             || self.rect.y > intersection_y_max;
 
         is_now_outside_intersection
+    }
+
+    pub fn top_touch(&self, all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>) -> bool {
+        let mut touch_another_car = false;
+        for (other_id, rect, other_rect, _, _) in all_positions {
+            if self.id != *other_id {
+                if self.top_of_car.has_intersection(*other_rect)
+                    || self.top_of_car.has_intersection(*rect)
+                {
+                    touch_another_car = true;
+                    break;
+                }
+            }
+        }
+        touch_another_car
     }
 }

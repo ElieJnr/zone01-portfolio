@@ -94,7 +94,12 @@ pub fn match_key(event: Event) -> Option<Vehicles> {
             Keycode::Left => Some(Vehicles::new(Direction::West, false)),
             Keycode::Right => Some(Vehicles::new(Direction::East, false)),
             Keycode::R => {
-                let all_direction = [Direction::East, Direction::North,Direction::South,Direction::West];
+                let all_direction = [
+                    Direction::East,
+                    Direction::North,
+                    Direction::South,
+                    Direction::West,
+                ];
                 let mut rng = rand::thread_rng();
                 let i = rng.gen_range(0..=3);
                 Some(Vehicles::new(all_direction[i], false))
@@ -163,5 +168,17 @@ pub fn stats_layout(canvas: &mut WindowCanvas, stats: Stats, font: &Font) {
             .create_texture_from_surface(&surface)
             .unwrap();
         canvas.copy(&texture, None, rect).unwrap();
+    }
+}
+
+pub fn generate_top(direction: Direction, position: (Point, Route, f64)) -> Rect {
+    match position.1 {
+        Route::Rigth => Rect::new(position.0.x, position.0.y, 0, 0),
+        _ => match direction {
+            Direction::North => Rect::new(position.0.x, position.0.y + 99, 45, 1),
+            Direction::South => Rect::new(position.0.x, position.0.y - 60, 40, 1),
+            Direction::East => Rect::new(position.0.x + 99, position.0.y, 1, 45),
+            Direction::West => Rect::new(position.0.x - 60, position.0.y, 1, 40),
+        },
     }
 }
