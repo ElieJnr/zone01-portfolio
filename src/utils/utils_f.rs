@@ -96,7 +96,7 @@ pub fn match_key(event: Event) -> Option<Vehicles> {
             Keycode::R => {
                 let all_direction = [Direction::East, Direction::North,Direction::South,Direction::West];
                 let mut rng = rand::thread_rng();
-                let i = rng.gen_range(0..3);
+                let i = rng.gen_range(0..=3);
                 Some(Vehicles::new(all_direction[i], false))
             }
             _ => None,

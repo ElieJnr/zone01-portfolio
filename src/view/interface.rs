@@ -1,13 +1,13 @@
-use sdl2::{pixels::Color, render::Canvas, video::Window};
+use sdl2::image::LoadTexture;
+use sdl2::rect::Rect;
+use sdl2::{render::Canvas, video::Window};
 
-use crate::models::roads::{Road, SCREEN_SIZE};
+use crate::models::roads::SCREEN_SIZE;
 
 pub fn draw_map(canvas: &mut Canvas<Window>) {
-    let road: Road = Road::new(SCREEN_SIZE as i32);
-    canvas.set_draw_color(Color::WHITE);
-    for line in &road.lines {
-        canvas.draw_line(line.0, line.1).unwrap();
-    }
-    canvas.set_draw_color(Color::BLACK);
-    canvas.fill_rect(road.intersection).unwrap();
+    let texture_creator = canvas.texture_creator();
+    let texture = texture_creator.load_texture("src/assets/map.png").unwrap();
+    let map = Rect::new(0, 0, SCREEN_SIZE, SCREEN_SIZE);
+
+    canvas.copy(&texture, None, Some(map)).unwrap();
 }
