@@ -376,4 +376,22 @@ impl Vehicles {
         }
         touch_another_car
     }
+    pub fn ahead_in_intersection(
+        &self,
+        all_positions: &Vec<(Uuid, Rect, Rect, Direction, Route)>,
+    ) -> bool {
+        let mut ahead_in = false;
+        let intersection = Rect::new(START, START, (START + 1) as u32, (START + 1) as u32);
+
+        for (id, _, rect, direction, route) in all_positions {
+            if rect.has_intersection(intersection)
+                && *id != self.id
+                && *direction != self.direction
+                && *route == Route::Ahead
+            {
+                ahead_in = true
+            }
+        }
+        ahead_in
+    }
 }

@@ -78,6 +78,7 @@ pub fn event_loop() {
             let from_left = vehicle.controle_for_left();
             let priority = vehicle.priority(&all_positions);
             let touch_another_car = vehicle.top_touch(&all_positions);
+            let ahead_in = vehicle.ahead_in_intersection(&all_positions);
 
             if vehicle.in_intersection() {
                 vehicle.pass_intersection = true;
@@ -91,7 +92,7 @@ pub fn event_loop() {
                 vehicle.velocity = NORMAL_VELOCITY
             } else {
                 match vehicle.route {
-                    Route::Left | Route::Ahead => {
+                    Route::Left => {
                         if !priority && vehicle.in_intersection() {
                             vehicle.velocity = NORMAL_VELOCITY;
                         } else {
@@ -100,6 +101,13 @@ pub fn event_loop() {
                             } else {
                                 NORMAL_VELOCITY
                             };
+                        }
+                    }
+                    Route::Ahead => {
+                        if ahead_in && !vehicle.in_intersection() {
+                            vehicle.velocity = REDUCED_VELOCITY;
+                        } else {
+                            vehicle.velocity = 20;
                         }
                     }
                     _ => {
