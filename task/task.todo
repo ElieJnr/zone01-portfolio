@@ -1,0 +1,74 @@
+RT (Ray Tracer):
+    Développement des Fonctions de Base:
+        ☐ Structure de Base du Ray Tracer:
+            ☐ Définir les structures et classes de base pour le ray tracer.
+            ☐ Implémenter le calcul des rayons pour chaque pixel en partant de la caméra.
+    Création des Objets:
+        ☐ Implémenter des classes/structures pour au moins quatre objets géométriques :
+            ☐ Sphère
+            ☐ Cube
+            ☐ Plan plat
+            ☐ Cylindre
+        ☐ Permettre l'instanciation de chaque objet avec des paramètres (ex. : position, taille, couleur).
+        ☐ Ajouter la possibilité de définir la réflexion et la réfraction de base pour chaque objet.
+    Gestion de la Caméra:
+        ☐ Implémenter les fonctionnalités pour changer la position et l'angle de la caméra.
+        ☐ Permettre de rendre une scène depuis différentes perspectives.
+    Gestion de l'Éclairage et Rendu:
+        ☐ Gestion des Sources de Lumière:
+            ☐ Implémenter des sources de lumière simples (ex. : lumière ponctuelle).
+            ☐ Calculer les ombres en fonction de la position des objets par rapport aux sources de lumière.
+            ☐ Permettre de définir l'intensité lumineuse pour chaque source de lumière.   
+        ☐ Rendu d'Images:
+            ☐ Ajouter une fonction pour générer les images au format `.ppm`.
+            ```bash
+            cargo run > output.ppm
+            ```
+        ☐ Assurer que les images sont rendues en résolution 800x600.
+    Création des Scènes:
+        ☐ Développer et Rendre les Scènes Suivantes:
+            ☐ **Scène 1** : Une scène avec une seule sphère.
+            ☐ **Scène 2** : Une scène avec un plan et un cube avec une intensité lumineuse plus basse.
+            ☐ **Scène 3** : Une scène avec un cube, une sphère, un cylindre et un plan.
+            ☐ **Scène 4** : La même scène que la précédente, mais depuis une position de caméra différente.
+        ☐ Personnalisation des Scènes:
+            ☐ Permettre la modification de la luminosité, des couleurs, et de l'angle de la caméra pour chaque scène.
+            ☐ Ajouter des paramètres pour facilement ajuster la position et l’orientation des objets.
+    Optimisation et Utilisabilité:
+        ☐ Améliorations de Performance:
+            ☐ Optimiser la vitesse de rendu pour les images haute résolution.
+            ☐ Ajouter des options pour ajuster la résolution de l'image en sortie.
+            ☐ Implémenter des options en ligne de commande pour activer ou désactiver certaines fonctionnalités (ex. : textures, réflexion).
+        ☐ Documentation Utilisateur:
+            ☐ Rédiger une documentation expliquant comment utiliser le ray tracer.
+            ☐ Inclure des exemples de code pour :
+                ☐ Créer chaque type d'objet (sphère, cube, plan, cylindre)
+                ☐ Changer la luminosité
+                ☐ Modifier la position et l'angle de la caméra
+    Bonus (Facultatif):
+        ☐ Fonctionnalités Avancées
+            ☐ **Textures** : Ajouter des textures aux surfaces des objets.
+            ☐ **Réflexion et Réfraction** : Implémenter des effets de réflexion et de réfraction.
+            ☐ **Particules** : Ajouter des particules pour simuler la poussière ou autres effets visuels.
+            ☐ **Fluides** : Ajouter la simulation de fluides.
+        ☐ Gestion des Options:
+        ☐ Ajouter des options en ligne de commande pour activer/désactiver les fonctionnalités avancées (ex. : `-t` pour activer les textures).
+        - ☐ **Textures** : Ajouter des textures aux surfaces des objets.
+        - ☐ **Réflexion et Réfraction** : Implémenter des effets de réflexion et de réfraction.
+        - ☐ **Particules** : Ajouter des particules pour simuler la poussière ou autres effets visuels.
+        - ☐ **Fluides** : Ajouter la simulation de fluides.
+    Améliorations de Conception:
+        ☐ Structures Modifiables
+            ☐ Mettre en place une architecture modulaire pour faciliter l'ajout de nouveaux objets ou effets.
+            ☐ Améliorer la structure de code pour une meilleure lisibilité et pour une documentation technique de qualité.
+    Exécution et Test:
+        ☐ Créer des tests unitaires pour chaque composant principal (ex. : calcul des intersections, rendu de chaque objet).
+         ☐ Rendre des scènes de faible résolution pour tester et ajuster les performances.
+    Tests de Validation:
+        ☐ Exécuter et valider chaque scène décrite pour vérifier l'exactitude et la qualité du rendu.
+        ☐ Documenter les résultats et ajuster les performances si nécessaire.
+    Documentation Finale:
+        ☐ Compiler une documentation Markdown complète expliquant :
+        ☐ La logique et les fonctionnalités du ray tracer
+        ☐ Comment créer et ajuster chaque objet
+        ☐ Comment utiliser les options de ligne de commande pour activer/désactiver les fonctionnalités
