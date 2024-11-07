@@ -91,10 +91,10 @@ Pour répartir ce projet de ray tracing entre cinq personnes, voici une réparti
 
 ### Résumé des Interdépendances
 
-1. **Structure de base du ray tracer** (Personne 1) devrait être en place pour que le rendu des objets fonctionne bien, mais chaque membre peut travailler de manière indépendante sur ses parties (objets, lumière, etc.).
-2. **Objets géométriques** (Personne 2) peuvent être testés indépendamment, puis ajoutés aux scènes finales (Personne 4).
-3. **Lumière et ombres** (Personne 3) peuvent être implémentées une fois que les objets et la structure de base sont en place.
-4. **Création de scènes** (Personne 4) assemble les objets, lumière, et caméra pour produire les images finales.
+1. **Structure de base du ray tracer** (Personne 1 : Emmanuel ) devrait être en place pour que le rendu des objets fonctionne bien, mais chaque membre peut travailler de manière indépendante sur ses parties (objets, lumière, etc.).
+2. **Objets géométriques** (Personne 2: Babacar) peuvent être testés indépendamment, puis ajoutés aux scènes finales (Personne 4).
+3. **Lumière et ombres** (Personne 3 : Gaby) peuvent être implémentées une fois que les objets et la structure de base sont en place.
+4. **Création de scènes** (Personne 4: Ousmane) assemble les objets, lumière, et caméra pour produire les images finales.
 5. **Optimisation et commandes** (Personne 5) pourront se baser sur l’ensemble des fonctionnalités pour ajuster les performances et ajouter des options.
 
 Chaque membre documente et teste indépendamment leurs contributions, ce qui assure que tous les éléments sont fonctionnels avant l’intégration finale et le rendu des scènes de test.
