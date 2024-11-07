@@ -66,7 +66,7 @@ RT (Ray Tracer):
                         ☐ Expérimenter avec des effets supplémentaires comme l'éclairage global ou la diffusion pour enrichir le réalisme de la scène.
     Résumé des Interdépendances:
         Structure de base (Groupe 1) : nécessaire pour le rendu des objets (gérés par Groupe 2) et pour configurer la caméra dans les scènes finales (Groupe 3).
-        Objets géométriques et lumière/ombres (Groupe 2) : peuvent être ajoutés aux scènes par Personne 3 une fois la configuration de base et les objets créés.
+        Objets géométriques et lumière/ombres (Groupe 2) : peuvent être ajoutés aux scènes par Groupe 3 une fois la configuration de base et les objets créés.
         Scènes, optimisation et commandes (Groupe 3) : une fois que la structure de base, les objets, et les sources de lumière sont définis, la scène peut être configurée et optimisée.
 
 
