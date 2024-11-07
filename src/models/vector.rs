@@ -47,12 +47,20 @@ impl Vec3 {
         }
     }
 
-    // Produit scalaire 
+    pub fn multiply(&self, scalar: f64) -> Vec3 {
+        Vec3 {
+            x: self.x * scalar,
+            y: self.y * scalar,
+            z: self.z * scalar,
+        }
+    }
+
+    // Produit scalaire
     pub fn scalar_vec3(self, other: Vec3) -> f64 {
         self.x * other.x + self.y * other.y + self.z * other.z
     }
 
-    // Produit Vectoriel 
+    // Produit Vectoriel
     pub fn vectoriel(self, other: Vec3) -> Vec3 {
         Vec3 {
             x: self.y * other.z - self.z * other.y,
