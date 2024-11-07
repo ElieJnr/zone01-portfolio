@@ -1,6 +1,6 @@
 use std::io;
 
-use rt::models::{color, ray::{ray_color, Ray}, vector::{Point3, Vec3}};
+use rt::{models::{color, ray::{ray_color, Ray}, vector::{Point3, Vec3}}, scene::objects::{hittable_list::HittableList, sphere::Sphere}};
 
 
 fn main() {
@@ -19,6 +19,12 @@ fn main() {
     let vertical = Vec3::new(0.0, viewport_height, 0.0);
     let lower_left_corner =
         origin - horizontal / 2.0 - vertical / 2.0 - Vec3::new(0.0, 0.0, focal_length);
+
+    // World
+ 
+    let mut world = HittableList::new();
+    world.add(Box::new(Sphere::new(Point3::new(0.0, 0.0, -1.0), 0.5)));
+    world.add(Box::new(Sphere::new(Point3::new(0.0, -100.5, -1.0), 100.0)));
  
     // Render
  
@@ -34,7 +40,7 @@ fn main() {
                 origin,
                 lower_left_corner + u * horizontal + v * vertical - origin,
             );
-            let pixel_color = ray_color(&r);
+            let pixel_color = ray_color(&r, &world);
             color::write_color(&mut io::stdout(), pixel_color);
         }
     }
