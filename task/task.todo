@@ -3,9 +3,9 @@ RT (Ray Tracer):
         Responsable : Groupe 1:
             membres : (@jgoudiab, @babacandiaye):
                 Structure de base et caméra:
-                    ☐ Définir les structures principales (caméra, rayon, scène, pixel) :
-                        ☐ Créer les structures de données nécessaires pour gérer les informations liées à la caméra, aux rayons, à la scène et aux pixels.
-                        ☐ Spécifier les attributs des structures (ex. position de la caméra, direction des rayons, couleurs des pixels, objets dans la scène).
+                    ✔ Définir les structures principales (caméra, rayon, scène, pixel) : @done(24-11-07 16:07)
+                        ✔ Créer les structures de donnéesd nécessaires pour gérer les informations liées à la caméra, aux rayons, à la scène et aux pixels. @done(24-11-07 16:07)
+                        ✔ Spécifier les attributs des structures (ex. position de la caméra, direction des rayons, couleurs des pixels, objets dans la scène). @done(24-11-07 16:07)
                     ☐ Développer le calcul de rayons depuis la caméra vers chaque pixel :
                         ☐ Mettre en place l'algorithme qui génère un rayon pour chaque pixel de l'image.
                         ☐ Calculer l'angle de chaque rayon en fonction de la position de la caméra et de la résolution de l'image.
@@ -41,6 +41,8 @@ RT (Ray Tracer):
                         ☐ Implémenter la détection des ombres en calculant l'impact des objets géométriques sur les rayons émis par les sources de lumière.
                         ☐ Développer un algorithme pour vérifier si un rayon lumineux atteint un pixel ou est obstrué par un objet dans la scène, en tenant compte des intersections avec les objets géométriques.
                         ☐ Appliquer les ombres dans le rendu final en réduisant l'intensité lumineuse sur les pixels dans l'ombre.
+
+
     Tâche 3 : Création de Scènes, Optimisation, et Fonctionnalités Avancées:
         Responsable : Groupe 3:
             membres : (@aliouniang, @ousmasene):

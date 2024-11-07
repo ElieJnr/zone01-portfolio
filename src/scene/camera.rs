@@ -12,7 +12,7 @@ pub struct Camera {
 
 impl Camera {
 
-    // génère un rayon (Ray) à partir des coordonnées x et y
+    // génère un rayon (Ray) à partir des coordonnées x et ys
     pub fn generate_ray(&self, x: f32, y: f32) -> Ray {
         let aspect_ratio = self.aspect_ratio;
         let fov_adjustment = (self.fov.to_radians() / 2.0).tan();
