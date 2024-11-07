@@ -1,20 +1,39 @@
-use super::vector::Vec3;
+// Moteur de rendu principal
 
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Ray {
-    pub origin: Vec3,
-    pub direction: Vec3,
+use super::vector::{unit_vector,Point3,Vec3};
+use super::color::*;
+
+// use crate::{models::color::Color, scene::objects::point::{unit_vector, Point3, Vec3}};
+
+pub fn ray_color(r: &Ray) -> Color {
+    let unit_direction = unit_vector(r.direction());
+    let t = 0.5 * (unit_direction.y() + 1.0);
+    (1.0 - t) * Color::new(1.0, 1.0, 1.0) + t * Color::new(0.5, 0.7, 1.0)
 }
-
+ 
+#[derive(Default)]
+pub struct Ray {
+    orig: Point3,
+    dir: Vec3,
+}
+ 
 impl Ray {
-    pub fn new(origin: Vec3, direction: Vec3) -> Self {
-        return Self {
-            origin,
-            direction: direction.unit_vec3(),
-        };
+    pub fn new(origin: Point3, direction: Vec3) -> Ray {
+        Ray {
+            orig: origin,
+            dir: direction,
+        }
     }
-
-    pub fn point_at_param(&self, t: f64){
-        self.origin.add(self.direction.multiply(t));
+ 
+    pub fn origin(&self) -> Point3 {
+        self.orig
+    }
+ 
+    pub fn direction(&self) -> Vec3 {
+        self.dir
+    }
+ 
+    pub fn at(&self, t: f64) -> Point3 {
+        self.orig + t * self.dir
     }
 }
