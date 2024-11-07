@@ -1,74 +1,76 @@
 RT (Ray Tracer):
-    Développement des Fonctions de Base:
-        ☐ Structure de Base du Ray Tracer:
-            ☐ Définir les structures et classes de base pour le ray tracer.
-            ☐ Implémenter le calcul des rayons pour chaque pixel en partant de la caméra.
-    Création des Objets:
-        ☐ Implémenter des classes/structures pour au moins quatre objets géométriques :
-            ☐ Sphère
-            ☐ Cube
-            ☐ Plan plat
-            ☐ Cylindre
-        ☐ Permettre l'instanciation de chaque objet avec des paramètres (ex. : position, taille, couleur).
-        ☐ Ajouter la possibilité de définir la réflexion et la réfraction de base pour chaque objet.
-    Gestion de la Caméra:
-        ☐ Implémenter les fonctionnalités pour changer la position et l'angle de la caméra.
-        ☐ Permettre de rendre une scène depuis différentes perspectives.
-    Gestion de l'Éclairage et Rendu:
-        ☐ Gestion des Sources de Lumière:
-            ☐ Implémenter des sources de lumière simples (ex. : lumière ponctuelle).
-            ☐ Calculer les ombres en fonction de la position des objets par rapport aux sources de lumière.
-            ☐ Permettre de définir l'intensité lumineuse pour chaque source de lumière.   
-        ☐ Rendu d'Images:
-            ☐ Ajouter une fonction pour générer les images au format `.ppm`.
-            ```bash
-            cargo run > output.ppm
-            ```
-        ☐ Assurer que les images sont rendues en résolution 800x600.
-    Création des Scènes:
-        ☐ Développer et Rendre les Scènes Suivantes:
-            ☐ **Scène 1** : Une scène avec une seule sphère.
-            ☐ **Scène 2** : Une scène avec un plan et un cube avec une intensité lumineuse plus basse.
-            ☐ **Scène 3** : Une scène avec un cube, une sphère, un cylindre et un plan.
-            ☐ **Scène 4** : La même scène que la précédente, mais depuis une position de caméra différente.
-        ☐ Personnalisation des Scènes:
-            ☐ Permettre la modification de la luminosité, des couleurs, et de l'angle de la caméra pour chaque scène.
-            ☐ Ajouter des paramètres pour facilement ajuster la position et l’orientation des objets.
-    Optimisation et Utilisabilité:
-        ☐ Améliorations de Performance:
-            ☐ Optimiser la vitesse de rendu pour les images haute résolution.
-            ☐ Ajouter des options pour ajuster la résolution de l'image en sortie.
-            ☐ Implémenter des options en ligne de commande pour activer ou désactiver certaines fonctionnalités (ex. : textures, réflexion).
-        ☐ Documentation Utilisateur:
-            ☐ Rédiger une documentation expliquant comment utiliser le ray tracer.
-            ☐ Inclure des exemples de code pour :
-                ☐ Créer chaque type d'objet (sphère, cube, plan, cylindre)
-                ☐ Changer la luminosité
-                ☐ Modifier la position et l'angle de la caméra
-    Bonus (Facultatif):
-        ☐ Fonctionnalités Avancées
-            ☐ **Textures** : Ajouter des textures aux surfaces des objets.
-            ☐ **Réflexion et Réfraction** : Implémenter des effets de réflexion et de réfraction.
-            ☐ **Particules** : Ajouter des particules pour simuler la poussière ou autres effets visuels.
-            ☐ **Fluides** : Ajouter la simulation de fluides.
-        ☐ Gestion des Options:
-        ☐ Ajouter des options en ligne de commande pour activer/désactiver les fonctionnalités avancées (ex. : `-t` pour activer les textures).
-        - ☐ **Textures** : Ajouter des textures aux surfaces des objets.
-        - ☐ **Réflexion et Réfraction** : Implémenter des effets de réflexion et de réfraction.
-        - ☐ **Particules** : Ajouter des particules pour simuler la poussière ou autres effets visuels.
-        - ☐ **Fluides** : Ajouter la simulation de fluides.
-    Améliorations de Conception:
-        ☐ Structures Modifiables
-            ☐ Mettre en place une architecture modulaire pour faciliter l'ajout de nouveaux objets ou effets.
-            ☐ Améliorer la structure de code pour une meilleure lisibilité et pour une documentation technique de qualité.
-    Exécution et Test:
-        ☐ Créer des tests unitaires pour chaque composant principal (ex. : calcul des intersections, rendu de chaque objet).
-         ☐ Rendre des scènes de faible résolution pour tester et ajuster les performances.
-    Tests de Validation:
-        ☐ Exécuter et valider chaque scène décrite pour vérifier l'exactitude et la qualité du rendu.
-        ☐ Documenter les résultats et ajuster les performances si nécessaire.
-    Documentation Finale:
-        ☐ Compiler une documentation Markdown complète expliquant :
-        ☐ La logique et les fonctionnalités du ray tracer
-        ☐ Comment créer et ajuster chaque objet
-        ☐ Comment utiliser les options de ligne de commande pour activer/désactiver les fonctionnalités
+    Tâche 1 (Structure de base du Ray Tracer et Rendu ) :
+        Responsable : Groupe 1:
+            membres : (@jgoudiab, @babacandiaye):
+                Structure de base et caméra:
+                    ☐ Définir les structures principales (caméra, rayon, scène, pixel) :
+                        ☐ Créer les structures de données nécessaires pour gérer les informations liées à la caméra, aux rayons, à la scène et aux pixels.
+                        ☐ Spécifier les attributs des structures (ex. position de la caméra, direction des rayons, couleurs des pixels, objets dans la scène).
+                    ☐ Développer le calcul de rayons depuis la caméra vers chaque pixel :
+                        ☐ Mettre en place l'algorithme qui génère un rayon pour chaque pixel de l'image.
+                        ☐ Calculer l'angle de chaque rayon en fonction de la position de la caméra et de la résolution de l'image.
+                    ☐ Gérer la configuration de la caméra (position, angle, perspective):
+                        ☐ Permettre la définition de la position de la caméra dans l'espace 3D.
+                        ☐ Implémenter le calcul des rayons pour gérer la perspective de l'image (par exemple, champ de vision et profondeur de champ).
+                        ☐ Assurer la prise en compte des réglages de l'angle de vue et de la direction de la caméra pour chaque rayon.
+                Rendu d’image en .ppm :
+                    ☐ Implémenter l'exportation d’image en format .ppm avec une résolution paramétrable:
+                        ☐ Mettre en place la fonctionnalité d’exportation de l’image générée en utilisant le format .ppm.
+                        ☐ Ajouter un paramètre pour la résolution de l'image (largeur x hauteur).
+                        ☐ Générer un fichier .ppm contenant les données des pixels, y compris leurs couleurs (format texte ou binaire selon les exigences).
+                        ☐ Tester l'exportation avec différentes résolutions et vérifier la qualité du rendu dans le format .ppm.
+    Tâche 2 (Objets Géométriques et Gestion des Lumières/Ombres) :
+        Responsable : Groupe 2:
+            membres : (@edieng, @emalo) : 
+                Objets géométriques :
+                    ☐ Créer les classes et méthodes pour chaque objet (sphère, cube, plan, cylindre) en incluant le calcul d'intersections avec les rayons :
+                        ☐ Définir une classe de base Objet3D avec des méthodes communes pour gérer les intersections de rayons avec les objets.
+                        ☐ Implémenter des sous-classes spécifiques pour chaque type d'objet (sphère, cube, plan, cylindre).
+                        ☐ Pour chaque objet, développer les méthodes de calcul d'intersection entre le rayon et l'objet en utilisant les formules géométriques appropriées.
+                    ☐ Configurer des paramètres comme la position, la taille, la couleur, la réflectivité et la réfraction pour chaque objet :
+                        ☐ Ajouter des attributs aux objets pour définir leur position dans l'espace, leur taille (rayon pour une sphère, dimensions pour un cube ou cylindre), leur couleur et leurs propriétés optiques comme la réflectivité et la réfraction.
+                        ☐ Permettre la modification de ces paramètres pour que chaque objet ait une configuration unique dans la scène.
+                Sources de lumière et ombres :
+                    ☐ Implémenter des types de lumière de base (ponctuelle) et les placer dans la scène :            
+                        ☐ Développer une classe Lumière pour représenter une source lumineuse, incluant des attributs comme la position, l'intensité, la couleur et éventuellement l'atténuation.
+                        ☐ Ajouter des types de lumière de base (par exemple, lumière ponctuelle) et leur associer des comportements spécifiques.
+                        ☐ Implémenter un système pour placer et gérer plusieurs sources de lumière dans la scène.
+                    ☐ Calculer les ombres en fonction des objets et sources de lumière :
+                        ☐ Implémenter la détection des ombres en calculant l'impact des objets géométriques sur les rayons émis par les sources de lumière.
+                        ☐ Développer un algorithme pour vérifier si un rayon lumineux atteint un pixel ou est obstrué par un objet dans la scène, en tenant compte des intersections avec les objets géométriques.
+                        ☐ Appliquer les ombres dans le rendu final en réduisant l'intensité lumineuse sur les pixels dans l'ombre.
+    Tâche 3 : Création de Scènes, Optimisation, et Fonctionnalités Avancées:
+        Responsable : Groupe 3:
+            membres : (@aliouniang, @ousmasene):
+                Création des scènes :
+                    ☐ Configurer les scènes avec différents objets et paramètres de lumière :
+                        ☐ Définir un gestionnaire de scène pour ajouter et organiser des objets géométriques (sphères, cubes, plans, etc.) ainsi que les sources de lumière dans la scène.
+                        ☐ Associer des matériaux et des couleurs aux objets et ajuster l'intensité des sources de lumière.
+                    ☐ Positionner et ajuster les objets, la luminosité, et la caméra pour créer des scènes variées :
+                        ☐ Permettre de déplacer les objets dans la scène en ajustant leur position, orientation et échelle.
+                        ☐ Ajuster la position et l'angle de la caméra pour explorer différentes perspectives.
+                        ☐ Configurer la luminosité globale de la scène et la direction des sources de lumière pour obtenir des effets d'éclairage réalistes.
+                Optimisation et commandes :
+                    ☐ Améliorer les performances du rendu pour des résolutions élevées :
+                        ☐ Optimiser les algorithmes de calcul d'intersection et d'éclairage pour rendre les scènes plus rapidement, en particulier à des résolutions élevées.
+                        ☐ Mettre en place des techniques d'optimisation telles que la gestion des rayons secondaires, l'échantillonnage adaptatif ou le pré-calcul des ombres.
+                    ☐ Ajouter des options de commande pour ajuster la résolution, activer ou désactiver certaines fonctionnalités :
+                        ☐ Développer une interface de commande ou des paramètres de configuration permettant à l'utilisateur de modifier la résolution de l'image ou d'activer des effets supplémentaires.
+                        ☐ Ajouter des options pour activer ou désactiver certaines fonctionnalités comme les ombres, la réflexion, ou la réfraction afin de personnaliser le rendu.
+                Fonctionnalités avancées (optionnel) :
+                    ☐ Implémenter des effets avancés comme la texture, les reflets, et les réfractions :
+                        ☐ Ajouter des effets visuels comme la texturation des objets à l’aide de cartes de texture.
+                        ☐ Développer un système de réflexion et de réfraction des rayons pour simuler des surfaces réfléchissantes (miroirs, eau) et transparentes (verre, eau).
+                        ☐ Expérimenter avec des effets supplémentaires comme l'éclairage global ou la diffusion pour enrichir le réalisme de la scène.
+    Résumé des Interdépendances:
+        Structure de base (Groupe 1) : nécessaire pour le rendu des objets (gérés par Groupe 2) et pour configurer la caméra dans les scènes finales (Groupe 3).
+        Objets géométriques et lumière/ombres (Groupe 2) : peuvent être ajoutés aux scènes par Personne 3 une fois la configuration de base et les objets créés.
+        Scènes, optimisation et commandes (Groupe 3) : une fois que la structure de base, les objets, et les sources de lumière sont définis, la scène peut être configurée et optimisée.
+
+
+//legende
+    ☐ ctrl + Enter (initiliser une tâche)
+    ☐ @started(24-05-25 13:45) ctrl + Enter / alt + s (pour demarrer une tâche)
+    ✔ @done(24-05-25 13:46) alt + D (pour terminer une tâche)
+    ✘ @cancelled(24-05-25 13:47) (pour annuler une tâche)
+                            

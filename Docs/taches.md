@@ -18,7 +18,7 @@ Pour répartir ce projet de ray tracing entre trois personnes, voici une divisio
 
 ### **Tâche 2 : Objets Géométriques et Gestion des Lumières/Ombres** 
 **Responsable : Groupe 2**
-**membres : (Ousmane, Elie)**
+**membres : (Emmanuel, Elie)**
 - **Objectif principal** : Implémenter les classes pour les objets géométriques (sphère, cube, plan, cylindre), ainsi que la gestion des sources de lumière et des ombres.
 - **Sous-tâches** :
   - **Objets géométriques** :
@@ -32,7 +32,7 @@ Pour répartir ce projet de ray tracing entre trois personnes, voici une divisio
 
 ### **Tâche 3 : Création de Scènes, Optimisation, et Fonctionnalités Avancées**
 **Responsable : Groupe 3**
-**membres : (Aliou, Emmanuel)**
+**membres : (Aliou, Ousmane)**
 - **Objectif principal** : Créer des scènes avec les objets et la lumière, optimiser le rendu, ajouter des commandes pour personnaliser la résolution, et éventuellement des effets avancés.
 - **Sous-tâches** :
   - **Création des scènes** :
