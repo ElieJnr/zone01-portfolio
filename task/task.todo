@@ -15,10 +15,10 @@ RT (Ray Tracer):
                         ☐ Assurer la prise en compte des réglages de l'angle de vue et de la direction de la caméra pour chaque rayon.
                 Rendu d’image en .ppm :
                     ☐ Implémenter l'exportation d’image en format .ppm avec une résolution paramétrable:
-                        ☐ Mettre en place la fonctionnalité d’exportation de l’image générée en utilisant le format .ppm.
+                        ✔ Mettre en place la fonctionnalité d’exportation de l’image générée en utilisant le format .ppm. @done(24-11-07 18:28)
                         ☐ Ajouter un paramètre pour la résolution de l'image (largeur x hauteur).
-                        ☐ Générer un fichier .ppm contenant les données des pixels, y compris leurs couleurs (format texte ou binaire selon les exigences).
-                        ☐ Tester l'exportation avec différentes résolutions et vérifier la qualité du rendu dans le format .ppm.
+                        ✔ Générer un fichier .ppm contenant les données des pixels, y compris leurs couleurs (format texte ou binaire selon les exigences). @done(24-11-07 18:28)
+                        ✔ Tester l'exportation avec différentes résolutions et vérifier la qualité du rendu dans le format .ppm. @done(24-11-07 18:29)
                         
     Tâche 2 (Objets Géométriques et Gestion des Lumières/Ombres) :
         Responsable : Groupe 2:
