@@ -1,3 +1,3 @@
-pub mod camera;
-pub mod light;
-pub mod renderer;
+pub mod color;
+pub mod ray;
+pub mod vector;

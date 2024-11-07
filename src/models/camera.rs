@@ -1,1 +1,0 @@
-// Module de caméra pour gérer la position et l'angle de vue

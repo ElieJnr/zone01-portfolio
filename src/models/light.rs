@@ -1,1 +1,0 @@
-// Module pour la gestion de la lumière

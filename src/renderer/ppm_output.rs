@@ -1,0 +1,1 @@
+// Fonction pour générer un fichier .ppm

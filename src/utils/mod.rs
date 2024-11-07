@@ -1,3 +1,2 @@
-pub mod vector;
-
-// Module principal pour les utilitaires
+pub mod settings;
+pub mod display;

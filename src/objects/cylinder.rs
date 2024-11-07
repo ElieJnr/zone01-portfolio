@@ -1,1 +1,0 @@
-// Module pour le cylindre

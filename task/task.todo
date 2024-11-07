@@ -19,6 +19,8 @@ RT (Ray Tracer):
                         ☐ Ajouter un paramètre pour la résolution de l'image (largeur x hauteur).
                         ☐ Générer un fichier .ppm contenant les données des pixels, y compris leurs couleurs (format texte ou binaire selon les exigences).
                         ☐ Tester l'exportation avec différentes résolutions et vérifier la qualité du rendu dans le format .ppm.
+
+                        
     Tâche 2 (Objets Géométriques et Gestion des Lumières/Ombres) :
         Responsable : Groupe 2:
             membres : (@edieng, @emalo) : 
