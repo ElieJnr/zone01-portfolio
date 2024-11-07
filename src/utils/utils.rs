@@ -1,7 +1,7 @@
 use super::model::Player;
 
 pub fn return_player(s: &str) -> String {
-    if s.contains("solution/target/debug/solution") && s.contains("p2") {
+    if s.contains("solution") && s.contains("p2") {
         "p2".to_string()
     } else {
         "p1".to_string()
