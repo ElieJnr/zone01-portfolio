@@ -1,5 +1,5 @@
-use crate::scene::objects::Object3D;
-use crate::scene::light::Light;
+// use crate::scene::objects::Object3D;
+// use crate::scene::light::Light;
 
 pub struct Scene {
     pub objects: Vec<Object3D>,
