@@ -1,6 +1,6 @@
 // use crate::scene::objects::Object3D;
 // use crate::scene::light::Light;
-
+/* 
 pub struct Scene {
     pub objects: Vec<Object3D>,
     pub lights: Vec<Light>,
@@ -21,4 +21,4 @@ impl Scene {
     pub fn add_light(&mut self, light: Light) {
         self.lights.push(light);
     }
-}
+} */
