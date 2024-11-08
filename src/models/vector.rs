@@ -1,5 +1,7 @@
 use std::fmt::{Display, Formatter, Result};
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub};
+
+use super::constants;
  
 #[derive(Debug,Copy, Clone, Default,PartialEq)]
 pub struct Vec3 {
@@ -11,6 +13,22 @@ impl Vec3 {
         Vec3 { e: [x, y, z] }
     }
  
+    pub fn random() -> Vec3 {
+        Vec3::new(
+            constants::random_double(),
+            constants::random_double(),
+            constants::random_double(),
+        )
+    }
+ 
+    pub fn random_range(min: f64, max: f64) -> Vec3 {
+        Vec3::new(
+            constants::random_double_range(min, max),
+            constants::random_double_range(min, max),
+            constants::random_double_range(min, max),
+        )
+    }
+
     pub fn x(&self) -> f64 {
         self.e[0]
     }
@@ -29,6 +47,12 @@ impl Vec3 {
  
     pub fn length_squared(&self) -> f64 {
         self.e[0] * self.e[0] + self.e[1] * self.e[1] + self.e[2] * self.e[2]
+    }
+
+    pub fn near_zero(&self) -> bool {
+        const EPS: f64 = 1.0e-8;
+        // Return true if the vector is close to zero in all dimensions
+        self.e[0].abs() < EPS && self.e[1].abs() < EPS && self.e[2].abs() < EPS
     }
 }
  
@@ -140,4 +164,18 @@ pub fn cross(u: Vec3, v: Vec3) -> Vec3 {
  
 pub fn unit_vector(v: Vec3) -> Vec3 {
     v / v.length()
+}
+
+pub fn random_in_unit_sphere() -> Vec3 {
+    loop {
+        let p = Vec3::random_range(-1.0, 1.0);
+        if p.length_squared() >= 1.0 {
+            continue;
+        }
+        return p;
+    }
+}
+
+pub fn reflect(v: Vec3, n: Vec3) -> Vec3 {
+    v - 2.0 * dot(v, n) * n
 }

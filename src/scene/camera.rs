@@ -1,34 +1,38 @@
-// use crate::models::{ray::Ray, vector::Vec3};
+use crate::models::{ray::Ray, vector::{Point3, Vec3}};
 
-// #[derive(Debug, Clone, Copy, PartialEq)]
-// pub struct Camera {
-//     pub position: Vec3,
-//     pub direction: Vec3,
-//     pub fov: f32,
-//     pub aspect_ratio: f32,
-// }
-
-
-// impl Camera {
-
-//     // génère un rayon (Ray) à partir des coordonnées x et ys
-//     pub fn generate_ray(&self, x: f32, y: f32) -> Ray {
-//         let aspect_ratio = self.aspect_ratio;
-//         let fov_adjustment = (self.fov.to_radians() / 2.0).tan();
-//         let sensor_x = ((2.0 * (x + 0.5) / aspect_ratio - 1.0) * fov_adjustment ) as f64;
-//         let sensor_y = ((1.0 - 2.0 * (y + 0.5)) * fov_adjustment) as f64;
-
-//         let direction = Vec3::new(sensor_x, sensor_y, -1.0).unit_vec3();
-//         Ray::new(self.position, direction)
-//     }
-
-//     // permet de définir la position d'une caméra
-//     pub fn set_position(&mut self, position: Vec3) {
-//         self.position = position;
-//     }
-
-//     // permet de définir la direction d'une caméra
-//     pub fn set_direction(&mut self, direction: Vec3) {
-//         self.direction = direction;
-//     }
-// }
+ 
+pub struct Camera {
+    origin: Point3,
+    lower_left_corner: Point3,
+    horizontal: Vec3,
+    vertical: Vec3,
+}
+ 
+impl Camera {
+    pub fn new() -> Camera {
+        let aspect_ratio = 16.0 / 9.0;
+        let viewport_height = 2.0;
+        let viewport_width = aspect_ratio * viewport_height;
+        let focal_length = 1.0;
+ 
+        let origin = Point3::new(0.0, 0.0, 0.0);
+        let horizontal = Vec3::new(viewport_width, 0.0, 0.0);
+        let vertical = Vec3::new(0.0, viewport_height, 0.0);
+        let lower_left_corner =
+            origin - horizontal / 2.0 - vertical / 2.0 - Vec3::new(0.0, 0.0, focal_length);
+ 
+        Camera {
+            origin,
+            lower_left_corner,
+            horizontal,
+            vertical,
+        }
+    }
+ 
+    pub fn get_ray(&self, u: f64, v: f64) -> Ray {
+        Ray::new(
+            self.origin,
+            self.lower_left_corner + u * self.horizontal + v * self.vertical - self.origin,
+        )
+    }
+}
