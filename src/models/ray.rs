@@ -2,7 +2,7 @@
 
 use crate::scene::objects::hit::{HitRecord, Hittable};
 
-use super::vector::{unit_vector, Point3, Vec3};
+use super::vector::{Point3, Vec3};
 use super::{color::*, constants};
 
 // use crate::{models::color::Color, scene::objects::point::{unit_vector, Point3, Vec3}};
@@ -26,7 +26,7 @@ pub fn ray_color(r: &Ray, world: &dyn Hittable, depth: i32) -> Color {
         }
         return Color::new(0.0, 0.0, 0.0);
     }
-    let unit_direction = unit_vector(r.direction());
+    let unit_direction = Vec3::unit_vector(r.direction());
     let t = 0.5 * (unit_direction.y() + 1.0);
     (1.0 - t) * Color::new(1.0, 1.0, 1.0) + t * Color::new(0.5, 0.7, 1.0)
 }

@@ -1,4 +1,4 @@
-use crate::{models::{color::Color, ray::Ray, vector::{self}}, scene::objects::hit::HitRecord};
+use crate::{models::{color::Color, ray::Ray, vector::{self, Vec3}}, scene::objects::hit::HitRecord};
 
 pub trait Material {
     fn scatter(
@@ -8,6 +8,8 @@ pub trait Material {
         attenuation: &mut Color,
         scattered: &mut Ray,
     ) -> bool;
+
+    
 }
 
 pub struct Lambertian {
@@ -28,7 +30,7 @@ impl Material for Lambertian {
         attenuation: &mut Color,
         scattered: &mut Ray,
     ) -> bool {
-        let mut scatter_direction = rec.normal + vector::random_in_unit_sphere();
+        let mut scatter_direction = rec.normal + Vec3::random_in_unit_sphere();
  
         // Catch degenerate scatter direction
         if scatter_direction.near_zero() {
@@ -59,10 +61,53 @@ impl Material for Metal {
         attenuation: &mut Color,
         scattered: &mut Ray,
     ) -> bool {
-        let reflected = vector::reflect(vector::unit_vector(r_in.direction()), rec.normal);
+        let reflected = Vec3::reflect(Vec3::unit_vector(r_in.direction()), rec.normal);
  
         *attenuation = self.albedo;
         *scattered = Ray::new(rec.p, reflected);
         vector::dot(scattered.direction(), rec.normal) > 0.0
+    }
+}
+
+pub struct Dielectric {
+    ir: f64, // Index of refraction
+}
+ 
+impl Dielectric {
+    pub fn new(index_of_refraction: f64) -> Dielectric {
+        Dielectric {
+            ir: index_of_refraction,
+        }
+    }
+}
+ 
+impl Material for Dielectric {
+    fn scatter(
+        &self,
+        r_in: &Ray,
+        rec: &HitRecord,
+        attenuation: &mut Color,
+        scattered: &mut Ray,
+    ) -> bool {
+        let refraction_ratio = if rec.front_face {
+            1.0 / self.ir
+        } else {
+            self.ir
+        };
+ 
+        let unit_direction = Vec3::unit_vector(r_in.direction());
+        let cos_theta = f64::min(vector::dot(-unit_direction, rec.normal), 1.0);
+        let sin_theta = f64::sqrt(1.0 - cos_theta * cos_theta);
+ 
+        let cannot_refract = refraction_ratio * sin_theta > 1.0;
+        let direction = if cannot_refract {
+            Vec3::reflect(unit_direction, rec.normal)
+        } else {
+            Vec3::refract(unit_direction, rec.normal, refraction_ratio)
+        };
+ 
+        *attenuation = Color::new(1.0, 1.0, 1.0);
+        *scattered = Ray::new(rec.p, direction);
+        true
     }
 }
