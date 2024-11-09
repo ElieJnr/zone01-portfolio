@@ -1,4 +1,4 @@
-use crate::{models::{color::Color, ray::Ray, vector::{self, random_in_unit_sphere, Vec3}}, scene::objects::hit::HitRecord};
+use crate::{models::{color::Color, ray::Ray, vector::{self}}, scene::objects::hit::HitRecord};
 
 pub trait Material {
     fn scatter(

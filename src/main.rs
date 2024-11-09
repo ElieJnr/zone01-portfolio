@@ -1,7 +1,21 @@
-use std::{io, rc::Rc};
+use std::io::Write;
+use std::{fs::File, rc::Rc};
 
-use rt::{models::{color::{self, Color}, constants, ray::{ray_color, Ray}, vector::{Point3, Vec3}}, renderer::material::{Lambertian, Metal}, scene::{camera::Camera, objects::{hittable_list::HittableList, sphere::Sphere}}};
-
+use rt::utils::display::open_img;
+use rt::{
+    models::{
+        color::{self, Color},
+        constants,
+        ray::*,
+        vector::*,
+    },
+    renderer::material::{Lambertian, Metal},
+    scene::{
+        camera::Camera,
+        objects::{hittable_list::HittableList, sphere::Sphere},
+    },
+    utils::display::{display_completion_message, display_progress_bar},
+};
 
 fn main() {
     const ASPECT_RATIO: f64 = 16.0 / 9.0;
@@ -10,16 +24,16 @@ fn main() {
     const SAMPLES_PER_PIXEL: i32 = 100;
     const MAX_DEPTH: i32 = 50;
     // Camera
- 
+
     let cam = Camera::new();
     // World
- 
+
     let mut world = HittableList::new();
     let material_ground = Rc::new(Lambertian::new(Color::new(0.8, 0.8, 0.0)));
     let material_center = Rc::new(Lambertian::new(Color::new(0.7, 0.3, 0.3)));
     let material_left = Rc::new(Metal::new(Color::new(0.8, 0.8, 0.8)));
     let material_right = Rc::new(Metal::new(Color::new(0.8, 0.6, 0.2)));
- 
+
     world.add(Box::new(Sphere::new(
         Point3::new(0.0, -100.5, -1.0),
         100.0,
@@ -40,14 +54,17 @@ fn main() {
         0.5,
         material_right,
     )));
- 
-    // Render
- 
 
-    print!("P3\n{} {}\n255\n", IMAGE_WIDTH, IMAGE_HEIGHT);
+    // Render
+
+    let output_filename = "output.ppm";
+    let mut file = File::create(output_filename).expect("Impossible de créer le fichier .ppm");
+
+    writeln!(file, "P3\n{} {}\n255", IMAGE_WIDTH, IMAGE_HEIGHT).unwrap();
 
     for j in (0..IMAGE_HEIGHT).rev() {
-        eprint!("\rScanlines remaining: {} ", j);
+        display_progress_bar(IMAGE_HEIGHT - j, IMAGE_HEIGHT);
+
         for i in 0..IMAGE_WIDTH {
             let mut pixel_color = Color::new(0.0, 0.0, 0.0);
             for _ in 0..SAMPLES_PER_PIXEL {
@@ -56,9 +73,10 @@ fn main() {
                 let r = cam.get_ray(u, v);
                 pixel_color += ray_color(&r, &world, MAX_DEPTH);
             }
-            color::write_color(&mut io::stdout(), pixel_color, SAMPLES_PER_PIXEL);
+            color::write_color(&mut file, pixel_color, SAMPLES_PER_PIXEL);
         }
     }
 
-    eprint!("\nDone.\n");
-} 
+    display_completion_message();
+    open_img(output_filename);
+}

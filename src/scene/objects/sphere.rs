@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use crate::{models::{ray::Ray, vector::{dot, Point3, Vec3}}, renderer::material::Material};
+use crate::{models::{ray::*, vector::*}, renderer::material::Material};
 
 use super::hit::{HitRecord, Hittable};
 
