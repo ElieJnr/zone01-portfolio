@@ -8,8 +8,6 @@ pub trait Material {
         attenuation: &mut Color,
         scattered: &mut Ray,
     ) -> bool;
-
-    
 }
 
 pub struct Lambertian {
@@ -109,5 +107,27 @@ impl Material for Dielectric {
         *attenuation = Color::new(1.0, 1.0, 1.0);
         *scattered = Ray::new(rec.p, direction);
         true
+    }
+}
+
+pub struct Uniform {
+    color: Color,
+}
+impl Uniform {
+    pub fn new(c: Color) -> Uniform {
+        Uniform { color: c }
+    }
+}
+
+impl Material for Uniform {
+    fn scatter(
+        &self,
+        _r_in: &Ray,
+        _rec: &HitRecord,
+        attenuation: &mut Color,
+        _scattered: &mut Ray,
+    ) -> bool {
+        *attenuation = self.color;
+        false 
     }
 }
