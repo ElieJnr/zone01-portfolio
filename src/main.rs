@@ -2,8 +2,11 @@ use std::io::Write;
 use std::{fs::File, rc::Rc};
 
 use rt::renderer::material::Dielectric;
+use rt::scene::objects::hittable_list::HittableList;
 use rt::scene::scene::random_scene;
 use rt::utils::display::open_img;
+
+use rt::utils::settings::RenderSettings;
 use rt::{
     models::{
         color::{self, Color},
@@ -12,49 +15,71 @@ use rt::{
         vector::*,
     },
     renderer::material::{Lambertian, Metal},
-    scene::{
-        camera::Camera,
-        objects::{hittable_list::HittableList, sphere::Sphere},
-    },
+    scene::{camera::Camera, objects::sphere::Sphere},
     utils::display::{display_completion_message, display_progress_bar},
 };
 
 fn main() {
-     // Image
- 
-     const ASPECT_RATIO: f64 = 3.0 / 2.0;
-     const IMAGE_WIDTH: i32 = 1200;
-     const IMAGE_HEIGHT: i32 = (IMAGE_WIDTH as f64 / ASPECT_RATIO) as i32;
-     const SAMPLES_PER_PIXEL: i32 = 500;
-     const MAX_DEPTH: i32 = 50;
+    let settings = RenderSettings::new(1200, 3.0 / 2.0, 50, 50);
+    let cam = setup_camera(&settings);
+    let world = setup_scene();
 
+    render_image(&cam, &world, "output.ppm", &settings);
+    display_completion_message();
+    open_img("output.ppm");
+}
 
-     // World
- 
-     let mut world = random_scene();
-    
-    // Camera
+fn render_image(
+    cam: &Camera,
+    world: &HittableList,
+    output_filename: &str,
+    settings: &RenderSettings,
+) {
+    let mut file = File::create(output_filename).unwrap();
 
-    let lookfrom = Point3::new(13.0, 2.0, 3.0);
-    let lookat = Point3::new(0.0, 0.0, 0.0);
-    let vup = Point3::new(0.0, 1.0, 0.0);
-    let dist_to_focus = 10.0;
-    let aperture = 0.1;
- 
-    let cam = Camera::new(
-        lookfrom,
-        lookat,
-        vup,
-        20.0,
-        ASPECT_RATIO,
-        aperture,
-        dist_to_focus,
-    );
-    // World
+    writeln!(
+        file,
+        "P3\n{} {}\n255",
+        settings.image_width, settings.image_height
+    )
+    .unwrap();
 
-    // let mut world = HittableList::new();
+    let mut pixels: Vec<Color> =
+        Vec::with_capacity((settings.image_width * settings.image_height) as usize);
 
-   
+    for j in (0..settings.image_height).rev() {
+        display_progress_bar(settings.image_height - j, settings.image_height);
+        for i in 0..settings.image_width {
+            let pixel_color = compute_pixel_color(i, j, cam, world, settings);
+            pixels.push(pixel_color);
+        }
+    }
+
+    for pixel_color in pixels {
+        color::write_color(&mut file, pixel_color, settings.samples_per_pixel);
+    }
+}
+
+fn compute_pixel_color(
+    i: i32,
+    j: i32,
+    cam: &Camera,
+    world: &HittableList,
+    settings: &RenderSettings,
+) -> Color {
+    let mut pixel_color = Color::new(0.0, 0.0, 0.0);
+    for _ in 0..settings.samples_per_pixel {
+        let u = (i as f64 + constants::random_double()) / (settings.image_width - 1) as f64;
+        let v = (j as f64 + constants::random_double()) / (settings.image_height - 1) as f64;
+        let r = cam.get_ray(u, v);
+        pixel_color += ray_color(&r, world, settings.max_depth);
+    }
+    pixel_color
+}
+
+fn setup_scene() -> HittableList {
+    let mut world = random_scene();
+
     let material_ground = Rc::new(Lambertian::new(Color::new(0.8, 0.8, 0.0)));
     let material_center = Rc::new(Lambertian::new(Color::new(0.1, 0.2, 0.5)));
     let material_left = Rc::new(Dielectric::new(1.5));
@@ -86,28 +111,23 @@ fn main() {
         material_right,
     )));
 
-    // Render
+    world
+}
 
-    let output_filename = "output.ppm";
-    let mut file = File::create(output_filename).expect("Impossible de créer le fichier .ppm");
+fn setup_camera(settings: &RenderSettings) -> Camera {
+    let lookfrom = Point3::new(13.0, 2.0, 3.0);
+    let lookat = Point3::new(0.0, 0.0, 0.0);
+    let vup = Point3::new(0.0, 1.0, 0.0);
+    let dist_to_focus = 10.0;
+    let aperture = 0.1;
 
-    writeln!(file, "P3\n{} {}\n255", IMAGE_WIDTH, IMAGE_HEIGHT).unwrap();
-
-    for j in (0..IMAGE_HEIGHT).rev() {
-        display_progress_bar(IMAGE_HEIGHT - j, IMAGE_HEIGHT);
-
-        for i in 0..IMAGE_WIDTH {
-            let mut pixel_color = Color::new(0.0, 0.0, 0.0);
-            for _ in 0..SAMPLES_PER_PIXEL {
-                let u = (i as f64 + constants::random_double()) / (IMAGE_WIDTH - 1) as f64;
-                let v = (j as f64 + constants::random_double()) / (IMAGE_HEIGHT - 1) as f64;
-                let r = cam.get_ray(u, v);
-                pixel_color += ray_color(&r, &world, MAX_DEPTH);
-            }
-            color::write_color(&mut file, pixel_color, SAMPLES_PER_PIXEL);
-        }
-    }
-
-    display_completion_message();
-    open_img(output_filename);
+    Camera::new(
+        lookfrom,
+        lookat,
+        vup,
+        20.0,
+        settings.aspect_ratio,
+        aperture,
+        dist_to_focus,
+    )
 }

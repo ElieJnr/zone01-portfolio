@@ -1,4 +1,7 @@
-use std::{io::{self, Write}, process::Command};
+use std::{
+    io::{self, Write},
+    process::Command,
+};
 
 pub fn display_progress_bar(current: i32, total: i32) {
     let progress = (current as f64 / total as f64) * 100.0;
@@ -36,10 +39,6 @@ pub fn display_completion_message() {
         "\n\n{}[==========✅ ✨✨ RENDER COMPLETE! ✨✨ ✅==========]{}",
         green, reset
     );
-    // eprintln!(
-    //     "{}The image has been successfully rendered and saved. Enjoy the view!{}",
-    //     green, reset
-    // );
     eprintln!(
         "{}  [=========✅ ✨✨ ENJOY THE VIEW ✨✨ ✅=========] {}",
         yellow, reset

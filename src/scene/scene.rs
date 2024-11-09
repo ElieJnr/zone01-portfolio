@@ -32,7 +32,7 @@ pub fn random_scene() -> HittableList {
                 } else if choose_mat < 0.95 {
                     // Metal
                     let albedo = Color::random_range(0.5, 1.0);
-                    let fuzz = constants::random_double_range(0.0, 0.5);
+                    let _fuzz = constants::random_double_range(0.0, 0.5);
                     let sphere_material = Rc::new(Metal::new(albedo));
                     world.add(Box::new(Sphere::new(center, 0.2, sphere_material)));
                 } else {
