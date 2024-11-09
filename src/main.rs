@@ -2,6 +2,7 @@ use std::io::Write;
 use std::{fs::File, rc::Rc};
 
 use rt::renderer::material::Dielectric;
+use rt::scene::scene::random_scene;
 use rt::utils::display::open_img;
 use rt::{
     models::{
@@ -19,18 +20,26 @@ use rt::{
 };
 
 fn main() {
-    const ASPECT_RATIO: f64 = 16.0 / 9.0;
-    const IMAGE_WIDTH: i32 = 400;
-    const IMAGE_HEIGHT: i32 = (IMAGE_WIDTH as f64 / ASPECT_RATIO) as i32;
-    const SAMPLES_PER_PIXEL: i32 = 100;
-    const MAX_DEPTH: i32 = 50;
+     // Image
+ 
+     const ASPECT_RATIO: f64 = 3.0 / 2.0;
+     const IMAGE_WIDTH: i32 = 1200;
+     const IMAGE_HEIGHT: i32 = (IMAGE_WIDTH as f64 / ASPECT_RATIO) as i32;
+     const SAMPLES_PER_PIXEL: i32 = 500;
+     const MAX_DEPTH: i32 = 50;
+
+
+     // World
+ 
+     let mut world = random_scene();
+    
     // Camera
 
-    let lookfrom = Point3::new(3.0, 3.0, 2.0);
-    let lookat = Point3::new(0.0, 0.0, -1.0);
+    let lookfrom = Point3::new(13.0, 2.0, 3.0);
+    let lookat = Point3::new(0.0, 0.0, 0.0);
     let vup = Point3::new(0.0, 1.0, 0.0);
-    let dist_to_focus = (lookfrom - lookat).length();
-    let aperture = 2.0;
+    let dist_to_focus = 10.0;
+    let aperture = 0.1;
  
     let cam = Camera::new(
         lookfrom,
@@ -43,7 +52,7 @@ fn main() {
     );
     // World
 
-    let mut world = HittableList::new();
+    // let mut world = HittableList::new();
 
    
     let material_ground = Rc::new(Lambertian::new(Color::new(0.8, 0.8, 0.0)));

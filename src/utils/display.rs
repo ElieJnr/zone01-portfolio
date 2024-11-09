@@ -17,7 +17,7 @@ pub fn display_progress_bar(current: i32, total: i32) {
     );
 
     eprint!(
-        "\r{}{}{} Scanlines remaining: {} ",
+        "\r{}{}{} Scanlines remaining ⌛: {} ",
         green,
         bar,
         reset,
@@ -33,7 +33,7 @@ pub fn display_completion_message() {
     let reset = "\x1b[0m";
 
     eprintln!(
-        "\n\n{}[==========✅ ✨🎉✨ RENDER COMPLETE! ✨🎉✨ ✅==========]{}",
+        "\n\n{}[==========✅ ✨✨ RENDER COMPLETE! ✨✨ ✅==========]{}",
         green, reset
     );
     // eprintln!(
@@ -41,7 +41,7 @@ pub fn display_completion_message() {
     //     green, reset
     // );
     eprintln!(
-        "{}  [=========✅ ✨🎉✨ ENJOY THE VIEW ✨🎉✨ ✅=========] {}",
+        "{}  [=========✅ ✨✨ ENJOY THE VIEW ✨✨ ✅=========] {}",
         yellow, reset
     );
 }
