@@ -104,7 +104,7 @@ impl Material for Dielectric {
             Vec3::refract(unit_direction, rec.normal, refraction_ratio)
         };
  
-        *attenuation = Color::new(1.0, 1.0, 1.0);
+        *attenuation = Color::new(0.9, 0.9, 1.0);
         *scattered = Ray::new(rec.p, direction);
         true
     }

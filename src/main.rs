@@ -2,6 +2,7 @@ use std::io::Write;
 use std::fs::File;
 use rt::scene::light::Light;
 use rt::scene::objects::hittable_list::HittableList;
+use rt::scene::plane_scene::plane_scene;
 use rt::scene::sphere_scene::sphere_scene;
 use rt::utils::display::open_img;
 
@@ -19,7 +20,7 @@ use rt::{
 fn main() {
     let settings = RenderSettings::new(1200, 3.0 / 2.0, 50, 50);
     let cam = setup_camera(&settings);
-    let light = setup_light(1.5);
+    let light = setup_light(1.0);
     let scenes = setup_scene();
 
     for (index, scene) in scenes.iter().enumerate() {
@@ -84,16 +85,16 @@ fn setup_scene() -> Vec<HittableList> {
     let mut scenes = Vec::new();
     // let world1 = random_scene();
     let scene1 = sphere_scene();
-    // let scene2 = plane_scene();
+    let scene2 = plane_scene();
 
     scenes.push(scene1);
-    // scenes.push(scene2);
+    scenes.push(scene2);
 
     scenes
 }
 
 fn setup_camera(settings: &RenderSettings) -> Camera {
-    let lookfrom = Point3::new(0.0, 5.0, 5.0);
+    let lookfrom = Point3::new(0.0, 2.0, 5.0);
     let lookat = Point3::new(0.0, 0.0, 0.0);
     let vup = Point3::new(0.0, 1.0, 0.0);
     let dist_to_focus = 10.0;
@@ -103,7 +104,7 @@ fn setup_camera(settings: &RenderSettings) -> Camera {
         lookfrom,
         lookat,
         vup,
-        50.0,
+        90.0,
         settings.aspect_ratio,
         aperture,
         dist_to_focus,
@@ -112,7 +113,7 @@ fn setup_camera(settings: &RenderSettings) -> Camera {
 
 fn setup_light(intensity: f64) -> Light {
     Light {
-        position: Vec3::new(0.3, 5.0, 0.0),
+        position: Vec3::new(-4.0, 5.0, 0.0),
         color: Color::new(1.0, 1.0, 1.0),
         intensity,
     }

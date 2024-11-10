@@ -1,28 +1,33 @@
 use std::rc::Rc;
 
-use crate::{models::{color::Color, vector::{Point3, Vec3}}, renderer::material::{Lambertian, Metal, Uniform}};
+use crate::{
+    models::{
+        color::Color,
+        vector::{Point3, Vec3},
+    },
+    renderer::material::*,
+};
 
 use super::objects::{hittable_list::HittableList, plane::Plane, sphere::Sphere};
 
 pub fn plane_scene() -> HittableList {
     let mut world = HittableList::new();
-
-    let ground_material = Rc::new(Lambertian::new(Color::new(0.0, 0.0, 1.0)));
-
+    let ground_material = Rc::new(Lambertian::new(Color::new(0.4, 0.5, 0.4)));
 
     world.add(Box::new(Plane::new(
-        Point3::new(0.0, -2.0, 0.0), 
-        Vec3::new(0.0, 1.0, 0.0), 
-        ground_material,             
+        Point3::new(-3.0, 0.0, -3.0),
+        Point3::new(3.0, 0.0, 3.0),
+        Vec3::new(0.0, 1.0, 0.0),
+        ground_material.clone(),
     )));
 
-    let cube_material = Rc::new(Lambertian::new(Color::new(0.5, 0.5, 0.5)));
+    let cube_material = Rc::new(Metal::new(Color::new(0.7, 0.7, 0.8)));
 
-    // faudra mettre un cube apres guys
+    // a la place d'un sphere nous ajouterons un cube
     world.add(Box::new(Sphere::new(
-        Point3::new(0.0, 0.0, 0.0),
-        0.5,                        
-        cube_material,              
+        Point3::new(0.0, 0.7, 0.0), 
+        0.6, 
+        cube_material,
     )));
 
     world

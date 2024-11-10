@@ -10,7 +10,7 @@ pub fn sphere_scene() -> HittableList {
 
     world.add(Box::new(Sphere::new(
         Point3::new(0.0, 0.0, -1.0), 
-        0.5,                         
+        0.7,                         
         sphere_material,          
     )));
 
