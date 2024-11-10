@@ -5,12 +5,14 @@ use super::constants;
  
 #[derive(Debug,Copy, Clone, Default,PartialEq)]
 pub struct Vec3 {
-    e: [f64; 3],
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
 }
  
 impl Vec3 {
     pub fn new(x: f64, y: f64, z: f64) -> Vec3 {
-        Vec3 { e: [x, y, z] }
+        Vec3 { x, y, z }
     }
  
     pub fn random() -> Vec3 {
@@ -30,15 +32,15 @@ impl Vec3 {
     }
 
     pub fn x(&self) -> f64 {
-        self.e[0]
+        self.x
     }
  
     pub fn y(&self) -> f64 {
-        self.e[1]
+        self.y
     }
  
     pub fn z(&self) -> f64 {
-        self.e[2]
+        self.z
     }
  
     pub fn length(&self) -> f64 {
@@ -46,13 +48,18 @@ impl Vec3 {
     }
  
     pub fn length_squared(&self) -> f64 {
-        self.e[0] * self.e[0] + self.e[1] * self.e[1] + self.e[2] * self.e[2]
+        self.x * self.x + self.y * self.y + self.z * self.z
     }
 
     pub fn near_zero(&self) -> bool {
         const EPS: f64 = 1.0e-8;
         // Return true if the vector is close to zero in all dimensions
-        self.e[0].abs() < EPS && self.e[1].abs() < EPS && self.e[2].abs() < EPS
+        self.x.abs() < EPS && self.y.abs() < EPS && self.z.abs() < EPS
+    }
+
+    pub fn dot(&self, other: Vec3) -> f64 {
+        //produit scalaire
+        self.x() * other.x() + self.y() * other.y() + self.z() * other.z()
     }
 
     pub fn refract(uv: Vec3, n: Vec3, etai_over_etat: f64) -> Vec3 {
@@ -62,8 +69,8 @@ impl Vec3 {
         r_out_perp + r_out_parallel
     }
 
-    pub fn unit_vector(v: Vec3) -> Vec3 {
-        v / v.length()
+    pub fn unit_vector(self) -> Vec3 {
+        self / self.length()
     }
 
     pub fn random_in_unit_sphere() -> Vec3 {
@@ -82,9 +89,9 @@ impl Vec3 {
 
     pub fn cross(u: Vec3, v: Vec3) -> Vec3 {
         Vec3::new(
-            u.e[1] * v.e[2] - u.e[2] * v.e[1],
-            u.e[2] * v.e[0] - u.e[0] * v.e[2],
-            u.e[0] * v.e[1] - u.e[1] * v.e[0],
+            u.y * v.z - u.z * v.y,
+            u.z * v.x - u.x * v.z,
+            u.x * v.y - u.y * v.x,
         )
     }
 
@@ -110,7 +117,7 @@ pub type Point3 = Vec3;
 // Output formatting
 impl Display for Vec3 {
     fn fmt(&self, f: &mut Formatter) -> Result {
-        write!(f, "{} {} {}", self.e[0], self.e[1], self.e[2])
+        write!(f, "{} {} {}", self.x, self.y, self.z)
     }
 }
  
@@ -199,7 +206,7 @@ impl Div<f64> for Vec3 {
 }
  
 pub fn dot(u: Vec3, v: Vec3) -> f64 {
-    u.e[0] * v.e[0] + u.e[1] * v.e[1] + u.e[2] * v.e[2]
+    u.x * v.x + u.y * v.y + u.z * v.z
 }
  
 
