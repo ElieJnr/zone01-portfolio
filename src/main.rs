@@ -33,13 +33,7 @@ fn main() {
     }
 }
 
-fn render_image(
-    cam: &Camera,
-    world: &HittableList,
-    light: Light,
-    output_filename: &str,
-    settings: &RenderSettings,
-) {
+fn render_image(cam: &Camera, world: &HittableList, light: Light, output_filename: &str, settings: &RenderSettings) {
     let mut file = File::create(output_filename).unwrap();
 
     writeln!(
@@ -65,14 +59,7 @@ fn render_image(
     }
 }
 
-fn compute_pixel_color(
-    i: i32,
-    j: i32,
-    cam: &Camera,
-    world: &HittableList,
-    light: Light,
-    settings: &RenderSettings,
-) -> Color {
+fn compute_pixel_color(i: i32, j: i32, cam: &Camera, world: &HittableList, light: Light, settings: &RenderSettings) -> Color {
     let mut pixel_color = Color::new(0.0, 0.0, 0.0);
     for _ in 0..settings.samples_per_pixel {
         let u = (i as f64 + constants::random_double()) / (settings.image_width - 1) as f64;
@@ -86,33 +73,54 @@ fn compute_pixel_color(
 fn setup_scene() -> Vec<HittableList> {
     let mut scenes = Vec::new();
     // let world1 = random_scene();
-    // let scene1 = sphere_scene();
-    // let scene2 = plane_scene();
+    let scene1 = sphere_scene();
+    let scene2 = plane_scene();
     let scene3 = cylinder_scene();
     scenes.push(scene3);
-    // scenes.push(scene1);
-    // scenes.push(scene2);
+    scenes.push(scene1);
+    scenes.push(scene2);
 
     scenes
 }
 
 fn setup_camera(settings: &RenderSettings) -> Camera {
-    let lookfrom = Point3::new(0.0, 2.0, 5.0);
-    let lookat = Point3::new(0.0, 0.0, 0.0);
-    let vup = Point3::new(0.0, 1.0, 0.0);
-    let dist_to_focus = 10.0;
-    let aperture = 0.1;
+    // Position d'où la caméra observe la scène. Dans cet exemple, elle est placée à un point élevé
+    // avec une certaine distance de l'origine, pour avoir une vue sur la scène.
+    let lookfrom = Point3::new(5.0, 2.0, 5.0);
 
+    // Point où la caméra est dirigée, ici vers l'origine (0, 0, 0), ce qui place le centre de la scène à l'origine.
+    let lookat = Point3::new(0.0, 0.0, 0.0);
+
+    // Vecteur "up" de la caméra, qui définit l'orientation verticale. Dans cet exemple, il est fixé
+    // sur l'axe Y (vers le haut), ce qui garde la caméra en position verticale.
+    let vup = Point3::new(0.0, 1.0, 0.0);
+
+    // Distance focale, qui est ici définie de manière arbitraire (1000.0) pour capturer toute la scène.
+    // Cela aide à définir la mise au point de la caméra.
+    let dist_to_focus = 1000.0;
+
+    // Ouverture de la caméra. Avec une ouverture à 0.0, la profondeur de champ est infinie, 
+    // ce qui donne une image entièrement nette, quel que soit la distance des objets.
+    let aperture = 0.0;
+
+    // Création d'une instance de la caméra avec les paramètres définis ci-dessus :
+    // - 'lookfrom' pour la position de la caméra,
+    // - 'lookat' pour le point vers lequel elle est dirigée,
+    // - 'vup' pour l'orientation verticale,
+    // - Un champ de vision vertical de 30 degrés,
+    // - 'settings.aspect_ratio' pour ajuster l'affichage selon le rapport d'aspect spécifié,
+    // - 'aperture' et 'dist_to_focus' pour configurer la mise au point et la profondeur de champ.
     Camera::new(
         lookfrom,
         lookat,
         vup,
-        90.0,
+        30.0,
         settings.aspect_ratio,
         aperture,
         dist_to_focus,
     )
 }
+
 
 fn setup_light(intensity: f64) -> Light {
     Light {

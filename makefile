@@ -1,4 +1,4 @@
 run: 
-	cargo r --release
+	clear ; cargo r --release
 
 create:
