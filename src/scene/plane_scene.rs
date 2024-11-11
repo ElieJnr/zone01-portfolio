@@ -8,7 +8,7 @@ use crate::{
     renderer::material::*,
 };
 
-use super::objects::{cube::Cube, hittable_list::HittableList, plane::Plane, sphere::Sphere};
+use super::objects::{cube::Cube, hittable_list::HittableList, plane::Plane};
 
 pub fn plane_scene() -> HittableList {
     let mut world = HittableList::new();
