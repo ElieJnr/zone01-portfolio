@@ -1,10 +1,12 @@
-use std::io::Write;
-use std::fs::File;
+use rt::scene;
+use rt::scene::cylinder_scene::cylinder_scene;
 use rt::scene::light::Light;
 use rt::scene::objects::hittable_list::HittableList;
 use rt::scene::plane_scene::plane_scene;
 use rt::scene::sphere_scene::sphere_scene;
 use rt::utils::display::open_img;
+use std::fs::File;
+use std::io::Write;
 
 use rt::utils::settings::RenderSettings;
 use rt::{
@@ -84,11 +86,12 @@ fn compute_pixel_color(
 fn setup_scene() -> Vec<HittableList> {
     let mut scenes = Vec::new();
     // let world1 = random_scene();
-    let scene1 = sphere_scene();
-    let scene2 = plane_scene();
-
-    scenes.push(scene1);
-    scenes.push(scene2);
+    // let scene1 = sphere_scene();
+    // let scene2 = plane_scene();
+    let scene3 = cylinder_scene();
+    scenes.push(scene3);
+    // scenes.push(scene1);
+    // scenes.push(scene2);
 
     scenes
 }

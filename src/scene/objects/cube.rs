@@ -14,4 +14,3 @@ impl Cube {
         self.width * self.height * self.depth
     }
 }
-
