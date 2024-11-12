@@ -8,12 +8,12 @@
 
 <div align="center">
   <a href="#description-🎨">🎨 Description</a> • 
-  <a href="#objectifs-🎯">🎯 Objectifs</a> • 
-  <a href="#fonctionnalités-🛠️">🛠️ Fonctionnalités</a> • 
-  <a href="#comment-exécuter-le-projet-🧭">🧭 Exécution</a> • 
-  <a href="#structure-du-projet-🖥️">🖥️ Structure</a> • 
+  <a href="#objectives-🎯">🎯 Objectives</a> • 
+  <a href="#features-🛠️">🛠️ Features</a> • 
+  <a href="#how-to-run-🧭">🧭 How to run</a> • 
+  <a href="#file-structure-🖥️">🖥️ File structure </a> • 
   <a href="#illustrations-🖼️">🖼️ Illustrations</a> • 
-  <a href="#contributeurs-👥">👥 Contributeurs</a>
+  <a href="#contributors-👥">👥 Contributors</a>
 </div>
 
 ---
