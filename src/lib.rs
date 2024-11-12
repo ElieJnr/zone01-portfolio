@@ -1,24 +1,29 @@
 pub mod models;
-pub mod utils;
 pub mod renderer;
 pub mod scene;
+pub mod utils;
 
 use std::fs::File;
 use std::io::{self, Write};
 
-use models::color::{self, Color};
-use models::constants;
-use models::vector::*;
-use scene::camera::Camera;
-use scene::light::Light;
-use scene::objects::hittable_list::HittableList;
-use scene::plane_scene::plane_scene;
-use scene::scene::random_scene;
-use scene::sphere_scene::sphere_scene;
-use utils::display::*;
-use utils::settings::RenderSettings;
+use models::{
+    color::{self, Color},
+    constants,
+    vector::*,
+};
+use scene::{
+    camera::Camera, light::Light, objects::hittable_list::HittableList, plane_scene::plane_scene,
+    scene::random_scene, sphere_scene::sphere_scene,
+};
+use utils::{display::*, settings::RenderSettings};
 
-pub fn render_image(cam: &Camera, world: &HittableList, light: Light, output_filename: &str, settings: &RenderSettings) {
+pub fn render_image(
+    cam: &Camera,
+    world: &HittableList,
+    light: Light,
+    output_filename: &str,
+    settings: &RenderSettings,
+) {
     let mut file = File::create(output_filename).unwrap();
 
     writeln!(
@@ -44,7 +49,14 @@ pub fn render_image(cam: &Camera, world: &HittableList, light: Light, output_fil
     }
 }
 
-pub fn compute_pixel_color(i: i32, j: i32, cam: &Camera, world: &HittableList, light: Light, settings: &RenderSettings) -> Color {
+pub fn compute_pixel_color(
+    i: i32,
+    j: i32,
+    cam: &Camera,
+    world: &HittableList,
+    light: Light,
+    settings: &RenderSettings,
+) -> Color {
     let mut pixel_color = Color::new(0.0, 0.0, 0.0);
     for _ in 0..settings.samples_per_pixel {
         let u = (i as f64 + constants::random_double()) / (settings.image_width - 1) as f64;
@@ -67,7 +79,7 @@ pub fn setup_camera(settings: &RenderSettings) -> Camera {
     // Distance focale pour capturer toute la scène.
     let dist_to_focus = 100.0;
 
-    // Ouverture de la caméra pour configurer la mise au point . 
+    // Ouverture de la caméra pour configurer la mise au point .
     let aperture = 0.0;
 
     Camera::new(
@@ -89,7 +101,7 @@ pub fn setup_light(intensity: f64) -> Light {
     }
 }
 
-pub fn check_options(){
+pub fn check_options() {
     println!("                                          ╔═══════════════════════════════╗");
     println!("                                          ║   WELCOME TO OUR RAY_TRACER   ║");
     println!("                                          ╚═══════════════════════════════╝");
@@ -124,7 +136,7 @@ pub fn check_options(){
         }
         4 => {
             println!("Creating the scene N°3 with the camera in another position...");
-            let scene = random_scene(); 
+            let scene = random_scene();
             render_scene(scene);
         }
         _ => {
