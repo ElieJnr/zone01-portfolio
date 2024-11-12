@@ -1,5 +1,6 @@
 use std::rc::Rc;
-use crate::{models::{color::Color, vector::Point3}, renderer::material::*};
+
+use crate::{models::{color::Color, vector::Point3}, renderer::material::lambertian::Lambertian};
 use super::objects::{hittable_list::HittableList, sphere::Sphere};
 
 pub fn sphere_scene() -> HittableList {

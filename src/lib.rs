@@ -8,14 +8,14 @@ use std::io::{self, Write};
 
 use models::color::{self, Color};
 use models::constants;
-use models::vector::{Point3, Vec3};
+use models::vector::*;
 use scene::camera::Camera;
 use scene::light::Light;
 use scene::objects::hittable_list::HittableList;
 use scene::plane_scene::plane_scene;
 use scene::scene::random_scene;
 use scene::sphere_scene::sphere_scene;
-use utils::display::{display_completion_message, display_progress_bar, open_img};
+use utils::display::*;
 use utils::settings::RenderSettings;
 
 pub fn render_image(cam: &Camera, world: &HittableList, light: Light, output_filename: &str, settings: &RenderSettings) {
@@ -55,19 +55,6 @@ pub fn compute_pixel_color(i: i32, j: i32, cam: &Camera, world: &HittableList, l
     pixel_color
 }
 
-pub fn setup_scene() -> Vec<HittableList> {
-    let mut scenes = Vec::new();
-    let world1 = random_scene();
-    // let scene1 = sphere_scene();
-    // let scene2 = plane_scene();
-
-    // scenes.push(scene2);
-    scenes.push(world1);
-    // scenes.push(scene1);
-
-    scenes
-}
-
 pub fn setup_camera(settings: &RenderSettings) -> Camera {
     let lookfrom = Point3::new(5.0, 2.0, 5.0);
 
@@ -104,14 +91,14 @@ pub fn setup_light(intensity: f64) -> Light {
 
 pub fn check_options(){
     println!("                                          ╔═══════════════════════════════╗");
-    println!("                                          ║   welcome to our Ray_tracer   ║");
+    println!("                                          ║   WELCOME TO OUR RAY_TRACER   ║");
     println!("                                          ╚═══════════════════════════════╝");
     println!("╔═                                                                                                                                                ═╗");
     println!("     (1). a scene with a sphere");
     println!("     (2). a scene with a flat plane and a cube with lower brightness than in the sphere image");
     println!("     (3). a scene with one of each of all the objects (one cube, one sphere, one cylinder and one flat plane)");
     println!("     (4). a scene like the previous one, but with the camera in another position (thus generating the same image from a different perspective)");
-    println!("     Please enter the number of your choice:");
+    println!("      Please enter the number of your choice:");
     println!("╚═                                                                                                                                                ═╝");
 
     let mut choice = String::new();
@@ -136,7 +123,7 @@ pub fn check_options(){
             render_scene(scene);
         }
         4 => {
-            println!("Creating a scene with the camera in another position...");
+            println!("Creating the scene N°3 with the camera in another position...");
             let scene = random_scene(); 
             render_scene(scene);
         }
@@ -147,11 +134,11 @@ pub fn check_options(){
 }
 
 pub fn render_scene(scene: HittableList) {
-        let settings = RenderSettings::new(500, 3.0 / 2.0, 50, 50);
-        let cam = setup_camera(&settings);
-        let light = setup_light(1.0);
-        let output_filename = "output_scene.ppm";
-        render_image(&cam, &scene, light, &output_filename, &settings);
-        display_completion_message();
-        open_img(&output_filename);
+    let settings = RenderSettings::new(500, 3.0 / 2.0, 50, 50);
+    let cam = setup_camera(&settings);
+    let light = setup_light(1.0);
+    let output_filename = "output_scene.ppm";
+    render_image(&cam, &scene, light, &output_filename, &settings);
+    display_completion_message();
+    open_img(&output_filename);
 }

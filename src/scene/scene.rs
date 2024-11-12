@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use crate::{models::{color::Color, constants, vector::{Point3, Vec3}}, renderer::material::{Lambertian, Metal}};
+use crate::{models::{color::Color, constants, vector::{Point3, Vec3}}, renderer::material::{lambertian::Lambertian, metal::Metal}};
 
 use super::objects::{cube::Cube, cylinder::Cylinder, hittable_list::HittableList, sphere::Sphere};
 

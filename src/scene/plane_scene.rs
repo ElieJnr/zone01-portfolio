@@ -1,5 +1,7 @@
 use std::rc::Rc;
 
+use lambertian::Lambertian;
+
 use crate::{
     models::{
         color::Color,

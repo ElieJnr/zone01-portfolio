@@ -1,3 +1,5 @@
+use lambertian::Lambertian;
+
 use super::objects::{cylinder::Cylinder, hittable_list::HittableList};
 use crate::{
     models::{color::Color, vector::Point3},
