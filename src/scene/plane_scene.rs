@@ -23,10 +23,9 @@ pub fn plane_scene() -> HittableList {
 
     let cube_material = Rc::new(Lambertian::new(Color::new(1.7, 1.7, 1.0)));
 
-    // a la place d'un sphere nous ajouterons un cube
     world.add(Box::new(Cube::new(
         Point3::new(0.0, 0.0, -1.5), 
-        Point3::new(1.0, 1.0, -0.5),   // max corner of the cube
+        Point3::new(1.0, 1.0, -0.5),
         cube_material,
     )));
 

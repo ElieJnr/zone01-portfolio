@@ -3,7 +3,6 @@ pub mod utils;
 pub mod renderer;
 pub mod scene;
 
-
 use std::fs::File;
 use std::io::{self, Write};
 
@@ -18,10 +17,6 @@ use scene::scene::random_scene;
 use scene::sphere_scene::sphere_scene;
 use utils::display::{display_completion_message, display_progress_bar, open_img};
 use utils::settings::RenderSettings;
-
-
-
-
 
 pub fn render_image(cam: &Camera, world: &HittableList, light: Light, output_filename: &str, settings: &RenderSettings) {
     let mut file = File::create(output_filename).unwrap();
