@@ -17,6 +17,7 @@
 </div>
 
 ---
+
 ## Description 🎨
 
 In this project, we will build a basic **ray tracer** that renders 3D scenes into 2D images using the ray tracing technique. Ray tracing simulates light rays as they interact with objects, capturing effects like shadows, reflections, and refractions, which will allow us to create realistic images.
@@ -33,7 +34,7 @@ Our ray tracer will:
 
 - **Rendering geometric shapes**: a sphere, a cube, a flat plane, and a cylinder.
 - **Object positioning control**: Allow us to modify the position of each object, enabling flexible scene composition (e.g., moving a sphere to coordinates (1,1,1)).
-- **Camera perspective**:  Provide the ability to view the same scene from different perspectives by adjusting the camera position and angle.
+- **Camera perspective**: Provide the ability to view the same scene from different perspectives by adjusting the camera position and angle.
 - **Light management**: Include basic lighting effects, such as brightness adjustments and shadow casting, to simulate realistic light interaction.
 
 To demonstrate these capabilities, we will generate four images with the following scenarios:
@@ -167,6 +168,7 @@ pub fn setup_camera(settings: &RenderSettings) -> Camera {
     )
 }
 ```
+
 ➡️ [Code Snippets](./src/lib.rs#L71-L95)📌
 
 - **`lookfrom`**: The camera's position in 3D space.
@@ -197,33 +199,59 @@ Tap on your terminal `make` to run the program with the makefile or `cargo run -
 ## File structure 🖥️
 
 ```bash
-rt/
-├── src/
+./rt/
+├── Cargo.lock
+├── Cargo.toml
+├── Docs
+│   ├── Ressources
+│   │   └── link.md
+│   ├── audit.md
+│   ├── instruction.md
+│   └── taches.md
+├── Readme.md
+├── img
+│   └── raytrace.png
+├── license.md
+├── makefile
+├── output_scene.ppm
+├── src
+│   ├── lib.rs
 │   ├── main.rs
-│   ├── renderer/
+│   ├── models
+│   │   ├── color.rs
+│   │   ├── constants.rs
 │   │   ├── mod.rs
-│   │   ├── ray_tracer.rs
-│   │   └── ppm_output.rs
-│   ├── scene/
-│   │   ├── mod.rs
-│   │   ├── scene.rs
-│   │   ├── camera.rs
-│   │   ├── light.rs
-│   │   └── objects/
-│   │       ├── mod.rs
-│   │       ├── sphere.rs
-│   │       ├── cube.rs
-│   │       ├── plane.rs
-│   │       └── cylinder.rs
-│   ├── math/
-│   │   ├── mod.rs
-│   │   ├── vector.rs
 │   │   ├── ray.rs
-│   │   └── color.rs
-│   ├── utils/
+│   │   └── vector.rs
+│   ├── renderer
+│   │   ├── material.rs
 │   │   ├── mod.rs
-│   │   └── settings.rs
-└── README.md
+│   │   └── ppm_output.rs
+│   ├── scene
+│   │   ├── camera.rs
+│   │   ├── cylinder_scene.rs
+│   │   ├── light.rs
+│   │   ├── mod.rs
+│   │   ├── objects
+│   │   │   ├── cube.rs
+│   │   │   ├── cylinder.rs
+│   │   │   ├── hit.rs
+│   │   │   ├── hittable_list.rs
+│   │   │   ├── mod.rs
+│   │   │   ├── plane.rs
+│   │   │   └── sphere.rs
+│   │   ├── plane_scene.rs
+│   │   ├── scene.rs
+│   │   └── sphere_scene.rs
+│   └── utils
+│       ├── constants.rs
+│       ├── display.rs
+│       ├── helpers.rs
+│       ├── mod.rs
+│       └── settings.rs
+└── task
+    ├── audit.todo
+    └── task.todo
 ```
 
 ## Illustrations 🖼️
@@ -239,6 +267,7 @@ Below is an example of an image which our ray tracer should be able to produce:
 ## Details
 
 ## Contributors 👥
+
 Special thanks to all contributors to this project!
 
 - [jgoudiab](https://learn.zone01dakar.sn/git/jgoudiab)
