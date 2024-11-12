@@ -1,32 +1,32 @@
 use std::rc::Rc;
-
 use crate::{models::{ray::Ray, vector::*}, renderer::material::Material};
 
- 
 #[derive(Clone, Default)]
-pub struct HitRecord {
-    pub p: Point3,
-    pub normal: Vec3,
-    pub mat: Option<Rc<dyn Material>>,
-    pub t: f64,
-    pub front_face: bool,
+pub struct IntersectionRecord {
+    pub intersection_point: Point3,
+    pub surface_normal: Vec3,
+    pub material: Option<Rc<dyn Material>>,
+    pub distance: f64,
+    pub is_front_face: bool,
 }
- 
-impl HitRecord {
-    pub fn new() -> HitRecord {
+
+impl IntersectionRecord {
+    pub fn new() -> IntersectionRecord {
         Default::default()
     }
 
-    pub fn set_face_normal(&mut self, r: &Ray, outward_normal: Vec3) {
-        self.front_face = dot(r.direction(), outward_normal) < 0.0;
-        self.normal = if self.front_face {
+    pub fn set_surface_normal_orientation(&mut self, ray: &Ray, outward_normal: Vec3) {
+        // Vérifie si le rayon frappe la face avant en calculant le produit scalaire.
+        self.is_front_face = dot(ray.direction(), outward_normal) < 0.0;
+        
+        self.surface_normal = if self.is_front_face {
             outward_normal
         } else {
             -outward_normal
         };
     }
 }
- 
-pub trait Hittable {
-    fn hit(&self, ray: &Ray, t_min: f64, t_max: f64, rec: &mut HitRecord) -> bool;
+
+pub trait Object {
+    fn hit(&self, ray: &Ray, distance_min: f64, distance_max: f64, record_intersection: &mut IntersectionRecord) -> bool;
 }

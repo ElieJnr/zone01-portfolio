@@ -7,55 +7,73 @@ use crate::{
 };
 use std::rc::Rc;
 
-use super::hit::Hittable;
+use super::hit::{IntersectionRecord, Object};
+
 #[derive(Clone)]
 pub struct Plane {
-    corner1: Point3,      // Premier coin
-    corner2: Point3,      // Deuxième coin
+    corner_start: Point3,
+    corner_end: Point3,
     normal: Vec3,
-    mat: Rc<dyn Material>,
+    material: Rc<dyn Material>,
 }
 
 impl Plane {
-    pub fn new(corner1: Point3, corner2: Point3, normal: Vec3, m: Rc<dyn Material>) -> Plane {
+    pub fn new(
+        corner_start: Point3,
+        corner_end: Point3,
+        normal: Vec3,
+        material: Rc<dyn Material>,
+    ) -> Plane {
         Plane {
-            corner1,
-            corner2,
+            corner_start,
+            corner_end,
             normal,
-            mat: m,
+            material,
         }
     }
 }
 
-impl Hittable for Plane {
-    fn hit(&self, r: &Ray, t_min: f64, t_max: f64, rec: &mut super::hit::HitRecord) -> bool {
-        let denominator = dot(self.normal, r.direction());
-        
+impl Object for Plane {
+    /// Calcule l'intersection d'un rayon avec le plan.
+    fn hit(
+        &self,
+        ray: &Ray,
+        min_distance: f64,
+        max_distance: f64,
+        intersection_record: &mut IntersectionRecord,
+    ) -> bool {
+        let denominator = dot(self.normal, ray.direction());
+
         if denominator.abs() < 1e-6 {
-            return false; 
-        }
-
-        let t = dot(self.corner1 - r.origin(), self.normal) / denominator;
-        
-        if t < t_min || t > t_max {
             return false;
         }
 
-        let p = r.at(t);
+        let distance_to_plane = dot(self.corner_start - ray.origin(), self.normal) / denominator;
 
-        let min_x = self.corner1.x.min(self.corner2.x);
-        let max_x = self.corner1.x.max(self.corner2.x);
-        let min_z = self.corner1.z.min(self.corner2.z);
-        let max_z = self.corner1.z.max(self.corner2.z);
-
-        if p.x < min_x || p.x > max_x || p.z < min_z || p.z > max_z {
+        if distance_to_plane < min_distance || distance_to_plane > max_distance {
             return false;
         }
 
-        rec.t = t;
-        rec.p = p;
-        rec.normal = self.normal;
-        rec.mat = Some(self.mat.clone());
+        let intersection_point = ray.at(distance_to_plane);
+
+        // Définit les bornes du plan (axes x et z) pour vérifier que le point d'intersection est dans les limites.
+        let min_x = self.corner_start.x.min(self.corner_end.x);
+        let max_x = self.corner_start.x.max(self.corner_end.x);
+        let min_z = self.corner_start.z.min(self.corner_end.z);
+        let max_z = self.corner_start.z.max(self.corner_end.z);
+
+        if intersection_point.x < min_x
+            || intersection_point.x > max_x
+            || intersection_point.z < min_z
+            || intersection_point.z > max_z
+        {
+            return false;
+        }
+
+        intersection_record.distance = distance_to_plane;
+        intersection_record.intersection_point = intersection_point;
+        intersection_record.surface_normal = self.normal;
+        intersection_record.material = Some(self.material.clone());
 
         true
     }

@@ -1,6 +1,7 @@
 use std::io::Write;
 
-use super::{constants, vector::Vec3};
+use crate::{utils::constants, Vec3};
+
 
 // Type alias
 pub type Color = Vec3;

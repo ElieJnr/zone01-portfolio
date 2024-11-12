@@ -1,7 +1,9 @@
-use crate::{models::{color::Color, ray::Ray}, scene::objects::hit::HitRecord};
+use crate::{
+    models::{color::Color, ray::Ray},
+    scene::objects::hit::IntersectionRecord,
+};
 
 use super::Material;
-
 
 pub struct Uniform {
     color: Color,
@@ -16,11 +18,11 @@ impl Material for Uniform {
     fn scatter(
         &self,
         _r_in: &Ray,
-        _rec: &HitRecord,
+        _rec: &IntersectionRecord,
         attenuation: &mut Color,
         _scattered: &mut Ray,
     ) -> bool {
         *attenuation = self.color;
-        false 
+        false
     }
 }

@@ -10,10 +10,10 @@ use crate::{
     renderer::material::*,
 };
 
-use super::objects::{cube::Cube, hittable_list::HittableList, plane::Plane};
+use super::objects::{cube::Cube, hittable_list::SceneObjects, plane::Plane};
 
-pub fn plane_scene() -> HittableList {
-    let mut world = HittableList::new();
+pub fn plane_scene() -> SceneObjects {
+    let mut world = SceneObjects::new();
     let ground_material = Rc::new(Lambertian::new(Color::new(0.4, 0.5, 0.4)));
 
     world.add(Box::new(Plane::new(

@@ -1,37 +1,36 @@
 use crate::models::ray::Ray;
+use super::hit::{IntersectionRecord, Object};
 
-use super::hit::{HitRecord, Hittable};
-
- 
 #[derive(Default)]
-pub struct HittableList {
-    objects: Vec<Box<dyn Hittable>>,
+pub struct SceneObjects {
+    objects: Vec<Box<dyn Object>>, 
 }
- 
-impl HittableList {
-    pub fn new() -> HittableList {
+
+impl SceneObjects {
+    pub fn new() -> SceneObjects {
         Default::default()
     }
- 
-    pub fn add(&mut self, object: Box<dyn Hittable>) {
+
+    pub fn add(&mut self, object: Box<dyn Object>) {
         self.objects.push(object);
     }
 }
- 
-impl Hittable for HittableList {
-    fn hit(&self, ray: &Ray, t_min: f64, t_max: f64, rec: &mut HitRecord) -> bool {
-        let mut temp_rec = HitRecord::new();
-        let mut closest_so_far = t_max;
-        let mut hit_anything = false;
- 
+
+impl Object for SceneObjects {
+    /// Vérifie si le rayon intersecte un quelconque objet de la liste.
+    fn hit(&self, ray: &Ray, min_distance: f64, max_distance: f64, record_intersection: &mut IntersectionRecord) -> bool {
+        let mut temp_record = IntersectionRecord::new();
+        let mut closest_distance = max_distance;
+        let mut found_intersection = false;
+
         for object in &self.objects {
-            if object.hit(ray, t_min, closest_so_far, &mut temp_rec) {
-                hit_anything = true;
-                closest_so_far = temp_rec.t;
-                *rec = temp_rec.clone();
+            if object.hit(ray, min_distance, closest_distance, &mut temp_record) {
+                found_intersection = true;
+                closest_distance = temp_record.distance;
+                *record_intersection = temp_record.clone();
             }
         }
- 
-        hit_anything
+
+        found_intersection
     }
 }

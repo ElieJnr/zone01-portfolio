@@ -1,7 +1,8 @@
 use std::fmt::{Display, Formatter, Result};
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub};
 
-use super::constants;
+use crate::utils::constants::*;
+
 
 #[derive(Debug, Copy, Clone, Default, PartialEq)]
 pub struct Vec3 {
@@ -18,18 +19,18 @@ impl Vec3 {
     /// Generates a random `Vec3`.
     pub fn random() -> Vec3 {
         Vec3::new(
-            constants::random_double(),
-            constants::random_double(),
-            constants::random_double(),
+            random_double(),
+            random_double(),
+            random_double(),
         )
     }
 
     /// Generates a random `Vec3` with each component within the specified range.
     pub fn random_range(min: f64, max: f64) -> Vec3 {
         Vec3::new(
-            constants::random_double_range(min, max),
-            constants::random_double_range(min, max),
-            constants::random_double_range(min, max),
+            random_double_range(min, max),
+            random_double_range(min, max),
+            random_double_range(min, max),
         )
     }
 
@@ -101,8 +102,8 @@ impl Vec3 {
     pub fn random_in_unit_disk() -> Vec3 {
         loop {
             let p = Vec3::new(
-                constants::random_double_range(-1.0, 1.0),
-                constants::random_double_range(-1.0, 1.0),
+                random_double_range(-1.0, 1.0),
+                random_double_range(-1.0, 1.0),
                 0.0,
             );
             if p.length_squared() < 1.0 {

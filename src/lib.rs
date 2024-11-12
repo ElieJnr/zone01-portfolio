@@ -8,18 +8,18 @@ use std::io::{self, Write};
 
 use models::{
     color::{self, Color},
-    constants,
     vector::*,
 };
 use scene::{
-    camera::Camera, light::Light, objects::hittable_list::HittableList, plane_scene::plane_scene,
+    camera::Camera, light::Light, objects::hittable_list::SceneObjects, plane_scene::plane_scene,
     scene::random_scene, sphere_scene::sphere_scene,
 };
+use utils::constants::random_double;
 use utils::{display::*, settings::RenderSettings};
 
 pub fn render_image(
     cam: &Camera,
-    world: &HittableList,
+    world: &SceneObjects,
     light: Light,
     output_filename: &str,
     settings: &RenderSettings,
@@ -53,14 +53,14 @@ pub fn compute_pixel_color(
     i: i32,
     j: i32,
     cam: &Camera,
-    world: &HittableList,
+    world: &SceneObjects,
     light: Light,
     settings: &RenderSettings,
 ) -> Color {
     let mut pixel_color = Color::new(0.0, 0.0, 0.0);
     for _ in 0..settings.samples_per_pixel {
-        let u = (i as f64 + constants::random_double()) / (settings.image_width - 1) as f64;
-        let v = (j as f64 + constants::random_double()) / (settings.image_height - 1) as f64;
+        let u = (i as f64 + random_double()) / (settings.image_width - 1) as f64;
+        let v = (j as f64 + random_double()) / (settings.image_height - 1) as f64;
         let r = cam.get_ray(u, v);
         pixel_color += r.ray_color(world, &light, settings.max_depth);
     }
@@ -145,7 +145,7 @@ pub fn check_options() {
     }
 }
 
-pub fn render_scene(scene: HittableList) {
+pub fn render_scene(scene: SceneObjects) {
     let settings = RenderSettings::new(500, 3.0 / 2.0, 50, 50);
     let cam = setup_camera(&settings);
     let light = setup_light(1.0);
