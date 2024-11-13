@@ -6,7 +6,7 @@ use super::objects::{cube::Cube, cylinder::Cylinder, hittable_list::SceneObjects
 
 // use std::rc::Rc;
 
-pub fn random_scene() -> SceneObjects {
+pub fn scene3() -> SceneObjects {
     let mut world = SceneObjects::new();
 
     let ground_material = Rc::new(Lambertian::new(Color::new(1.5, 0.6, 0.9)));

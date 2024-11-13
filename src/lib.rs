@@ -11,8 +11,8 @@ use models::{
     vector::*,
 };
 use scene::{
-    camera::Camera, light::Light, objects::hittable_list::SceneObjects, plane_scene::plane_scene,
-    scene::random_scene, sphere_scene::sphere_scene,
+    camera::Camera, light::Light, objects::hittable_list::SceneObjects, scene2::plane_scene,
+    scene3::scene3, scene1::sphere_scene,
 };
 use utils::constants::random_double;
 use utils::{display::*, settings::RenderSettings};
@@ -93,6 +93,24 @@ pub fn setup_camera(settings: &RenderSettings) -> Camera {
     )
 }
 
+fn setup_custom_camera_for_scene4(settings: &RenderSettings) -> Camera {
+    let lookfrom = Point3::new(-6.0, 8.0, -10.0);
+    let lookat = Point3::new(0.0, 0.0, 0.0);
+    let vup = Point3::new(0.0, 1.0, 0.0);
+    let dist_to_focus = 100.0;
+    let aperture = 0.0;
+
+    Camera::new(
+        lookfrom,
+        lookat,
+        vup,
+        30.0,
+        settings.aspect_ratio,
+        aperture,
+        dist_to_focus,
+    )
+}
+
 pub fn setup_light(intensity: f64) -> Light {
     Light {
         position: Vec3::new(4.0, 15.0, 10.0),
@@ -101,56 +119,62 @@ pub fn setup_light(intensity: f64) -> Light {
     }
 }
 
-pub fn check_options() {
-    println!("                                          ╔═══════════════════════════════╗");
-    println!("                                          ║   WELCOME TO OUR RAY_TRACER   ║");
-    println!("                                          ╚═══════════════════════════════╝");
-    println!("╔═                                                                                                                                                ═╗");
-    println!("     (1). a scene with a sphere");
-    println!("     (2). a scene with a flat plane and a cube with lower brightness than in the sphere image");
-    println!("     (3). a scene with one of each of all the objects (one cube, one sphere, one cylinder and one flat plane)");
-    println!("     (4). a scene like the previous one, but with the camera in another position (thus generating the same image from a different perspective)");
-    println!("      Please enter the number of your choice:");
-    println!("╚═                                                                                                                                                ═╝");
+pub fn check_options(settings: &RenderSettings) {
+    println!("                                  ╔═══════════════════════════════╗");
+    println!("                                  ║   WELCOME TO OUR RAY_TRACER   ║");
+    println!("                                  ╚═══════════════════════════════╝");
+    println!("╔═                                                                                                      ═╗");
+    println!("    (1). a scene with a sphere");
+    println!("    (2). a scene with a flat plane and a cube with lower brightness than in the sphere image");
+    println!("    (3). a scene with one of each of all the objects (one cube, one sphere, one cylinder and one flat plane)");
+    println!("    (4). a scene like the previous one, but with the camera in another position (same image from a different perspective)");
+    println!("     Please enter the number of your choice:");
+    println!("╚═                                                                                                      ═╝");
 
-    let mut choice = String::new();
-    io::stdout().flush().unwrap();
-    io::stdin().read_line(&mut choice).unwrap();
-    let choice: u32 = choice.trim().parse().unwrap_or(0);
+    let choice = get_player_choice();
 
-    match choice {
+    let (scene, cam) = match choice {
         1 => {
             println!("Creating a scene with a sphere...");
-            let scene = sphere_scene();
-            render_scene(scene);
+            (sphere_scene(), setup_camera(&settings))
         }
         2 => {
             println!("Creating a scene with a flat plane and a cube...");
-            let scene = plane_scene();
-            render_scene(scene);
+            (plane_scene(), setup_camera(&settings))
         }
         3 => {
             println!("Creating a scene with one of each object...");
-            let scene = random_scene();
-            render_scene(scene);
+            (scene3(), setup_camera(&settings))
         }
         4 => {
             println!("Creating the scene N°3 with the camera in another position...");
-            let scene = random_scene();
-            render_scene(scene);
+            (scene3(), setup_custom_camera_for_scene4(&settings))
         }
         _ => {
-            println!("Hello Motherfucker :)");
+            println!("🤡 Hello Motherfucker 🤡");
+            return;
         }
-    }
+    };
+
+    render_scene_with_camera(*settings, scene, &cam, choice);
 }
 
-pub fn render_scene(scene: SceneObjects) {
-    let settings = RenderSettings::new(500, 3.0 / 2.0, 50, 50);
-    let cam = setup_camera(&settings);
+fn get_player_choice() -> u32 {
+    let mut choice = String::new();
+    io::stdout().flush().unwrap();
+    io::stdin().read_line(&mut choice).unwrap();
+    choice.trim().parse().unwrap_or(0)
+}
+
+pub fn render_scene_with_camera(
+    settings: RenderSettings,
+    scene: SceneObjects,
+    cam: &Camera,
+    scene_num: u32,
+) {
     let light = setup_light(1.0);
-    let output_filename = "output_scene.ppm";
-    render_image(&cam, &scene, light, &output_filename, &settings);
+    let output_filename = format!("output_scene{}.ppm", scene_num);
+    render_image(cam, &scene, light, &output_filename, &settings);
     display_completion_message();
     open_img(&output_filename);
 }

@@ -1,3 +1,4 @@
+#[derive(Clone, Copy)]
 pub struct RenderSettings {
     pub aspect_ratio: f64,
     pub image_width: i32,
