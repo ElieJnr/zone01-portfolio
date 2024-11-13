@@ -1,0 +1,77 @@
+# Ray Tracer Project in Rust - Tasks and Steps
+
+## Project Initialization
+- [ ] Initialize a new Rust project: `cargo init`
+- [ ] Add dependencies in Cargo.toml if needed (e.g., `nalgebra` for vector/matrix operations)
+
+## Step 1: Basic Ray and Vector Calculations
+- [ ] Create a `Ray` struct with fields for origin and direction.
+- [ ] Implement a function to calculate the point along a ray given a distance.
+- [ ] Define basic vector operations (dot product, normalization, addition, etc.) if not using an external library.
+
+## Step 2: Define 3D Objects
+- [ ] Create a struct for each object:
+    - [ ] Sphere (center and radius)
+    - [ ] Cube (center and edge lengths)
+    - [ ] Flat Plane (normal and anchor point)
+    - [ ] Cylinder (base center, radius, and height)
+- [ ] Implement intersection functions for each object:
+    - [ ] Sphere-ray intersection
+    - [ ] Cube-ray intersection
+    - [ ] Plane-ray intersection
+    - [ ] Cylinder-ray intersection
+
+## Step 3: Material and Color Calculation
+- [ ] Define a basic `Material` struct (e.g., color, reflectivity, transparency).
+- [ ] Implement color calculation for intersections:
+    - [ ] Determine color based on material properties.
+    - [ ] Add reflection and refraction effects.
+    - [ ] Implement a shadow effect to make objects cast shadows.
+
+## Step 4: Lighting System
+- [ ] Create a `Light` struct (position and intensity).
+- [ ] Implement lighting calculations for:
+    - [ ] Ambient lighting
+    - [ ] Diffuse lighting
+    - [ ] Specular highlights
+    - [ ] Shadows (by casting shadow rays)
+
+## Step 5: Camera and Viewpoint
+- [ ] Implement a `Camera` struct (position and direction).
+- [ ] Add functions to move the camera and adjust the viewing angle.
+- [ ] Cast rays from each pixel to the scene, adjusting for camera position.
+
+## Step 6: Render and Output
+- [ ] Implement a `.ppm` file generator:
+    - [ ] Write the header for the PPM file.
+    - [ ] Write pixel data to represent the scene.
+    - [ ] Test rendering by running `cargo run > output.ppm`
+- [ ] Implement configurable resolution to control rendering speed during testing.
+
+## Step 7: Documentation and Examples
+- [ ] Write a `README.md` explaining:
+    - [ ] Project features
+    - [ ] How to add objects to the scene
+    - [ ] How to adjust brightness and shadows
+    - [ ] How to change the camera position and angle
+- [ ] Provide example code for each feature.
+
+## Step 8: Optimization and Final Testing
+- [ ] Test rendering at low resolution for faster debugging.
+- [ ] Implement parallel processing using the `rayon` crate for faster rendering.
+- [ ] Create final scenes in 800x600 resolution:
+    - [ ] Scene with a single sphere
+    - [ ] Scene with a cube and flat plane with reduced brightness
+    - [ ] Scene with a cube, sphere, cylinder, and plane
+    - [ ] Scene with all objects but from a different camera angle
+
+## Final Checks
+- [ ] Verify all core features work as intended.
+- [ ] Ensure documentation is clear and covers all functionalities.
+- [ ] Make sure the ray tracer outputs correct and expected results.
+
+---
+
+### Notes
+- [ ] Consider adding additional scene configuration options if time allows.
+- [ ] Document any known issues or limitations.
