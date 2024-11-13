@@ -241,7 +241,10 @@ Tap on your terminal `make` to run the program with the makefile or `cargo run -
 │   │   │   ├── plane.rs
 │   │   │   └── sphere.rs
 │   │   ├── plane_scene.rs
-│   │   ├── scene.rs
+│   │   ├── scene1.rs
+│   │   ├── scene2.rs
+│   │   ├── scene3.rs
+│   │   ├── scene5.rs
 │   │   └── sphere_scene.rs
 │   └── utils
 │       ├── constants.rs

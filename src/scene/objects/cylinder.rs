@@ -121,7 +121,7 @@ impl Cylinder {
         let hit_point = ray.at(t);
         let distance_xz =
             (hit_point.x - self.center.x).powi(2) + (hit_point.z - self.center.z).powi(2);
-        if distance_xz > self.radius.powi(2) + 1e-6 {
+        if distance_xz > self.radius.powi(2) + 1e-6{
             return false;
         }
 

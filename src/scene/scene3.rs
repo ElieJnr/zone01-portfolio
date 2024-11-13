@@ -1,6 +1,13 @@
 use std::rc::Rc;
 
-use crate::{models::{color::Color, vector::{Point3, Vec3}}, renderer::material::{lambertian::Lambertian, metal::Metal}, utils::constants::random_double};
+use crate::{
+    models::{
+        color::Color,
+        vector::{Point3, Vec3},
+    },
+    renderer::material::{lambertian::Lambertian, metal::Metal},
+    utils::constants::random_double,
+};
 
 use super::objects::{cube::Cube, cylinder::Cylinder, hittable_list::SceneObjects, sphere::Sphere};
 
@@ -26,23 +33,13 @@ pub fn scene3() -> SceneObjects {
             );
 
             if (center - Point3::new(4.0, 0.2, 0.0)).length() > 0.9 {
-                if choose_mat < 0.5 {
-                    // Diffuse Sphere
-                    let albedo = Color::random() * Color::random();
-                    let sphere_material = Rc::new(Lambertian::new(albedo));
-                    world.add(Box::new(Sphere::new(center, 0.2, sphere_material)));
-                } else if choose_mat < 0.7 {
+                if choose_mat < 0.7 {
                     // Diffuse Cube
                     let albedo = Color::random() * Color::random();
                     let cube_material = Rc::new(Lambertian::new(albedo));
                     let min = center - Vec3::new(0.0, 0.0, 0.0); // Small cube size
                     let max = center + Vec3::new(0.0, 0.0, 0.0);
                     world.add(Box::new(Cube::new(min, max, cube_material)));
-                } else if choose_mat < 0.85 {
-                    // Metal Sphere
-                    let albedo = Color::random_range(0.5, 1.0);
-                    let sphere_material = Rc::new(Metal::new(albedo));
-                    world.add(Box::new(Sphere::new(center, 0.2, sphere_material)));
                 } else {
                     // Metal Cube
                     let albedo = Color::random_range(0.5, 1.0);
@@ -75,7 +72,7 @@ pub fn scene3() -> SceneObjects {
         Point3::new(-2.0, 0.0, 0.0),
         0.5,
         1.0,
-        material3
+        material3,
     )));
 
     world

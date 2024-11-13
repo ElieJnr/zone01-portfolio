@@ -12,7 +12,7 @@ use models::{
 };
 use scene::{
     camera::Camera, light::Light, objects::hittable_list::SceneObjects, scene2::plane_scene,
-    scene3::scene3, scene1::sphere_scene,
+    scene5::scene5, scene1::sphere_scene, scene3::scene3
 };
 use utils::constants::random_double;
 use utils::{display::*, settings::RenderSettings};
@@ -68,7 +68,7 @@ pub fn compute_pixel_color(
 }
 
 pub fn setup_camera(settings: &RenderSettings) -> Camera {
-    let lookfrom = Point3::new(5.0, 2.0, 5.0);
+    let lookfrom = Point3::new(5.0, 2.0, 7.0);
 
     // Point où la caméra est dirigée.
     let lookat = Point3::new(0.0, 0.0, 0.0);
@@ -128,6 +128,7 @@ pub fn check_options(settings: &RenderSettings) {
     println!("    (2). a scene with a flat plane and a cube with lower brightness than in the sphere image");
     println!("    (3). a scene with one of each of all the objects (one cube, one sphere, one cylinder and one flat plane)");
     println!("    (4). a scene like the previous one, but with the camera in another position (same image from a different perspective)");
+    println!("    (5). a scene with one of each object, including bonus elements (particles, fluids, refractive objects)");
     println!("     Please enter the number of your choice:");
     println!("╚═                                                                                                      ═╝");
 
@@ -149,6 +150,10 @@ pub fn check_options(settings: &RenderSettings) {
         4 => {
             println!("Creating the scene N°3 with the camera in another position...");
             (scene3(), setup_custom_camera_for_scene4(&settings))
+        }
+        5 => {
+            println!("Creating a scene with one of each object...");
+            (scene5(), setup_camera(&settings))
         }
         _ => {
             println!("🤡 Hello Motherfucker 🤡");
