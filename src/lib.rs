@@ -11,8 +11,8 @@ use models::{
     vector::*,
 };
 use scene::{
-    camera::Camera, light::Light, objects::hittable_list::SceneObjects, scene2::plane_scene,
-    scene5::scene5, scene1::sphere_scene, scene3::scene3
+    camera::Camera, light::Light, objects::hittable_list::SceneObjects, scene1::sphere_scene,
+    scene2::plane_scene, scene3::scene3, scene5::scene5,
 };
 use utils::constants::random_double;
 use utils::{display::*, settings::RenderSettings};
@@ -133,6 +133,7 @@ pub fn check_options(settings: &RenderSettings) {
     println!("╚═                                                                                                      ═╝");
 
     let choice = get_player_choice();
+    let mut intensity = 1.0;
 
     let (scene, cam) = match choice {
         1 => {
@@ -141,6 +142,7 @@ pub fn check_options(settings: &RenderSettings) {
         }
         2 => {
             println!("Creating a scene with a flat plane and a cube...");
+            intensity = 0.2;
             (plane_scene(), setup_camera(&settings))
         }
         3 => {
@@ -161,7 +163,7 @@ pub fn check_options(settings: &RenderSettings) {
         }
     };
 
-    render_scene_with_camera(*settings, scene, &cam, choice);
+    render_scene_with_camera(*settings, scene, &cam, choice, intensity);
 }
 
 fn get_player_choice() -> u32 {
@@ -176,8 +178,9 @@ pub fn render_scene_with_camera(
     scene: SceneObjects,
     cam: &Camera,
     scene_num: u32,
+    intensity: f64,
 ) {
-    let light = setup_light(1.0);
+    let light = setup_light(intensity);
     let output_filename = format!("output_scene{}.ppm", scene_num);
     render_image(cam, &scene, light, &output_filename, &settings);
     display_completion_message();
