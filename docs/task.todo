@@ -60,5 +60,5 @@ Compréhension de base :
         ☐  Vérifier l'absence de connexions suspendues.
 
     Bonus:
-        ☐  Implémenter un deuxième système CGI (ex., Python, C++, Perl).
+        ☐  Implémenter un deuxième  système CGI (ex., Python, C++, Perl).
         ☐  Réécrire le serveur dans un autre langage (C ou C++), tester les mêmes fonctionnalités.
