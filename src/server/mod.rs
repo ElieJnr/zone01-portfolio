@@ -1,6 +1,10 @@
-pub mod http;
-pub mod handler;
 pub mod cgi;
+pub mod handler;
+pub mod http;
+
+use std::net::TcpListener;
+
+use handler::handle_connection;
 
 use crate::config::config::ServerConfig;
 
@@ -14,7 +18,16 @@ impl HttpServer {
     }
 
     pub fn run(&mut self) {
-        println!("Starting server on {}:{}", self.config.host, self.config.port);
-        // Logique du serveur à ajouter
+        let adresses: Vec<String> = self.config.get_adresses();
+        println!("{:?}", adresses);
+        for adresse in adresses {
+            let listener = TcpListener::bind(adresse.clone()).expect("adresse invalide");
+            println!("Starting server on {}", adresse);
+
+            for stream in listener.incoming() {
+                let stream = stream.unwrap();
+                handle_connection(stream);
+            }
+        }
     }
 }

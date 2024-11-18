@@ -1,0 +1,19 @@
+[[config]]
+host = "127.0.0.1"
+port = [8080,8081]
+name = "your_name"
+
+[[config.path]]
+path = "/elie"
+methods = ["GET"]
+file = "public/index.html" 
+
+[[config]]
+host = "127.0.0.2"
+port = [8080,8081]
+name = "your_name"
+
+[[config.path]]
+path = "/elie"
+methods = ["GET"]
+file = "public/index.html" 

@@ -7,8 +7,12 @@ use crate::config::config::load_config;
 use server::HttpServer;
 
 fn main() {
-    let config = load_config("config/server.conf");
+    let configs = load_config("config/server.toml");
 
-    let mut server = HttpServer::new(config);
-    server.run();
+    println!("{:?}", configs);
+
+    for server in configs {
+        let mut server = HttpServer::new(server);
+        server.run();
+    }
 }

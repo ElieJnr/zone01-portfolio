@@ -1,13 +1,13 @@
-// Gère les requêtes et réponses HTTP
-pub struct HttpRequest {}
-pub struct HttpResponse {}
+// // Gère les requêtes et réponses HTTP
+// pub struct HttpRequest {}
+// pub struct HttpResponse {}
 
-impl HttpResponse {
-    pub fn new() -> Self {
-        HttpResponse {}
-    }
+// impl HttpResponse {
+//     pub fn new() -> Self {
+//         HttpResponse {}
+//     }
 
-    pub fn set_status(&mut self, code: u16) {
-        println!("Setting status code to {}", code);
-    }
-}
+//     pub fn set_status(&mut self, code: u16) {
+//         println!("Setting status code to {}", code);
+//     }
+// }
