@@ -20,7 +20,10 @@ fn get_path(buffer: [u8; 1024], get: &[u8; 16]) -> (String, String) {
     let (path, status) = if buffer.starts_with(get) {
         (String::from("public/index.html"), String::from("200 OK"))
     } else {
-        (String::from("404.html"), String::from("404 NOT FOUND"))
+        (
+            String::from("public/404.html"),
+            String::from("404 NOT FOUND"),
+        )
     };
     (path, status)
 }
