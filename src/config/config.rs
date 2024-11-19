@@ -37,5 +37,5 @@ pub fn load_config(file_path: &str) -> Vec<ServerConfig> {
 
     let data: Data = toml::from_str(&content).expect("Could not read data");
 
-    data.config
+      data.config
 }
