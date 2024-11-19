@@ -1,41 +1,29 @@
 use std::{
     fs,
-    io::{Read, Write},
+    io::{BufRead, BufReader, Write},
     net::TcpStream,
 };
 
 pub fn handle_connection(mut stream: TcpStream) {
-    let mut buffer = [0; 1024];
-
-    stream.read(&mut buffer).unwrap();
-
-    let get = b"GET / HTTP/1.1\r\n";
-
-    let (path, status) = get_path(buffer, get);
-
-    serve_page(path, status, stream);
+    let buf_reader = BufReader::new(&mut stream);
+    let request_line = buf_reader.lines().next().unwrap().unwrap();
+    let (path, status_line) = get_request(request_line);
+    serve_page(path, status_line, stream);
 }
 
-fn get_path(buffer: [u8; 1024], get: &[u8; 16]) -> (String, String) {
-    let (path, status) = if buffer.starts_with(get) {
-        (String::from("public/index.html"), String::from("200 OK"))
+fn get_request(request_line: String) -> (String, String) {
+    let (status_line, filename) = if request_line == "GET / HTTP/1.1" {
+        ("HTTP/1.1 200 OK", "public/index.html")
     } else {
-        (
-            String::from("public/404.html"),
-            String::from("404 NOT FOUND"),
-        )
+        ("HTTP/1.1 404 NOT FOUND", "public/404.html")
     };
-    (path, status)
+    (filename.to_string(), status_line.to_string())
 }
 
-fn serve_page(path: String, status: String, mut stream: TcpStream) {
+fn serve_page(path: String, status_line: String, mut stream: TcpStream) {
     let contents = fs::read_to_string(path).unwrap();
-    let response = format!(
-        "HTTP/1.1 {} \r\nContent-Length: {}\r\n\r\n{}",
-        status,
-        contents.len(),
-        contents
-    );
-    stream.write(response.as_bytes()).unwrap();
+    let length = contents.len();
+    let response = format!("{status_line}\r\nContent-Length: {length}\r\n\r\n{contents}");
+    stream.write_all(response.as_bytes()).unwrap();
     stream.flush().unwrap();
 }
