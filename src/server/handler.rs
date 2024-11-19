@@ -4,38 +4,46 @@ use std::{
     net::TcpStream,
 };
 
-pub fn handle_connection(mut stream: TcpStream) {
+use crate::config::config::ServerConfig;
+
+pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) {
     let mut buffer = [0; 1024];
+    if stream.read(&mut buffer).is_err() {
+        eprintln!("Failed to read from stream.");
+        return;
+    }
 
-    stream.read(&mut buffer).unwrap();
+    let request = String::from_utf8_lossy(&buffer);
+    let path = request
+        .lines()
+        .next()
+        .and_then(|line| line.split_whitespace().nth(1));
 
-    let get = b"GET / HTTP/1.1\r\n";
-
-    let (path, status) = get_path(buffer, get);
-
-    serve_page(path, status, stream);
-}
-
-fn get_path(buffer: [u8; 1024], get: &[u8; 16]) -> (String, String) {
-    let (path, status) = if buffer.starts_with(get) {
-        (String::from("public/index.html"), String::from("200 OK"))
-    } else {
-        (
-            String::from("public/404.html"),
-            String::from("404 NOT FOUND"),
-        )
+    let response = match path {
+        Some(p) => match server.path.iter().find(|name| name.path == p) {
+            Some(name) => serve_page(name.file.clone(), "200 OK".to_string()),
+            None => serve_page("public/404.html".to_string(), "404 NOT FOUND".to_string()),
+        },
+        None => serve_page("public/400.html".to_string(), "400 BAD REQUEST".to_string()),
     };
-    (path, status)
+
+    if stream.write_all(response.as_bytes()).is_err() {
+        eprintln!("Failed to write to stream.");
+    }
+    let _ = stream.flush();
 }
 
-fn serve_page(path: String, status: String, mut stream: TcpStream) {
-    let contents = fs::read_to_string(path).unwrap();
-    let response = format!(
-        "HTTP/1.1 {} \r\nContent-Length: {}\r\n\r\n{}",
-        status,
-        contents.len(),
-        contents
-    );
-    stream.write(response.as_bytes()).unwrap();
-    stream.flush().unwrap();
+fn serve_page(path: String, status: String) -> String {
+    let response = match fs::read_to_string(path) {
+        Ok(contents) => {
+            format!(
+                "HTTP/1.1 {}\r\nContent-Length: {}\r\n\r\n{}",
+                status,
+                contents.len(),
+                contents
+            )
+        }
+        Err(_) => format!("HTTP/1.1 500 INTERNAL SERVER ERROR\r\n\r\nInternal Server Error"),
+    };
+    response
 }

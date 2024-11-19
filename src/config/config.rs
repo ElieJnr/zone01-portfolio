@@ -7,7 +7,7 @@ struct Data {
     config: Vec<ServerConfig>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 pub struct ServerConfig {
     pub host: String,
     pub port: Vec<u16>,
@@ -25,11 +25,11 @@ impl ServerConfig {
     }
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 pub struct Path {
-    path: String,
-    methods: Vec<String>,
-    file: String,
+    pub path: String,
+    pub methods: Vec<String>,
+    pub file: String,
 }
 
 pub fn load_config(file_path: &str) -> Vec<ServerConfig> {
@@ -37,5 +37,5 @@ pub fn load_config(file_path: &str) -> Vec<ServerConfig> {
 
     let data: Data = toml::from_str(&content).expect("Could not read data");
 
-      data.config
+    data.config
 }

@@ -7,7 +7,7 @@ use std::{net::TcpListener, thread::spawn};
 use handler::handle_connection;
 
 use crate::config::config::ServerConfig;
-
+#[derive()]
 pub struct HttpServer {
     config: ServerConfig,
 }
@@ -21,13 +21,14 @@ impl HttpServer {
         println!("{:?}", adresses);
 
         for adresse in adresses {
+            let server = self.config.clone();
             spawn(move || {
                 let listener = TcpListener::bind(&adresse).expect("adresse invalide");
                 println!("Starting server on {}", adresse);
 
                 for stream in listener.incoming() {
                     let stream = stream.unwrap();
-                    handle_connection(stream);
+                    handle_connection(stream, server.clone());
                 }
             });
         }
