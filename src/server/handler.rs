@@ -8,6 +8,7 @@ use crate::config::config::ServerConfig;
 
 pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) {
     let mut buffer = [0; 1024];
+
     if stream.read(&mut buffer).is_err() {
         eprintln!("Failed to read from stream.");
         return;
@@ -22,9 +23,9 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) {
     let response = match path {
         Some(p) => match server.path.iter().find(|name| name.path == p) {
             Some(name) => serve_page(name.file.clone(), "200 OK".to_string()),
-            None => serve_page("public/404.html".to_string(), "404 NOT FOUND".to_string()),
+            None => serve_page(server.err_path.not_found, "404 NOT FOUND".to_string()),
         },
-        None => serve_page("public/400.html".to_string(), "400 BAD REQUEST".to_string()),
+        None => serve_page(server.err_path.bad_request, "400 BAD REQUEST".to_string()),
     };
 
     if stream.write_all(response.as_bytes()).is_err() {
@@ -47,3 +48,4 @@ fn serve_page(path: String, status: String) -> String {
     };
     response
 }
+

@@ -18,7 +18,6 @@ impl HttpServer {
     }
     pub fn run(&mut self) {
         let adresses: Vec<String> = self.config.get_adresses();
-        println!("{:?}", adresses);
 
         for adresse in adresses {
             let server = self.config.clone();

@@ -1,6 +1,6 @@
 [[config]]
 host = "127.0.0.1"
-port = [8080,8081]
+port = [8080,8081,5500,5000,1111]
 name = "your_name"
 
 [[config.path]]
@@ -13,6 +13,14 @@ path = "/elie"
 methods = ["GET"]
 file = "public/test.html" 
 
+[config.err_path]
+not_found = "public/404.html"
+bad_request = "public/400.html"
+forbidden = "public/403.html"
+not_allowed = "public/405.html"
+too_large = "public/413.html"
+internal_server_error = "public/500.html"
+
 [[config]]
 host = "127.0.0.2"
 port = [8080,8081]
@@ -22,3 +30,11 @@ name = "your_name"
 path = "/elie"
 methods = ["GET"]
 file = "public/index.html" 
+
+[config.err_path]
+not_found = "public/404.html"
+bad_request = "public/400.html"
+forbidden = "public/403.html"
+not_allowed = "public/405.html"
+too_large = "public/413.html"
+internal_server_error = "public/500.html"
