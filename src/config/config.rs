@@ -2,6 +2,8 @@ use serde_derive::Deserialize;
 use std::fs;
 use toml;
 
+use crate::errors::ErrPath;
+
 #[derive(Deserialize, Debug)]
 struct Data {
     config: Vec<ServerConfig>,
@@ -39,14 +41,4 @@ pub fn load_config(file_path: &str) -> Vec<ServerConfig> {
     let data: Data = toml::from_str(&content).expect("Could not read data");
 
     data.config
-}
-
-#[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
-pub struct ErrPath {
-    pub not_found: String,
-    pub bad_request: String,
-    pub forbidden: String,
-    pub not_allowed: String,
-    pub too_large: String,
-    pub internal_server_error: String,
 }
