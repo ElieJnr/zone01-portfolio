@@ -9,12 +9,16 @@ use crate::config::config::ServerConfig;
 pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) {
     let mut buffer = [0; 1024];
 
+
     if stream.read(&mut buffer).is_err() {
         eprintln!("Failed to read from stream.");
         return;
     }
 
+    println!("Request received: {:?}", stream);
+
     let request = String::from_utf8_lossy(&buffer);
+
     let path = request
         .lines()
         .next()
@@ -48,4 +52,3 @@ fn serve_page(path: String, status: String) -> String {
     };
     response
 }
-
