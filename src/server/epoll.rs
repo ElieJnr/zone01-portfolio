@@ -1,20 +1,33 @@
-use libc::{epoll_create1, epoll_ctl, epoll_wait, EPOLLIN, EPOLL_CTL_ADD};
+use libc::{epoll_ctl, epoll_wait, EPOLLIN, EPOLL_CTL_ADD};
 use std::collections::HashMap;
 use std::io::{self, Error, ErrorKind};
 use std::net::TcpListener;
 use std::os::unix::io::{AsRawFd, RawFd};
 
-use crate::config::config::Data;
 use super::handler::handle_connection;
+use crate::config::config::Data;
 
 const MAX_EVENTS: usize = 10;
 
-fn create_epoll() -> Result<RawFd, io::Error> {
-    let epoll_fd = unsafe { epoll_create1(0) };
-    if epoll_fd == -1 {
-        return Err(io::Error::last_os_error());
+#[allow(unused_macros)]
+macro_rules! syscall {
+    ($fn: ident ( $($arg: expr),* $(,)* ) ) => {{
+        let res = unsafe { libc::$fn($($arg, )*) };
+        if res == -1 {
+            Err(std::io::Error::last_os_error())
+        } else {
+            Ok(res)
+        }
+    }};
+}
+
+fn epoll_create() -> io::Result<RawFd> {
+    let fd = syscall!(epoll_create1(0))?;
+    if let Ok(flags) = syscall!(fcntl(fd, libc::F_GETFD)) {
+        let _ = syscall!(fcntl(fd, libc::F_SETFD, flags | libc::FD_CLOEXEC));
     }
-    Ok(epoll_fd)
+
+    Ok(fd)
 }
 
 fn add_fd_to_epoll(epoll_fd: RawFd, fd: RawFd) -> Result<(), io::Error> {
@@ -23,7 +36,12 @@ fn add_fd_to_epoll(epoll_fd: RawFd, fd: RawFd) -> Result<(), io::Error> {
         u64: fd as u64,
     };
     let res = unsafe {
-        epoll_ctl(epoll_fd, EPOLL_CTL_ADD, fd, &mut ev as *mut libc::epoll_event)
+        epoll_ctl(
+            epoll_fd,
+            EPOLL_CTL_ADD,
+            fd,
+            &mut ev as *mut libc::epoll_event,
+        )
     };
     if res == -1 {
         return Err(io::Error::last_os_error());
@@ -37,11 +55,16 @@ fn bind_and_listen(host: &str, port: u16) -> Result<TcpListener, io::Error> {
     Ok(listener)
 }
 
-fn handle_epoll_events(epoll_fd: RawFd, listener_map: &HashMap<RawFd, TcpListener>, data: &Data) -> Result<(), io::Error> {
-    let mut events = vec![libc::epoll_event { events: 0, u64: 0 }; MAX_EVENTS];
+fn handle_epoll_events(
+    epoll_fd: RawFd,
+    listener_map: &HashMap<RawFd, TcpListener>,
+    data: &Data,
+) -> Result<(), io::Error> {
+    let mut events = vec![libc::epoll_event { events: 0, u64: 0 }; 1024];
 
     loop {
-        let nfds = unsafe { epoll_wait(epoll_fd, events.as_mut_ptr(), MAX_EVENTS as i32, 1000) };
+        events.resize(1024, libc::epoll_event { events: 0, u64: 0 });
+        let nfds = unsafe { epoll_wait(epoll_fd, events.as_mut_ptr(), MAX_EVENTS as i32, 10) };
 
         if nfds == -1 {
             return Err(io::Error::last_os_error());
@@ -54,20 +77,25 @@ fn handle_epoll_events(epoll_fd: RawFd, listener_map: &HashMap<RawFd, TcpListene
             if event.events & EPOLLIN as u32 != 0 {
                 if let Some(listener) = listener_map.get(&fd) {
                     let (stream, _) = listener.accept()?;
+                    stream.set_nonblocking(true)?;
                     let server = data.get_path(listener.local_addr()?.to_string());
                     if let Some(server) = server {
-                        handle_connection(stream, server);
+                        if handle_connection(stream, server) {
+                            // remove_interest(epoll_fd, fd)?;
+                        }
                     } else {
                         return Err(Error::new(ErrorKind::NotFound, "Server not found"));
                     }
                 }
+            } else {
+                println!("event dont exist")
             }
         }
     }
 }
 
 pub fn run_servers(data: &Data) -> Result<(), io::Error> {
-    let epoll_fd = create_epoll()?;
+    let epoll_fd = epoll_create()?;
     let mut listener_map = HashMap::new();
 
     for server_config in &data.config {
@@ -81,6 +109,27 @@ pub fn run_servers(data: &Data) -> Result<(), io::Error> {
             );
         }
     }
+    println!("{:?}", listener_map);
 
     handle_epoll_events(epoll_fd, &listener_map, data)
 }
+
+// fn add_interest(epoll_fd: RawFd, fd: RawFd, mut event: libc::epoll_event) -> io::Result<()> {
+//     syscall!(epoll_ctl(epoll_fd, libc::EPOLL_CTL_ADD, fd, &mut event))?;
+//     Ok(())
+// }
+
+// fn modify_interest(epoll_fd: RawFd, fd: RawFd, mut event: libc::epoll_event) -> io::Result<()> {
+//     syscall!(epoll_ctl(epoll_fd, libc::EPOLL_CTL_MOD, fd, &mut event))?;
+//     Ok(())
+// }
+
+// fn remove_interest(epoll_fd: RawFd, fd: RawFd) -> io::Result<()> {
+//     syscall!(epoll_ctl(
+//         epoll_fd,
+//         libc::EPOLL_CTL_DEL,
+//         fd,
+//         std::ptr::null_mut()
+//     ))?;
+//     Ok(())
+// }
