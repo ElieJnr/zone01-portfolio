@@ -7,14 +7,13 @@ use std::{
 use crate::{config::config::ServerConfig, server::cgi::run_cgi_script};
 
 pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
-    let mut buffer = [0; 1024];
-
-    println!("stream: {:?}", stream);
+    let mut buffer = [0; 2048];
 
     if let Err(e) = stream.read(&mut buffer) {
         eprintln!("Failed to read from stream: {}", e);
         return false;
     }
+    println!("stream: {:?}", stream);
 
     let request = String::from_utf8_lossy(&buffer);
     let path = request
@@ -44,6 +43,7 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
         eprintln!("Failed to flush stream: {}", e);
         return false;
     }
+
     true
 }
 

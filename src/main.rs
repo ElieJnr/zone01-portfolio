@@ -10,6 +10,6 @@ fn main() {
     let configs = load_config("config/server.toml");
 
     if let Err(e) = run_servers(&Data::new(configs)) {
-        eprintln!("Error running servers: {}", e);
+        eprintln!("lungwa kuna: {}", e);
     }
 }

@@ -1,6 +1,6 @@
 [[config]]
 host = "127.0.0.1"
-port = [8080,8081,5500,5000,1111]
+port = [8080,8081]
 name = "your_name"
 
 [[config.path]]
@@ -12,6 +12,11 @@ file = "public/index.html"
 path = "/cgi"
 methods = ["GET"]
 file = "cgi/script.py" 
+
+[[config.path]]
+path = "/elie"
+methods = ["GET"]
+file = "cgi/cgi.py" 
 
 [config.err_path]
 not_found = "public/404.html"

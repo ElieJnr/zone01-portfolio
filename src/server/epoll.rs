@@ -1,4 +1,4 @@
-use libc::{epoll_ctl, epoll_wait, EPOLLIN, EPOLL_CTL_ADD};
+use libc::{epoll_ctl, epoll_wait, EPOLLIN, EPOLLOUT, EPOLL_CTL_ADD};
 use std::collections::HashMap;
 use std::io::{self, Error, ErrorKind};
 use std::net::TcpListener;
@@ -7,7 +7,7 @@ use std::os::unix::io::{AsRawFd, RawFd};
 use super::handler::handle_connection;
 use crate::config::config::Data;
 
-const MAX_EVENTS: usize = 10;
+const MAX_EVENTS: usize = 100;
 
 #[allow(unused_macros)]
 macro_rules! syscall {
@@ -32,7 +32,7 @@ fn epoll_create() -> io::Result<RawFd> {
 
 fn add_fd_to_epoll(epoll_fd: RawFd, fd: RawFd) -> Result<(), io::Error> {
     let mut ev = libc::epoll_event {
-        events: EPOLLIN as u32,
+        events: (EPOLLIN | EPOLLOUT) as u32,
         u64: fd as u64,
     };
     let res = unsafe {
@@ -64,7 +64,8 @@ fn handle_epoll_events(
 
     loop {
         events.resize(1024, libc::epoll_event { events: 0, u64: 0 });
-        let nfds = unsafe { epoll_wait(epoll_fd, events.as_mut_ptr(), MAX_EVENTS as i32, 10) };
+        //events.clear();
+        let nfds = unsafe { epoll_wait(epoll_fd, events.as_mut_ptr(), MAX_EVENTS as i32, 1000) };
 
         if nfds == -1 {
             return Err(io::Error::last_os_error());
@@ -74,21 +75,21 @@ fn handle_epoll_events(
             let event = &events[i];
             let fd = event.u64 as RawFd;
 
-            if event.events & EPOLLIN as u32 != 0 {
-                if let Some(listener) = listener_map.get(&fd) {
-                    let (stream, _) = listener.accept()?;
-                    stream.set_nonblocking(true)?;
+            if let Some(listener) = listener_map.get(&fd) {
+                if let Ok((stream, _)) = listener.accept() {
+                    println!("stream on loop{:?}", stream);
+                    // let stream_fd = stream.as_raw_fd();
+                    // stream.set_nonblocking(true).unwrap();
+                    // add_fd_to_epoll(epoll_fd, stream.as_raw_fd())?;
                     let server = data.get_path(listener.local_addr()?.to_string());
                     if let Some(server) = server {
                         if handle_connection(stream, server) {
-                            // remove_interest(epoll_fd, fd)?;
+                            // close(stream_fd);
                         }
                     } else {
                         return Err(Error::new(ErrorKind::NotFound, "Server not found"));
                     }
-                }
-            } else {
-                println!("event dont exist")
+                };
             }
         }
     }
@@ -113,23 +114,3 @@ pub fn run_servers(data: &Data) -> Result<(), io::Error> {
 
     handle_epoll_events(epoll_fd, &listener_map, data)
 }
-
-// fn add_interest(epoll_fd: RawFd, fd: RawFd, mut event: libc::epoll_event) -> io::Result<()> {
-//     syscall!(epoll_ctl(epoll_fd, libc::EPOLL_CTL_ADD, fd, &mut event))?;
-//     Ok(())
-// }
-
-// fn modify_interest(epoll_fd: RawFd, fd: RawFd, mut event: libc::epoll_event) -> io::Result<()> {
-//     syscall!(epoll_ctl(epoll_fd, libc::EPOLL_CTL_MOD, fd, &mut event))?;
-//     Ok(())
-// }
-
-// fn remove_interest(epoll_fd: RawFd, fd: RawFd) -> io::Result<()> {
-//     syscall!(epoll_ctl(
-//         epoll_fd,
-//         libc::EPOLL_CTL_DEL,
-//         fd,
-//         std::ptr::null_mut()
-//     ))?;
-//     Ok(())
-// }
