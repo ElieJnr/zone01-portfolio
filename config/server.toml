@@ -9,9 +9,9 @@ methods = ["GET"]
 file = "public/index.html" 
 
 [[config.path]]
-path = "/elie"
+path = "/cgi"
 methods = ["GET"]
-file = "public/test.html" 
+file = "cgi/script.py" 
 
 [config.err_path]
 not_found = "public/404.html"

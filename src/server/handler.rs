@@ -4,7 +4,7 @@ use std::{
     net::TcpStream,
 };
 
-use crate::config::config::ServerConfig;
+use crate::{config::config::ServerConfig, server::cgi::run_cgi_script};
 
 pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
     let mut buffer = [0; 1024];
@@ -24,7 +24,13 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
 
     let response = match path {
         Some(p) => match server.path.iter().find(|name| name.path == p) {
-            Some(name) => serve_page(&name.file, "200 OK"),
+            Some(name) => {
+                if name.file.ends_with(".py") {
+                    run_cgi_script(&name.file)
+                } else {
+                    serve_page(&name.file.clone(), "200 OK")
+                }
+            }
             None => serve_page(&server.err_path.not_found, "404 NOT FOUND"),
         },
         None => serve_page(&server.err_path.bad_request, "400 BAD REQUEST"),
