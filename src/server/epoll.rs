@@ -1,5 +1,6 @@
 use libc::{epoll_ctl, epoll_wait, EPOLLIN, EPOLLOUT, EPOLL_CTL_ADD};
 use std::collections::HashMap;
+use std::fs::create_dir_all;
 use std::io::{self, Error, ErrorKind};
 use std::net::TcpListener;
 use std::os::unix::io::{AsRawFd, RawFd};
@@ -98,17 +99,18 @@ fn handle_epoll_events(
 pub fn run_servers(data: &Data) -> Result<(), io::Error> {
     let epoll_fd = epoll_create()?;
     let mut listener_map = HashMap::new();
-
     for server_config in &data.config {
         for &port in &server_config.port {
             let listener = bind_and_listen(&server_config.host, port)?;
             add_fd_to_epoll(epoll_fd, listener.as_raw_fd())?;
             listener_map.insert(listener.as_raw_fd(), listener);
+
             println!(
                 "{} server running on {}:{}",
                 server_config.name, server_config.host, port
             );
         }
+        create_dir_all(server_config.name.clone())?;
     }
     println!("{:?}", listener_map);
 

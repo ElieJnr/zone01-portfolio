@@ -6,17 +6,61 @@ name = "your_name"
 [[config.path]]
 path = "/"
 methods = ["GET"]
-file = "public/index.html" 
+file = ["public/index.html", "public/hello.html", "public/salut.py", "public/test.go"]
+folder = ["docA", "docB"]
+default = ""
+listing = true
 
 [[config.path]]
 path = "/cgi"
 methods = ["GET"]
-file = "cgi/script.py" 
+file = ["cgi/script.py"]
+folder = ["docA", "docB"]
+default = ""
+listing = true 
 
 [[config.path]]
 path = "/elie"
 methods = ["GET"]
-file = "cgi/cgi.py" 
+file = ["public/test.html","public/index.html", "public/hello.html", "public/salut.py", "public/test.go", "cgi/cgi.py"]
+folder = ["/elie/docA", "/elie/docB", "/elie/docZ"]
+default = ""
+listing = true 
+
+
+[[config.path]]
+path = "/elie/docA"
+methods = ["GET"]
+file = ["public/test.html","public/index.html", "public/hello.html", "public/salut.py", "public/test.go", "cgi/cgi.py"]
+folder = ["/elie/docA/docC", "/elie/docA/docD"]
+default = ""
+listing = true 
+
+
+[[config.path]]
+path = "/elie/docB"
+methods = ["GET"]
+file = ["public/test.html","public/index.html", "public/hello.html", "public/salut.py", "public/test.go", "cgi/cgi.py"]
+folder = ["/elie/docB/docE", "/elie/docB/docF"]
+default = ""
+listing = false 
+
+
+[[config.path]]
+path = "/elie/docZ"
+methods = ["GET"]
+file = ["public/test.html","public/index.html", "public/hello.html", "public/salut.py", "public/test.go", "cgi/cgi.py"]
+folder = ["/elie/docB/docE", "/elie/docB/docF"]
+default = "public/hello.html"
+listing = false 
+
+[[config.path]]
+path = "/ouz"
+methods = ["GET","POST"]
+file = ["public/test.html"]
+folder = ["docA", "docB"]
+default = "public/hello.html"
+listing = true
 
 [config.err_path]
 not_found = "public/404.html"
@@ -29,12 +73,15 @@ internal_server_error = "public/500.html"
 [[config]]
 host = "127.0.0.2"
 port = [8080,8081]
-name = "your_name"
+name = "your_name1"
 
 [[config.path]]
 path = "/elie"
 methods = ["GET"]
-file = "public/index.html" 
+file = ["public/index.html"]
+folder = ["docA", "docB"]
+default = ""
+listing = true 
 
 [config.err_path]
 not_found = "public/404.html"

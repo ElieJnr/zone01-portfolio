@@ -9,7 +9,7 @@ pub struct Data {
     pub config: Vec<ServerConfig>,
 }
 
-impl Data {
+impl Data { 
     pub fn new(config: Vec<ServerConfig>) -> Data {
         Data { config }
     }
@@ -50,7 +50,10 @@ pub struct ServerConfig {
 pub struct Path {
     pub path: String,
     pub methods: Vec<String>,
-    pub file: String,
+    pub file: Vec<String>,
+    pub folder: Vec<String>,
+    pub default : String,
+    pub listing : bool
 }
 
 pub fn load_config(file_path: &str) -> Vec<ServerConfig> {

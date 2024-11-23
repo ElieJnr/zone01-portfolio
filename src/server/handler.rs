@@ -16,18 +16,25 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
     println!("stream: {:?}", stream);
 
     let request = String::from_utf8_lossy(&buffer);
-    let path = request
-        .lines()
-        .next()
-        .and_then(|line| line.split_whitespace().nth(1));
+    let (_method, path) = parse_http_request(&request);
+
+    
 
     let response = match path {
         Some(p) => match server.path.iter().find(|name| name.path == p) {
             Some(name) => {
-                if name.file.ends_with(".py") {
-                    run_cgi_script(&name.file)
-                } else {
-                    serve_page(&name.file.clone(), "200 OK")
+                
+                // if name.file.ends_with(".py") {
+                //     run_cgi_script(&name.file)
+                // } else {
+                //     serve_page(&name.file.clone(), "200 OK")
+                if name.default != "" {
+                    serve_page(&name.default, "200 OK")
+                } else if name.listing {
+                    run_cgi_script("cgi/script.py",name.file.clone(),name.folder.clone())
+                    // serve_page(&name.file[0], "200 OK")
+                }else{
+                    serve_page("public/403.html", "403 Forbidden")
                 }
             }
             None => serve_page(&server.err_path.not_found, "404 NOT FOUND"),
@@ -57,4 +64,14 @@ fn serve_page(path: &str, status: &str) -> String {
         ),
         Err(_) => "HTTP/1.1 500 INTERNAL SERVER ERROR\r\n\r\nInternal Server Error".to_string(),
     }
+}
+fn parse_http_request(request: &str) -> (&str, Option<&str>) {
+    let mut lines = request.lines();
+    if let Some(first_line) = lines.next() {
+        let parts: Vec<&str> = first_line.split_whitespace().collect();
+        if parts.len() >= 2 {
+            return (parts[0], Some(parts[1]));
+        }
+    }
+    ("", None)
 }
