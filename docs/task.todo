@@ -19,7 +19,7 @@ Compréhension de base :
         ✔  Supporter la configuration pour un serveur unique sur un port unique. @done(24-11-25 11:31)
         ✔  Configurer plusieurs serveurs avec des ports et des hôtes différents. @done(24-11-25 11:32)
         ✔  Supporter la configuration de pages d'erreur personnalisées. @done(24-11-25 11:32)
-        ☐  Implémenter une limitation de la taille du corps de la requête client (upload).
+        ✔  Implémenter une limitation de la taille du corps de la requête client (upload). @done(24-11-25 11:41)
         ✔  Configurer des routes personnalisées avec les options suivantes : @done(24-11-25 11:32)
         ✔  Fichier par défaut si l'URL est un répertoire. @done(24-11-25 11:32)
         ✔  Liste des méthodes HTTP acceptées. @done(24-11-25 11:32)
