@@ -32,24 +32,30 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
         return false;
     }
 
-    let (_method, path) = parse_http_request(&request);
+    let (method, path) = parse_http_request(&request);
+
 
     let response = match path {
-        Some(p) => match server.path.iter().find(|name| name.path == p) {
-            Some(name) => {
-                if name.default != "" {
-                    serve_page(&name.default, "200 OK")
-                } else if name.listing {
-                    serve_dyn_page(name.file.clone(), name.folder.clone(), "200 OK")
-                    // run_cgi_script("cgi/script.py",name.file.clone(),name.folder.clone())
-                    // serve_page(&name.file[0], "200 OK")
+        Some(p) => match server.path.iter().find(|name| p == name.path) {
+            Some(route) => {
+                if route.methods.contains(&method.to_string()) {
+                    if route.file.iter().any(|f| f.ends_with(".py")) && route.path == "/cgi" {
+                        let script = route.file.iter().find(|f| f.ends_with(".py")).unwrap();
+                        run_cgi_script(script)
+                    } else if route.listing {
+                        serve_dyn_page(route.file.clone(), route.folder.clone(), "200 OK")
+                    } else if !route.default.is_empty() {
+                        serve_page(&route.default, "200 OK")
+                    } else {
+                        serve_page("public/403.html", "403 Forbidden")
+                    }
                 } else {
-                    serve_page("public/403.html", "403 Forbidden")
+                    serve_page(&server.err_path.not_allowed, "405 Method Not Allowed")
                 }
             }
-            None => serve_page(&server.err_path.not_found, "404 NOT FOUND"),
+            None => serve_page(&server.err_path.not_found, "404 Not Found"),
         },
-        None => serve_page(&server.err_path.bad_request, "400 BAD REQUEST"),
+        None => serve_page(&server.err_path.bad_request, "400 Bad Request"),
     };
 
     if let Err(e) = stream.write_all(response.as_bytes()) {
@@ -88,7 +94,6 @@ fn parse_http_request(request: &str) -> (&str, Option<&str>) {
 }
 
 fn serve_dyn_page(files: Vec<String>, folders: Vec<String>, status: &str) -> String {
-    
     let html = generate_html(files, folders);
 
     format!(
@@ -106,23 +111,18 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     html.push_str("<html>\n");
     html.push_str("<body>\n");
 
-    
     html.push_str("<h1>Files</h1>\n");
     for file in files {
-
         let file_name = file.split('/').last().unwrap_or(&file);
         html.push_str(&format!("<p>{}</p>\n", file_name));
     }
 
-    
     html.push_str("<h1>Folders</h1>\n");
     for folder in folders {
-        
         let folder_name = folder.split('/').last().unwrap_or(&folder);
         html.push_str(&format!("<a href='{}'>{}</a><br>\n", folder, folder_name));
     }
 
-    
     html.push_str("</body>\n");
     html.push_str("</html>\n");
 

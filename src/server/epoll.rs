@@ -1,14 +1,15 @@
-use libc::{epoll_ctl, epoll_wait, EPOLLIN, EPOLLOUT, EPOLL_CTL_ADD};
+use libc::{epoll_ctl, EPOLLIN, EPOLL_CTL_ADD};
 use std::collections::HashMap;
 use std::fs::create_dir_all;
 use std::io::{self, Error, ErrorKind};
 use std::net::TcpListener;
 use std::os::unix::io::{AsRawFd, RawFd};
+use std::time::{Duration, Instant};
 
 use super::handler::handle_connection;
 use crate::config::config::Data;
 
-const MAX_EVENTS: usize = 100;
+const MAX_EVENTS: usize = 1024;
 
 #[allow(unused_macros)]
 macro_rules! syscall {
@@ -27,27 +28,30 @@ fn epoll_create() -> io::Result<RawFd> {
     if let Ok(flags) = syscall!(fcntl(fd, libc::F_GETFD)) {
         let _ = syscall!(fcntl(fd, libc::F_SETFD, flags | libc::FD_CLOEXEC));
     }
-
     Ok(fd)
 }
 
 fn add_fd_to_epoll(epoll_fd: RawFd, fd: RawFd) -> Result<(), io::Error> {
     let mut ev = libc::epoll_event {
-        events: (EPOLLIN | EPOLLOUT) as u32,
+        events: (EPOLLIN) as u32, // Only listen for incoming data by default
         u64: fd as u64,
     };
-    let res = unsafe {
-        epoll_ctl(
-            epoll_fd,
-            EPOLL_CTL_ADD,
-            fd,
-            &mut ev as *mut libc::epoll_event,
-        )
-    };
+    let res = unsafe { epoll_ctl(epoll_fd, EPOLL_CTL_ADD, fd, &mut ev as *mut _) };
     if res == -1 {
         return Err(io::Error::last_os_error());
     }
     Ok(())
+}
+
+fn poll_events(epoll_fd: RawFd) -> io::Result<Vec<libc::epoll_event>> {
+    let mut events = vec![libc::epoll_event { events: 0, u64: 0 }; MAX_EVENTS];
+    let nfds = syscall!(epoll_wait(
+        epoll_fd,
+        events.as_mut_ptr(),
+        MAX_EVENTS as i32,
+        1000
+    ))?;
+    Ok(events.into_iter().take(nfds as usize).collect())
 }
 
 fn bind_and_listen(host: &str, port: u16) -> Result<TcpListener, io::Error> {
@@ -60,31 +64,42 @@ fn handle_epoll_events(
     epoll_fd: RawFd,
     listener_map: &HashMap<RawFd, TcpListener>,
     data: &Data,
+    connection_timeouts: &mut HashMap<RawFd, Instant>,
 ) -> Result<(), io::Error> {
-    let mut events = vec![libc::epoll_event { events: 0, u64: 0 }; 1024];
-
     loop {
-        events.resize(1024, libc::epoll_event { events: 0, u64: 0 });
-        let nfds = unsafe { epoll_wait(epoll_fd, events.as_mut_ptr(), MAX_EVENTS as i32, 1000) };
+        let events = poll_events(epoll_fd)?;
 
-        if nfds == -1 {
-            return Err(io::Error::last_os_error());
-        }
-
-        for i in 0..nfds as usize {
-            let event = &events[i];
+        for event in events {
             let fd = event.u64 as RawFd;
 
             if let Some(listener) = listener_map.get(&fd) {
                 if let Ok((stream, _)) = listener.accept() {
-                    println!("stream on loop{:?}", stream);
+                    println!("Accepted connection: {:?}", stream);
+
+                    // Timeout tracking
+                    let connection_fd = stream.as_raw_fd();
+                    connection_timeouts.insert(connection_fd, Instant::now());
+
                     let server = data.get_path(listener.local_addr()?.to_string());
                     if let Some(server) = server {
-                        if handle_connection(stream, server) {}
+                        if handle_connection(stream, server) {
+                            connection_timeouts.remove(&connection_fd);
+                        }
                     } else {
                         return Err(Error::new(ErrorKind::NotFound, "Server not found"));
                     }
-                };
+                } else {
+                    eprintln!("Failed to accept connection on listener");
+                }
+            } else if connection_timeouts.contains_key(&fd) {
+                // Timeout handling
+                if let Some(&start_time) = connection_timeouts.get(&fd) {
+                    if start_time.elapsed() > Duration::from_secs(30) {
+                        eprintln!("Closing idle connection: fd {}", fd);
+                        let _ = unsafe { libc::close(fd) };
+                        connection_timeouts.remove(&fd);
+                    }
+                }
             }
         }
     }
@@ -93,6 +108,8 @@ fn handle_epoll_events(
 pub fn run_servers(data: &Data) -> Result<(), io::Error> {
     let epoll_fd = epoll_create()?;
     let mut listener_map = HashMap::new();
+    let mut connection_timeouts: HashMap<RawFd, Instant> = HashMap::new();
+
     for server_config in &data.config {
         for &port in &server_config.port {
             let listener = bind_and_listen(&server_config.host, port)?;
@@ -106,7 +123,6 @@ pub fn run_servers(data: &Data) -> Result<(), io::Error> {
         }
         create_dir_all(server_config.name.clone())?;
     }
-    println!("{:?}", listener_map);
 
-    handle_epoll_events(epoll_fd, &listener_map, data)
+    handle_epoll_events(epoll_fd, &listener_map, data, &mut connection_timeouts)
 }

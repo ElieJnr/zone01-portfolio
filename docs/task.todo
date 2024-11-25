@@ -46,10 +46,10 @@ Compréhension de base :
         ☐  Assurer le bon fonctionnement d’un CGI avec données en mode chunked et non-chunked.
 
     Système CGI:
-        ☐  Configurer le serveur pour exécuter un CGI en fonction de l'extension de fichier.
-        ☐  Implémenter un système CGI de base (ex., PHP ou Python) et tester son fonctionnement.
-        ☐  Supporter les extensions configurées pour le CGI et gérer correctement le `PATH_INFO`.
-        ☐  Assurer que le serveur peut forker un processus pour exécuter le CGI.
+        ✔  Configurer le serveur pour exécuter un CGI en fonction de l'extension de fichier. @done(24-11-25 16:37)
+        ✔  Implémenter un système CGI de base (ex., PHP ou Python) et tester son fonctionnement. @done(24-11-25 16:37)
+        ✔  Supporter les extensions configurées pour le CGI et gérer correctement le `PATH_INFO`. @done(24-11-25 16:37)
+        ✔  Assurer que le serveur peut forker un processus pour exécuter le CGI. @done(24-11-25 16:37)
 
     Gestion des Ports:
         ✔  Configurer plusieurs ports et s'assurer que le serveur fonctionne correctement avec eux. @done(24-11-25 11:32)

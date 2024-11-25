@@ -6,18 +6,18 @@ name = "your_name"
 [[config.path]]
 path = "/"
 methods = ["GET"]
-file = ["public/index.html", "public/hello.html", "public/salut.py", "public/test.go"]
+file = ["public/index.html", "public/hello.html", "public/test.go"]
 folder = ["docA", "docB"]
 default = ""
 listing = true
 
 [[config.path]]
 path = "/cgi"
-methods = ["GET"]
-file = ["cgi/script.py"]
-folder = ["docA", "docB"]
-default = ""
-listing = true 
+methods = ["GET"]          
+file = ["cgi/script.py"]           
+folder = []                        
+default = "cgi/script.py"         
+listing = false  
 
 [[config.path]]
 path = "/elie"
