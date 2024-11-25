@@ -6,8 +6,10 @@ use std::{
 
 use crate::{config::config::ServerConfig, server::cgi::run_cgi_script};
 
+const MAX_REQUEST_SIZE: usize = 2048;
+
 pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
-    let mut buffer = [0; 2048];
+    let mut buffer = [0; MAX_REQUEST_SIZE];
 
     if let Err(e) = stream.read(&mut buffer) {
         eprintln!("Failed to read from stream: {}", e);
@@ -16,24 +18,30 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
     println!("stream: {:?}", stream);
 
     let request = String::from_utf8_lossy(&buffer);
-    let (_method, path) = parse_http_request(&request);
 
-    
+    if request.len() > MAX_REQUEST_SIZE {
+        let response = serve_page(&server.err_path.bad_request, "400 BAD REQUEST");
+        if let Err(e) = stream.write_all(response.as_bytes()) {
+            eprintln!("Failed to write to stream: {}", e);
+            return false;
+        }
+        if let Err(e) = stream.flush() {
+            eprintln!("Failed to flush stream: {}", e);
+            return false;
+        }
+        return false;
+    }
+
+    let (_method, path) = parse_http_request(&request);
 
     let response = match path {
         Some(p) => match server.path.iter().find(|name| name.path == p) {
             Some(name) => {
-                
-                // if name.file.ends_with(".py") {
-                //     run_cgi_script(&name.file)
-                // } else {
-                //     serve_page(&name.file.clone(), "200 OK")
                 if name.default != "" {
                     serve_page(&name.default, "200 OK")
                 } else if name.listing {
-                    run_cgi_script("cgi/script.py",name.file.clone(),name.folder.clone())
-                    // serve_page(&name.file[0], "200 OK")
-                }else{
+                    run_cgi_script("cgi/script.py", name.file.clone(), name.folder.clone())
+                } else {
                     serve_page("public/403.html", "403 Forbidden")
                 }
             }
@@ -65,6 +73,7 @@ fn serve_page(path: &str, status: &str) -> String {
         Err(_) => "HTTP/1.1 500 INTERNAL SERVER ERROR\r\n\r\nInternal Server Error".to_string(),
     }
 }
+
 fn parse_http_request(request: &str) -> (&str, Option<&str>) {
     let mut lines = request.lines();
     if let Some(first_line) = lines.next() {

@@ -9,7 +9,7 @@ pub struct Data {
     pub config: Vec<ServerConfig>,
 }
 
-impl Data { 
+impl Data {
     pub fn new(config: Vec<ServerConfig>) -> Data {
         Data { config }
     }
@@ -36,24 +36,14 @@ pub struct ServerConfig {
     pub err_path: ErrPath,
 }
 
-// impl ServerConfig {
-//     pub fn get_adresses(&self) -> Vec<String> {
-//         let mut adresses = vec![];
-//         for port in &self.port {
-//             adresses.push(format!("{}:{}", self.host, port));
-//         }
-//         adresses
-//     }
-// }
-
 #[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 pub struct Path {
     pub path: String,
     pub methods: Vec<String>,
     pub file: Vec<String>,
     pub folder: Vec<String>,
-    pub default : String,
-    pub listing : bool
+    pub default: String,
+    pub listing: bool,
 }
 
 pub fn load_config(file_path: &str) -> Vec<ServerConfig> {

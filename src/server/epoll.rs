@@ -65,7 +65,6 @@ fn handle_epoll_events(
 
     loop {
         events.resize(1024, libc::epoll_event { events: 0, u64: 0 });
-        //events.clear();
         let nfds = unsafe { epoll_wait(epoll_fd, events.as_mut_ptr(), MAX_EVENTS as i32, 1000) };
 
         if nfds == -1 {
@@ -79,14 +78,9 @@ fn handle_epoll_events(
             if let Some(listener) = listener_map.get(&fd) {
                 if let Ok((stream, _)) = listener.accept() {
                     println!("stream on loop{:?}", stream);
-                    // let stream_fd = stream.as_raw_fd();
-                    // stream.set_nonblocking(true).unwrap();
-                    // add_fd_to_epoll(epoll_fd, stream.as_raw_fd())?;
                     let server = data.get_path(listener.local_addr()?.to_string());
                     if let Some(server) = server {
-                        if handle_connection(stream, server) {
-                            // close(stream_fd);
-                        }
+                        if handle_connection(stream, server) {}
                     } else {
                         return Err(Error::new(ErrorKind::NotFound, "Server not found"));
                     }
