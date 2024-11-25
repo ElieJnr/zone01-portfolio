@@ -40,7 +40,9 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                 if name.default != "" {
                     serve_page(&name.default, "200 OK")
                 } else if name.listing {
-                    run_cgi_script("cgi/script.py", name.file.clone(), name.folder.clone())
+                    serve_dyn_page(name.file.clone(), name.folder.clone(), "200 OK")
+                    // run_cgi_script("cgi/script.py",name.file.clone(),name.folder.clone())
+                    // serve_page(&name.file[0], "200 OK")
                 } else {
                     serve_page("public/403.html", "403 Forbidden")
                 }
@@ -83,4 +85,46 @@ fn parse_http_request(request: &str) -> (&str, Option<&str>) {
         }
     }
     ("", None)
+}
+
+fn serve_dyn_page(files: Vec<String>, folders: Vec<String>, status: &str) -> String {
+    
+    let html = generate_html(files, folders);
+
+    format!(
+        "HTTP/1.1 {}\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Length: {}\r\n\r\n{}",
+        status,
+        html.len(),
+        html
+    )
+}
+
+pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
+    let mut html = String::new(); // Crée une nouvelle chaîne vide pour stocker le HTML
+
+    html.push_str("<!DOCTYPE html>\n");
+    html.push_str("<html>\n");
+    html.push_str("<body>\n");
+
+    
+    html.push_str("<h1>Files</h1>\n");
+    for file in files {
+
+        let file_name = file.split('/').last().unwrap_or(&file);
+        html.push_str(&format!("<p>{}</p>\n", file_name));
+    }
+
+    
+    html.push_str("<h1>Folders</h1>\n");
+    for folder in folders {
+        
+        let folder_name = folder.split('/').last().unwrap_or(&folder);
+        html.push_str(&format!("<a href='{}'>{}</a><br>\n", folder, folder_name));
+    }
+
+    
+    html.push_str("</body>\n");
+    html.push_str("</html>\n");
+
+    html
 }
