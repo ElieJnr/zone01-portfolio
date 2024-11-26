@@ -1,7 +1,8 @@
 use std::{
-    fs,
+    default, fs,
     io::{Read, Write},
     net::TcpStream,
+    io,
 };
 
 use crate::{config::config::ServerConfig, server::cgi::run_cgi_script};
@@ -34,18 +35,22 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
 
     let (method, path) = parse_http_request(&request);
 
-
     let response = match path {
         Some(p) => match server.path.iter().find(|name| p == name.path) {
             Some(route) => {
                 if route.methods.contains(&method.to_string()) {
-                    if route.file.iter().any(|f| f.ends_with(".py")) && route.path == "/cgi" {
-                        let script = route.file.iter().find(|f| f.ends_with(".py")).unwrap();
-                        run_cgi_script(script)
+                    if !route.default.is_empty() {
+                        let default_file_path =
+                            format!("{}{}", route.root_directory, route.default);
+                        serve_page(&default_file_path, "200 OK")
                     } else if route.listing {
-                        serve_dyn_page(route.file.clone(), route.folder.clone(), "200 OK")
-                    } else if !route.default.is_empty() {
-                        serve_page(&route.default, "200 OK")
+                        match list_directory_contents(&route.root_directory){
+                            Ok((folders, files))=>{
+
+                                serve_dyn_page(files,folders, "200 OK")
+                            }
+                            Err(_)=> serve_page("public/403.html", "403 Forbidden")
+                        }
                     } else {
                         serve_page("public/403.html", "403 Forbidden")
                     }
@@ -105,7 +110,7 @@ fn serve_dyn_page(files: Vec<String>, folders: Vec<String>, status: &str) -> Str
 }
 
 pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
-    let mut html = String::new(); // Crée une nouvelle chaîne vide pour stocker le HTML
+    let mut html = String::new();
 
     html.push_str("<!DOCTYPE html>\n");
     html.push_str("<html>\n");
@@ -114,11 +119,16 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     html.push_str("<h1>Files</h1>\n");
     for file in files {
         let file_name = file.split('/').last().unwrap_or(&file);
-        html.push_str(&format!("<p>{}</p>\n", file_name));
+        if file.ends_with(".py"){
+            html.push_str(&format!("<a href='{}'>{}</a><br>\n", file, file_name));
+        }else{
+            html.push_str(&format!("<p>{}</p>\n", file_name));
+        }
     }
 
     html.push_str("<h1>Folders</h1>\n");
     for folder in folders {
+        println!("~~~ {} ~~~~",folder);
         let folder_name = folder.split('/').last().unwrap_or(&folder);
         html.push_str(&format!("<a href='{}'>{}</a><br>\n", folder, folder_name));
     }
@@ -127,4 +137,29 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     html.push_str("</html>\n");
 
     html
+}
+
+fn list_directory_contents(path: &str) -> io::Result<(Vec<String>, Vec<String>)> {
+    let entries = fs::read_dir(path)?;
+
+    let mut folders = Vec::new();
+    let mut files = Vec::new();
+
+    for entry in entries {
+        let entry = entry?;
+        let path = entry.path();
+        let path_str =path.to_string_lossy().to_string();
+        // let name = entry
+        //     .file_name()
+        //     .into_string()
+        //     .unwrap_or_else(|_| "<nom_invalide>".to_string());
+
+        if path.is_file() {
+            files.push(path_str);
+        } else if path.is_dir() {
+            folders.push(path_str);
+        }
+    }
+
+    Ok((folders, files))
 }

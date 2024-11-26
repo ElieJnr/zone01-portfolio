@@ -1,65 +1,49 @@
 [[config]]
 host = "127.0.0.1"
 port = [8080,8081]
-name = "your_name"
+name = "server1"
 
 [[config.path]]
 path = "/"
+root_directory = "./"
 methods = ["GET"]
-file = ["public/index.html", "public/hello.html", "public/test.go"]
-folder = ["docA", "docB"]
 default = ""
 listing = true
 
 [[config.path]]
-path = "/cgi"
-methods = ["GET"]          
-file = ["cgi/script.py"]           
-folder = []                        
-default = "cgi/script.py"         
+path = "/dossier_de_test_1"
+root_directory = "./dossier_de_test_1"
+methods = ["GET"]                                  
+default = ""         
+listing = true  
+
+[[config.path]]
+path = "/dossier_de_test_2"
+root_directory = "./dossier_de_test_2"
+methods = ["GET", "POST"]                                  
+default = ""         
 listing = false  
 
-[[config.path]]
-path = "/elie"
-methods = ["GET"]
-file = ["public/test.html","public/index.html", "public/hello.html", "public/salut.py", "public/test.go", "cgi/cgi.py"]
-folder = ["/elie/docA", "/elie/docB", "/elie/docZ"]
-default = ""
-listing = true 
-
 
 [[config.path]]
-path = "/elie/docA"
-methods = ["GET"]
-file = ["public/test.html","public/index.html", "public/hello.html", "public/salut.py", "public/test.go", "cgi/cgi.py"]
-folder = ["/elie/docA/docC", "/elie/docA/docD"]
-default = ""
-listing = true 
-
+path = "/dossier_de_test_1/dossier_de_test_3"
+root_directory = "./dossier_de_test_1/dossier_de_test_3"
+methods = ["GET", "POST"]                                  
+default = ""         
+listing = true  
 
 [[config.path]]
-path = "/elie/docB"
-methods = ["GET"]
-file = ["public/test.html","public/index.html", "public/hello.html", "public/salut.py", "public/test.go", "cgi/cgi.py"]
-folder = ["/elie/docB/docE", "/elie/docB/docF"]
-default = ""
-listing = false 
-
+path = "/cgi"
+root_directory = "./cgi"
+methods = ["GET"]                       
+default = ""         
+listing = true
 
 [[config.path]]
-path = "/elie/docZ"
-methods = ["GET"]
-file = ["public/test.html","public/index.html", "public/hello.html", "public/salut.py", "public/test.go", "cgi/cgi.py"]
-folder = ["/elie/docB/docE", "/elie/docB/docF"]
-default = "public/hello.html"
-listing = false 
-
-[[config.path]]
-path = "/ouz"
-methods = ["GET","POST"]
-file = ["public/test.html"]
-folder = ["docA", "docB"]
-default = "public/hello.html"
+path = "/cgi/script.py"
+root_directory = "./cgi/script"
+methods = ["GET"]                       
+default = ""         
 listing = true
 
 [config.err_path]
@@ -76,12 +60,12 @@ port = [8080,8081]
 name = "your_name1"
 
 [[config.path]]
-path = "/elie"
-methods = ["GET"]
-file = ["public/index.html"]
-folder = ["docA", "docB"]
-default = ""
-listing = true 
+path = "/cgi/script.py"
+root_directory = "./cgi/script"
+methods = ["GET"]                       
+default = ""         
+listing = false
+
 
 [config.err_path]
 not_found = "public/404.html"

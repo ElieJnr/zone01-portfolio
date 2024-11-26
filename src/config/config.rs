@@ -40,8 +40,7 @@ pub struct ServerConfig {
 pub struct Path {
     pub path: String,
     pub methods: Vec<String>,
-    pub file: Vec<String>,
-    pub folder: Vec<String>,
+    pub root_directory : String,
     pub default : String,
     pub listing : bool
 }
