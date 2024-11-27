@@ -11,18 +11,26 @@ default = ""
 listing = true
 
 [[config.path]]
+path = "/delete"
+root_directory = "./"
+methods = ["GET", "DELETE"]
+default = ""
+listing = true
+
+[[config.path]]
 path = "/dossier_de_test_1"
 root_directory = "./dossier_de_test_1"
 methods = ["GET"]                                  
 default = ""         
 listing = true  
 
+
 [[config.path]]
 path = "/dossier_de_test_2"
 root_directory = "./dossier_de_test_2"
 methods = ["GET", "POST"]                                  
 default = ""         
-listing = false  
+listing = false     
 
 
 [[config.path]]

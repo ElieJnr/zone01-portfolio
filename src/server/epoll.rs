@@ -121,7 +121,6 @@ pub fn run_servers(data: &Data) -> Result<(), io::Error> {
                 server_config.name, server_config.host, port
             );
         }
-        create_dir_all(server_config.name.clone())?;
     }
 
     handle_epoll_events(epoll_fd, &listener_map, data, &mut connection_timeouts)

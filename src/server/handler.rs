@@ -1,8 +1,8 @@
 use std::{
-    default, fs,
+    fs, io,
     io::{Read, Write},
     net::TcpStream,
-    io,
+    path::Path,
 };
 
 use crate::{config::config::ServerConfig, server::cgi::run_cgi_script};
@@ -39,17 +39,26 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
         Some(p) => match server.path.iter().find(|name| p == name.path) {
             Some(route) => {
                 if route.methods.contains(&method.to_string()) {
-                    if !route.default.is_empty() {
+                    if route.path == "/delete" {
+                        let provenance = take_path(&request);
+                        match delete(provenance){
+                            Ok(_) => {
+                                let response = "HTTP/1.1 200 OK\r\n";
+                                stream.write(response.as_bytes()).unwrap();
+                            }
+                            Err(_) => {
+                                serve_page("public/500.html", "500");
+                            }
+                        }
+                        return true;
+                    } else if !route.default.is_empty() {
                         let default_file_path =
                             format!("{}{}", route.root_directory, route.default);
                         serve_page(&default_file_path, "200 OK")
                     } else if route.listing {
-                        match list_directory_contents(&route.root_directory){
-                            Ok((folders, files))=>{
-
-                                serve_dyn_page(files,folders, "200 OK")
-                            }
-                            Err(_)=> serve_page("public/403.html", "403 Forbidden")
+                        match list_directory_contents(&route.root_directory) {
+                            Ok((folders, files)) => serve_dyn_page(files, folders, "200 OK"),
+                            Err(_) => serve_page("public/403.html", "403 Forbidden"),
                         }
                     } else {
                         serve_page("public/403.html", "403 Forbidden")
@@ -98,6 +107,15 @@ fn parse_http_request(request: &str) -> (&str, Option<&str>) {
     ("", None)
 }
 
+fn take_path(request: &str) -> &str {
+    let lines = request.lines();
+    if let Some(li) = lines.last() {
+        let r: Vec<&str> = li.split('"').collect();
+        return r[3];
+    }
+    ""
+}
+
 fn serve_dyn_page(files: Vec<String>, folders: Vec<String>, status: &str) -> String {
     let html = generate_html(files, folders);
 
@@ -113,25 +131,84 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     let mut html = String::new();
 
     html.push_str("<!DOCTYPE html>\n");
-    html.push_str("<html>\n");
+    html.push_str("<html lang='en'>\n");
+    html.push_str("<head>\n");
+    html.push_str("<meta charset='UTF-8'>\n");
+    html.push_str("<meta name='viewport' content='width=device-width, initial-scale=1.0'>\n");
+    html.push_str("<title>Files and Folders</title>\n");
+    html.push_str("<style>\n");
+    html.push_str("  body { font-family: Arial, sans-serif; background-color: #f4f4f9; color: #333; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }\n");
+    html.push_str("  .center { width: 80%; max-width: 600px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); }\n");
+    html.push_str("  .item { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }\n");
+    html.push_str("  .button { background-color: #959ea4; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px; }\n");
+    html.push_str("  .button:hover { background-color: #332e2e; }\n");
+    html.push_str("</style>\n");
+    html.push_str("</head>\n");
     html.push_str("<body>\n");
 
+    html.push_str("<div class='center'>\n"); // Conteneur centré
+
+    // Section fichiers
     html.push_str("<h1>Files</h1>\n");
     for file in files {
         let file_name = file.split('/').last().unwrap_or(&file);
-        if file.ends_with(".py"){
-            html.push_str(&format!("<a href='{}'>{}</a><br>\n", file, file_name));
-        }else{
-            html.push_str(&format!("<p>{}</p>\n", file_name));
+        html.push_str("<div class='item'>\n");
+        if file.ends_with(".py") {
+            html.push_str(&format!("<a href='{}'>{}</a>\n", file, file_name));
+        } else {
+            html.push_str(&format!("<span>{}</span>\n", file_name));
         }
+        html.push_str(&format!(
+            "<button class='button' data-path='{}' onclick='deleteItem(this)'>Delete</button>\n",
+            file
+        ));
+        html.push_str("</div>\n");
     }
 
+    // Section dossiers
     html.push_str("<h1>Folders</h1>\n");
     for folder in folders {
-        println!("~~~ {} ~~~~",folder);
         let folder_name = folder.split('/').last().unwrap_or(&folder);
-        html.push_str(&format!("<a href='{}'>{}</a><br>\n", folder, folder_name));
+        html.push_str("<div class='item'>\n");
+        html.push_str(&format!("<a href='{}'>{}</a>\n", folder, folder_name));
+        html.push_str(&format!(
+            "<button class='button' data-path='{}' onclick='deleteItem(this)'>Delete</button>\n",
+            folder
+        ));
+        html.push_str("</div>\n");
     }
+
+    html.push_str("</div>\n"); // Fin du conteneur centré
+
+    // Ajout du script JavaScript
+    html.push_str("<script>\n");
+    html.push_str("function deleteItem(button) {\n");
+    html.push_str("    const path = button.getAttribute('data-path');\n");
+    html.push_str("    if (!path) return;\n");
+    html.push_str(
+        "    const confirmed = confirm(`Are you sure you want to delete \"${path}\"?`);\n",
+    );
+    html.push_str("    if (!confirmed) return;\n");
+    html.push_str("    fetch('delete', {\n");
+    html.push_str("        method: 'DELETE',\n");
+    html.push_str("        headers: { 'Content-Type': 'application/json' },\n");
+    html.push_str("        body: JSON.stringify({ path }),\n");
+    html.push_str("    })\n");
+    html.push_str("    .then(response => {\n");
+    html.push_str("        if (response.ok) {\n");
+    html.push_str("            alert('Item deleted successfully.');\n");
+    html.push_str("            location.reload();\n");
+    html.push_str("        } else {\n");
+    html.push_str(
+        "            response.text().then(error => alert(`Error deleting item: ${error}`));\n",
+    );
+    html.push_str("        }\n");
+    html.push_str("    })\n");
+    html.push_str("    .catch(err => {\n");
+    html.push_str("        alert(`Failed to send delete request: ${err.message}`);\n");
+    html.push_str("    });\n");
+    html.push_str("}\n");
+    html.push_str("</script>\n");
 
     html.push_str("</body>\n");
     html.push_str("</html>\n");
@@ -148,11 +225,7 @@ fn list_directory_contents(path: &str) -> io::Result<(Vec<String>, Vec<String>)>
     for entry in entries {
         let entry = entry?;
         let path = entry.path();
-        let path_str =path.to_string_lossy().to_string();
-        // let name = entry
-        //     .file_name()
-        //     .into_string()
-        //     .unwrap_or_else(|_| "<nom_invalide>".to_string());
+        let path_str = path.to_string_lossy().to_string();
 
         if path.is_file() {
             files.push(path_str);
@@ -162,4 +235,28 @@ fn list_directory_contents(path: &str) -> io::Result<(Vec<String>, Vec<String>)>
     }
 
     Ok((folders, files))
+}
+
+fn delete(chemin: &str) -> io::Result<()> {
+    let chemin = Path::new(chemin);
+
+    if chemin.is_file() {
+        fs::remove_file(chemin)?;
+        println!("Fichier supprimé : {}", chemin.display());
+    }
+    else if chemin.is_dir() {
+        for entry in fs::read_dir(chemin)? {
+            let entry = entry?;
+            let path = entry.path();
+            if path.is_dir() {
+                delete(path.to_str().unwrap())?;
+            } else {
+                fs::remove_file(path)?;
+            }
+        }
+        fs::remove_dir(chemin)?;
+        println!("Dossier supprimé : {}", chemin.display());
+    }
+
+    Ok(())
 }
