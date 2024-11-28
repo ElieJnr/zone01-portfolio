@@ -5,7 +5,9 @@ use std::{
     path::Path,
 };
 
-use crate::{config::config::ServerConfig, server::cgi::run_cgi_script};
+use crate::{
+    config::config::ServerConfig, server::cgi::run_cgi_script, utils::helpers::prepare_cgi_env_vars,
+};
 
 const MAX_REQUEST_SIZE: usize = 2048;
 
@@ -34,14 +36,28 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
     }
 
     let (method, path) = parse_http_request(&request);
+    let body = request.split("\r\n\r\n").nth(1).unwrap_or("");
 
     let response = match path {
         Some(p) => match server.path.iter().find(|name| p == name.path) {
             Some(route) => {
                 if route.methods.contains(&method.to_string()) {
-                    if route.path == "/delete" {
+                    if route.path.ends_with(".py") {
+                        let script = &route.path[1..];
+                        let env_vars = prepare_cgi_env_vars(
+                            method,
+                            p,
+                            "",
+                            body.len(),
+                            &stream.peer_addr().unwrap().ip().to_string(),
+                            stream.peer_addr().unwrap().port(),
+                            &stream.local_addr().unwrap().ip().to_string(),
+                            stream.local_addr().unwrap().port(),
+                        );
+                        run_cgi_script(script, env_vars, body)
+                    } else if route.path == "/delete" {
                         let provenance = take_path(&request);
-                        match delete(provenance){
+                        match delete(provenance) {
                             Ok(_) => {
                                 let response = "HTTP/1.1 200 OK\r\n";
                                 stream.write(response.as_bytes()).unwrap();
@@ -243,8 +259,7 @@ fn delete(chemin: &str) -> io::Result<()> {
     if chemin.is_file() {
         fs::remove_file(chemin)?;
         println!("Fichier supprimé : {}", chemin.display());
-    }
-    else if chemin.is_dir() {
+    } else if chemin.is_dir() {
         for entry in fs::read_dir(chemin)? {
             let entry = entry?;
             let path = entry.path();

@@ -1,13 +1,10 @@
-use std::collections::HashMap;
-use std::process::{Command, Stdio};
+use std::{
+    collections::HashMap,
+    io::Write,
+    process::{Command, Stdio},
+};
 
-pub fn run_cgi_script(script_path: &str) -> String {
-    // Prepare environment variables for CGI
-    let mut env_vars = HashMap::new();
-    env_vars.insert("PATH_INFO", script_path.to_string());
-    env_vars.insert("CONTENT_TYPE", "text/html".to_string()); // Adjust based on request
-    env_vars.insert("CONTENT_LENGTH", "0".to_string());
-
+pub fn run_cgi_script(script_path: &str, env_vars: HashMap<String, String>, body: &str) -> String {
     let mut command = Command::new("python3");
     command.arg(script_path);
 
@@ -16,23 +13,49 @@ pub fn run_cgi_script(script_path: &str) -> String {
     }
 
     let output = command
+        .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .and_then(|child| {
-            let output = child.wait_with_output()?;
-            Ok(output)
+        .and_then(|mut child| {
+            if let Some(stdin) = child.stdin.as_mut() {
+                stdin.write_all(body.as_bytes())?;
+            }
+            child.wait_with_output()
         });
+
+    // println!("[===>{:?}<===]", output);
 
     match output {
         Ok(output) => {
             if output.status.success() {
-                let response_body = String::from_utf8_lossy(&output.stdout);
-                format!(
-                    "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Length: {}\r\n\r\n{}",
-                    response_body.len(),
-                    response_body
-                )
+                let cgi_output = String::from_utf8_lossy(&output.stdout);
+                let lines = cgi_output.split("\n");
+
+                let mut headers = String::new();
+                let mut body = String::new();
+                let mut in_body = false;
+
+                for line in lines {
+                    if line.trim().is_empty() {
+                        in_body = true;
+                        continue;
+                    }
+                    if in_body {
+                        body.push_str(line);
+                        body.push('\n');
+                    } else {
+                        headers.push_str(line);
+                        headers.push('\r');
+                        headers.push('\n');
+                    }
+                }
+
+                if !headers.contains("Status:") {
+                    headers = format!("HTTP/1.1 200 OK\r\n{}", headers);
+                }
+
+                format!("{headers}\r\n{body}")
             } else {
                 let error_message = String::from_utf8_lossy(&output.stderr);
                 eprintln!("CGI Script Error: {}", error_message);

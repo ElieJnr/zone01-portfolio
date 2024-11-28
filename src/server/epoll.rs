@@ -1,6 +1,6 @@
+use colored::*;
 use libc::{epoll_ctl, EPOLLIN, EPOLL_CTL_ADD};
 use std::collections::HashMap;
-use std::fs::create_dir_all;
 use std::io::{self, Error, ErrorKind};
 use std::net::TcpListener;
 use std::os::unix::io::{AsRawFd, RawFd};
@@ -74,7 +74,10 @@ fn handle_epoll_events(
 
             if let Some(listener) = listener_map.get(&fd) {
                 if let Ok((stream, _)) = listener.accept() {
-                    println!("Accepted connection: {:?}", stream);
+                    println!(
+                        "📞 New connection from {}",
+                        stream.peer_addr().unwrap().ip().to_string()
+                    );
 
                     // Timeout tracking
                     let connection_fd = stream.as_raw_fd();
@@ -116,12 +119,16 @@ pub fn run_servers(data: &Data) -> Result<(), io::Error> {
             add_fd_to_epoll(epoll_fd, listener.as_raw_fd())?;
             listener_map.insert(listener.as_raw_fd(), listener);
 
+            println!("{}", "🚀 Starting the Rust HTTP Server".bold().green());
             println!(
-                "{} server running on {}:{}",
-                server_config.name, server_config.host, port
+                "{} {}://{}:{}",
+                "🌐 Listening on".blue(),
+                "http".bold().yellow(),
+                server_config.host.bold().cyan(),
+                port.to_string().bold().cyan()
             );
         }
     }
-
+    println!("{}", "Press Ctrl+C to stop the server".italic().dimmed());
     handle_epoll_events(epoll_fd, &listener_map, data, &mut connection_timeouts)
 }
