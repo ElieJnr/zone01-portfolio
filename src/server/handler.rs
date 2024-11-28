@@ -1,4 +1,5 @@
 use std::{
+    collections::HashMap,
     fs,
     io::{Read, Write},
     net::TcpStream,
@@ -24,7 +25,7 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
     let request = String::from_utf8_lossy(&buffer);
 
     if request.len() > MAX_REQUEST_SIZE {
-        let response = serve_page(&server.err_path.bad_request, "400 BAD REQUEST");
+        let response = serve_page(&server.err_path.error, "400 BAD REQUEST");
         if let Err(e) = stream.write_all(response.as_bytes()) {
             eprintln!("Failed to write to stream: {}", e);
             return false;
@@ -64,7 +65,7 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                                 stream.write(response.as_bytes()).unwrap();
                             }
                             Err(_) => {
-                                serve_page("public/500.html", "500");
+                                serve_page("public/error.html", "500");
                             }
                         }
                         return true;
@@ -75,18 +76,18 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                     } else if route.listing {
                         match list_directory_contents(&route.root_directory) {
                             Ok((folders, files)) => serve_dyn_page(files, folders, "200 OK"),
-                            Err(_) => serve_page("public/403.html", "403 Forbidden"),
+                            Err(_) => serve_page("public/error.html", "403 Forbidden"),
                         }
                     } else {
-                        serve_page("public/403.html", "403 Forbidden")
+                        serve_page("public/error.html", "403 Forbidden")
                     }
                 } else {
-                    serve_page(&server.err_path.not_allowed, "405 Method Not Allowed")
+                    serve_page(&server.err_path.error, "405 Method Not Allowed")
                 }
             }
-            None => serve_page(&server.err_path.not_found, "404 Not Found"),
+            None => serve_page(&server.err_path.error, "404 Not Found"),
         },
-        None => serve_page(&server.err_path.bad_request, "400 Bad Request"),
+        None => serve_page(&server.err_path.error, "400 Bad Request"),
     };
 
     if let Err(e) = stream.write_all(response.as_bytes()) {
@@ -101,14 +102,35 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
     true
 }
 
+fn generate_error_page(status: &str, content: &str) -> String {
+    let mut error_messages = HashMap::new();
+    error_messages.insert("400", "Bad Request");
+    error_messages.insert("403", "Forbidden");
+    error_messages.insert("404", "Page Not Found");
+    error_messages.insert("500", "Internal Server Error");
+    let message = error_messages
+        .get(status.split_whitespace().nth(0).unwrap_or(""))
+        .unwrap_or(&"Unknown Error");
+    let rslt = content.replace("{CODE}", status.split_whitespace().nth(0).unwrap_or(""));
+    rslt.replace("{MESSAGE}", &message)
+}
+
 fn serve_page(path: &str, status: &str) -> String {
     match fs::read_to_string(path) {
-        Ok(contents) => format!(
-            "HTTP/1.1 {}\r\nContent-Length: {}\r\n\r\n{}",
-            status,
-            contents.len(),
-            contents
-        ),
+        Ok(contents) => {
+            let response_content = if status != "200 OK" {
+                generate_error_page(status, &contents)
+            } else {
+                contents
+            };
+
+            format!(
+                "HTTP/1.1 {}\r\nContent-Length: {}\r\n\r\n{}",
+                status,
+                response_content.len(),
+                response_content
+            )
+        }
         Err(_) => "HTTP/1.1 500 INTERNAL SERVER ERROR\r\n\r\nInternal Server Error".to_string(),
     }
 }

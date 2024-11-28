@@ -55,12 +55,8 @@ default = ""
 listing = true
 
 [config.err_path]
-not_found = "public/404.html"
-bad_request = "public/400.html"
-forbidden = "public/403.html"
-not_allowed = "public/405.html"
-too_large = "public/413.html"
-internal_server_error = "public/500.html"
+error = "public/error.html"
+
 
 [[config]]
 host = "127.0.0.2"
@@ -76,9 +72,4 @@ listing = false
 
 
 [config.err_path]
-not_found = "public/404.html"
-bad_request = "public/400.html"
-forbidden = "public/403.html"
-not_allowed = "public/405.html"
-too_large = "public/413.html"
-internal_server_error = "public/500.html"
+error = "public/error.html"

@@ -24,8 +24,6 @@ pub fn run_cgi_script(script_path: &str, env_vars: HashMap<String, String>, body
             child.wait_with_output()
         });
 
-    // println!("[===>{:?}<===]", output);
-
     match output {
         Ok(output) => {
             if output.status.success() {
