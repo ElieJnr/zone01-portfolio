@@ -153,27 +153,31 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     html.push_str("<meta name='viewport' content='width=device-width, initial-scale=1.0'>\n");
     html.push_str("<title>Files and Folders</title>\n");
     html.push_str("<style>\n");
-    html.push_str("  body { font-family: Arial, sans-serif; background-color: #f4f4f9; color: #333; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }\n");
-    html.push_str("  .center { width: 80%; max-width: 600px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); }\n");
-    html.push_str("  .item { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }\n");
-    html.push_str("  .button { background-color: #959ea4; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px; }\n");
-    html.push_str("  .button:hover { background-color: #332e2e; }\n");
+    html.push_str("  body { font-family: Arial, sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 0; }\n");
+    html.push_str("  .container { margin: 20px auto; max-width: 800px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); }\n");
+    html.push_str("  h1 { font-size: 1.5rem; color: #222; border-bottom: 1px solid #ddd; padding-bottom: 5px; }\n");
+    html.push_str("  .item { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }\n");
+    html.push_str("  .item a { text-decoration: none; color: #0066cc; flex-grow: 1; }\n");
+    html.push_str("  .item a:hover { text-decoration: underline; }\n");
+    html.push_str("  .button { background-color: #d9534f; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px; }\n");
+    html.push_str("  .button:hover { background-color: #c9302c; }\n");
+    html.push_str("  .icon { margin-right: 10px; }\n");
+    html.push_str("  @media (max-width: 600px) { .item { flex-direction: column; align-items: flex-start; } }\n");
     html.push_str("</style>\n");
     html.push_str("</head>\n");
     html.push_str("<body>\n");
 
-    html.push_str("<div class='center'>\n"); // Conteneur centré
+    html.push_str("<div class='container'>\n");
 
-    // Section fichiers
+    // Section: Files
     html.push_str("<h1>Files</h1>\n");
-    for file in files {
-        let file_name = file.split('/').last().unwrap_or(&file);
+    for file in &files {
+        let file_name = file.split('/').last().unwrap_or(file);
         html.push_str("<div class='item'>\n");
-        if file.ends_with(".py") {
-            html.push_str(&format!("<a href='{}'>{}</a>\n", file, file_name));
-        } else {
-            html.push_str(&format!("<span>{}</span>\n", file_name));
-        }
+        html.push_str(&format!(
+            "<span class='icon'>📄</span><a href='{}'>{}</a>\n",
+            file, file_name
+        ));
         html.push_str(&format!(
             "<button class='button' data-path='{}' onclick='deleteItem(this)'>Delete</button>\n",
             file
@@ -181,12 +185,15 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
         html.push_str("</div>\n");
     }
 
-    // Section dossiers
+    // Section: Folders
     html.push_str("<h1>Folders</h1>\n");
-    for folder in folders {
-        let folder_name = folder.split('/').last().unwrap_or(&folder);
+    for folder in &folders {
+        let folder_name = folder.split('/').last().unwrap_or(folder);
         html.push_str("<div class='item'>\n");
-        html.push_str(&format!("<a href='{}'>{}</a>\n", folder, folder_name));
+        html.push_str(&format!(
+            "<span class='icon'>📁</span><a href='{}'>{}</a>\n",
+            folder, folder_name
+        ));
         html.push_str(&format!(
             "<button class='button' data-path='{}' onclick='deleteItem(this)'>Delete</button>\n",
             folder
@@ -194,35 +201,25 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
         html.push_str("</div>\n");
     }
 
-    html.push_str("</div>\n"); // Fin du conteneur centré
+    html.push_str("</div>\n");
 
-    // Ajout du script JavaScript
+    // JavaScript
     html.push_str("<script>\n");
     html.push_str("function deleteItem(button) {\n");
     html.push_str("    const path = button.getAttribute('data-path');\n");
     html.push_str("    if (!path) return;\n");
-    html.push_str(
-        "    const confirmed = confirm(`Are you sure you want to delete \"${path}\"?`);\n",
-    );
-    html.push_str("    if (!confirmed) return;\n");
+    html.push_str("    if (!confirm(`Are you sure you want to delete \"${path}\"?`)) return;\n");
+    html.push_str("    button.disabled = true;\n");
     html.push_str("    fetch('delete', {\n");
     html.push_str("        method: 'DELETE',\n");
     html.push_str("        headers: { 'Content-Type': 'application/json' },\n");
     html.push_str("        body: JSON.stringify({ path }),\n");
     html.push_str("    })\n");
-    html.push_str("    .then(response => {\n");
-    html.push_str("        if (response.ok) {\n");
-    html.push_str("            alert('Item deleted successfully.');\n");
-    html.push_str("            location.reload();\n");
-    html.push_str("        } else {\n");
     html.push_str(
-        "            response.text().then(error => alert(`Error deleting item: ${error}`));\n",
+        "    .then(response => response.ok ? location.reload() : response.text().then(alert))\n",
     );
-    html.push_str("        }\n");
-    html.push_str("    })\n");
-    html.push_str("    .catch(err => {\n");
-    html.push_str("        alert(`Failed to send delete request: ${err.message}`);\n");
-    html.push_str("    });\n");
+    html.push_str("    .catch(err => alert(`Error: ${err.message}`))\n");
+    html.push_str("    .finally(() => button.disabled = false);\n");
     html.push_str("}\n");
     html.push_str("</script>\n");
 
