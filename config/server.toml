@@ -120,3 +120,20 @@ listing = false
 
 [config.err_path]
 error = "public/error.html"
+
+[[config]]
+host = "127.0.0.2"
+port = [8080]
+name = "your_name1"
+
+[[config.path]]
+path = "/yup"
+root_directory = "public/index.html"
+methods = ["GET"]                       
+default = ""    
+redirection = ""     
+listing = false
+
+
+[config.err_path]
+error = "public/error.html"

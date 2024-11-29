@@ -115,18 +115,26 @@ pub fn run_servers(data: &Data) -> Result<(), io::Error> {
 
     for server_config in &data.config {
         for &port in &server_config.port {
-            let listener = bind_and_listen(&server_config.host, port)?;
-            add_fd_to_epoll(epoll_fd, listener.as_raw_fd())?;
-            listener_map.insert(listener.as_raw_fd(), listener);
+            match bind_and_listen(&server_config.host, port) {
+                Ok(listener) => {
+                    add_fd_to_epoll(epoll_fd, listener.as_raw_fd())?;
+                    listener_map.insert(listener.as_raw_fd(), listener);
 
-            println!("{}", "🚀 Starting the Rust HTTP Server".bold().green());
-            println!(
-                "{} {}://{}:{}",
-                "🌐 Listening on".blue(),
-                "http".bold().yellow(),
-                server_config.host.bold().cyan(),
-                port.to_string().bold().cyan()
-            );
+                    println!("{}", "🚀 Starting the Rust HTTP Server".bold().green());
+                    println!(
+                        "{} {}://{}:{}",
+                        "🌐 Listening on".blue(),
+                        "http".bold().yellow(),
+                        server_config.host.bold().cyan(),
+                        port.to_string().bold().cyan()
+                    );
+                }
+                Err(ref e) if e.kind() == io::ErrorKind::AddrInUse => {
+                    println!("Port {} is already in use, skipping...", port);
+                    continue;
+                }
+                Err(e) => return Err(e),
+            }
         }
     }
     println!("{}", "Press Ctrl+C to stop the server".italic().dimmed());
