@@ -8,7 +8,10 @@ use std::{
 use crate::{
     config::config::ServerConfig,
     server::cgi::run_cgi_script,
-    utils::helpers::{delete, generate_html, list_directory_contents, prepare_cgi_env_vars},
+    utils::helpers::{
+        delete, generate_html, list_directory_contents,
+        prepare_cgi_env_vars,
+    },
 };
 
 const MAX_REQUEST_SIZE: usize = 2048;
@@ -45,9 +48,12 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
             Some(route) => {
                 if route.methods.contains(&method.to_string()) {
                     if !route.redirection.is_empty() {
-                        let response = format!("HTTP/1.1 302 Found\r\n\
+                        let response = format!(
+                            "HTTP/1.1 302 Found\r\n\
                     Location: {}\r\n\
-                    Content-Length: 0\r\n\r\n",route.redirection);
+                    Content-Length: 0\r\n\r\n",
+                            route.redirection
+                        );
 
                         // Écriture de la réponse HTTP sur le stream
                         stream.write_all(response.as_bytes()).unwrap();
@@ -78,6 +84,9 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                                 serve_page("public/error.html", "500");
                             }
                         }
+                        return true;
+                    } else if route.path == "/upload" {
+                        
                         return true;
                     } else if !route.default.is_empty() {
                         let default_file_path =

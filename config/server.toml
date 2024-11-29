@@ -6,7 +6,15 @@ name = "server1"
 [[config.path]]
 path = "/delete"
 root_directory = "./"
-methods = ["GET", "DELETE"]
+methods = ["DELETE"]
+default = ""
+redirection = ""
+listing = true
+
+[[config.path]]
+path = "/upload"
+root_directory = "./"
+methods = ["POST"]
 default = ""
 redirection = ""
 listing = true

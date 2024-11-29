@@ -57,22 +57,18 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     // Section: Files
     html.push_str("<h1>Files</h1>\n");
     for file in &files {
-
         let file_name = file.split('/').last().unwrap_or(file);
         html.push_str("<div class='item'>\n");
 
-        if file.ends_with(".py"){
+        if file.ends_with(".py") {
             html.push_str(&format!(
                 "<span class='icon'>📄</span><a href='{}'>{}</a>\n",
                 file, file_name
             ));
-        }else{
-            html.push_str(&format!(
-                "<span class='icon'>📄 {}</span>\n",
-                file_name
-            ));
+        } else {
+            html.push_str(&format!("<span class='icon'>📄 {}</span>\n", file_name));
         }
-        
+
         html.push_str(&format!(
             "<button class='button' data-path='{}' onclick='deleteItem(this)'>Delete</button>\n",
             file
@@ -97,6 +93,11 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     }
 
     html.push_str("</div>\n");
+    html.push_str("<div style='position:absolute;position: absolute;top:10px;right:10px;background-color:white;border:none;'><form id='myForm' action='/upload' method='POST' enctype='multipart/form-data'>
+    <input type='hidden' id='currentUrl' name='current_url' value=''>
+    <input type='file' name='file' /><br>
+    <button type='submit'>📥 Upload </button>
+    </form></div>");
 
     // JavaScript
     html.push_str("<script>\n");
@@ -116,6 +117,9 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     html.push_str("    .catch(err => alert(`Error: ${err.message}`))\n");
     html.push_str("    .finally(() => button.disabled = false);\n");
     html.push_str("}\n");
+    html.push_str(" document.getElementById('myForm').addEventListener('submit', function() {
+        document.getElementById('currentUrl').value = window.location.href;
+    });");
     html.push_str("</script>\n");
 
     html.push_str("</body>\n");
@@ -140,9 +144,9 @@ pub fn list_directory_contents(path: &str) -> io::Result<(Vec<String>, Vec<Strin
         };
 
         if path.is_file() {
-            files.push("/".to_string()+&path_str);
+            files.push("/".to_string() + &path_str);
         } else if path.is_dir() {
-            folders.push("/".to_string()+&path_str);
+            folders.push("/".to_string() + &path_str);
         }
     }
 
@@ -150,8 +154,7 @@ pub fn list_directory_contents(path: &str) -> io::Result<(Vec<String>, Vec<Strin
 }
 
 pub fn delete(chemin: &str) -> io::Result<()> {
-
-    let chemin=format!(".{}",chemin);
+    let chemin = format!(".{}", chemin);
 
     let chemin = Path::new(&chemin);
 
