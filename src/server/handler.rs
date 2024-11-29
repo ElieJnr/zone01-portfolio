@@ -39,12 +39,22 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
 
     let (method, path) = parse_http_request(&request);
     let body = request.split("\r\n\r\n").nth(1).unwrap_or("");
-    
+
     let response = match path {
         Some(p) => match server.path.iter().find(|name| p == name.path) {
             Some(route) => {
                 if route.methods.contains(&method.to_string()) {
-                    if route.path.ends_with(".py") {
+                    if !route.redirection.is_empty() {
+                        let response = format!("HTTP/1.1 302 Found\r\n\
+                    Location: {}\r\n\
+                    Content-Length: 0\r\n\r\n",route.redirection);
+
+                        // Écriture de la réponse HTTP sur le stream
+                        stream.write_all(response.as_bytes()).unwrap();
+                        stream.flush().unwrap();
+
+                        return true;
+                    } else if route.path.ends_with(".py") {
                         let script = &route.path[1..];
                         let env_vars = prepare_cgi_env_vars(
                             method,
@@ -62,7 +72,7 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                         match delete(provenance) {
                             Ok(_) => {
                                 let response = "HTTP/1.1 200 OK\r\n";
-                                stream.write(response.as_bytes()).unwrap();                            
+                                stream.write(response.as_bytes()).unwrap();
                             }
                             Err(_) => {
                                 serve_page("public/error.html", "500");

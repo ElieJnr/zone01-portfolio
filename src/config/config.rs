@@ -42,6 +42,7 @@ pub struct Path {
     pub methods: Vec<String>,
     pub root_directory : String,
     pub default : String,
+    pub redirection: String,
     pub listing : bool
 }
 

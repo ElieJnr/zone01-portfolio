@@ -8,6 +8,7 @@ path = "/delete"
 root_directory = "./"
 methods = ["GET", "DELETE"]
 default = ""
+redirection = ""
 listing = true
 
 [[config.path]]
@@ -15,6 +16,7 @@ path = "/"
 root_directory = "./"
 methods = ["GET"]
 default = ""
+redirection = ""
 listing = true
 
 [[config.path]]
@@ -22,14 +24,23 @@ path = "/dossier_de_test_1"
 root_directory = "./dossier_de_test_1"
 methods = ["GET"]                                  
 default = ""         
+redirection = ""
 listing = true  
 
+[[config.path]]
+path = "/dossier1"
+root_directory = ""
+methods = ["GET"]                                  
+default = ""         
+redirection = "/dossier_de_test_1"
+listing = true
 
 [[config.path]]
 path = "/dossier_de_test_2"
 root_directory = "./dossier_de_test_2"
 methods = ["GET", "POST"]                                  
-default = ""         
+default = ""   
+redirection = ""      
 listing = false     
 
 
@@ -37,35 +48,48 @@ listing = false
 path = "/dossier_de_test_1/dossier_de_test_3"
 root_directory = "./dossier_de_test_1/dossier_de_test_3"
 methods = ["GET", "POST"]                                  
-default = ""         
+default = ""     
+redirection = ""    
 listing = true  
 
 [[config.path]]
 path = "/dossier_de_test_1/dossier_de_test_4"
 root_directory = "./dossier_de_test_1/dossier_de_test_4"
 methods = ["GET", "POST"]                                  
-default = ""         
+default = ""
+redirection = ""
 listing = true  
 
 [[config.path]]
 path = "/dossier_de_test_1/dossier_de_test_3/test.py"
 root_directory = "./dossier_de_test_1/dossier_de_test_3/test.py"
 methods = ["GET", "POST"]                                  
-default = ""         
+default = ""   
+redirection = ""      
 listing = true  
+
+[[config.path]]
+path = "/testpy"
+root_directory = ""
+methods = ["GET", "POST"]                                  
+default = ""   
+redirection = "/dossier_de_test_1/dossier_de_test_3/test.py"      
+listing = true 
 
 [[config.path]]
 path = "/cgi"
 root_directory = "./cgi"
 methods = ["GET"]                       
-default = ""         
+default = ""    
+redirection = ""     
 listing = true
 
 [[config.path]]
 path = "/cgi/script.py"
 root_directory = "./cgi/script"
 methods = ["GET"]                       
-default = ""         
+default = ""    
+redirection = ""     
 listing = true
 
 [config.err_path]
@@ -81,7 +105,8 @@ name = "your_name1"
 path = "/cgi/script.py"
 root_directory = "./cgi/script"
 methods = ["GET"]                       
-default = ""         
+default = ""    
+redirection = ""     
 listing = false
 
 
