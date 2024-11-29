@@ -57,12 +57,22 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     // Section: Files
     html.push_str("<h1>Files</h1>\n");
     for file in &files {
+
         let file_name = file.split('/').last().unwrap_or(file);
         html.push_str("<div class='item'>\n");
-        html.push_str(&format!(
-            "<span class='icon'>📄</span><a href='{}'>{}</a>\n",
-            file, file_name
-        ));
+
+        if file.ends_with(".py"){
+            html.push_str(&format!(
+                "<span class='icon'>📄</span><a href='{}'>{}</a>\n",
+                file, file_name
+            ));
+        }else{
+            html.push_str(&format!(
+                "<span class='icon'>📄 {}</span>\n",
+                file_name
+            ));
+        }
+        
         html.push_str(&format!(
             "<button class='button' data-path='{}' onclick='deleteItem(this)'>Delete</button>\n",
             file
@@ -95,7 +105,7 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     html.push_str("    if (!path) return;\n");
     html.push_str("    if (!confirm(`Are you sure you want to delete \"${path}\"?`)) return;\n");
     html.push_str("    button.disabled = true;\n");
-    html.push_str("    fetch('delete', {\n");
+    html.push_str("    fetch('/delete', {\n");
     html.push_str("        method: 'DELETE',\n");
     html.push_str("        headers: { 'Content-Type': 'application/json' },\n");
     html.push_str("        body: JSON.stringify({ path }),\n");
@@ -123,12 +133,16 @@ pub fn list_directory_contents(path: &str) -> io::Result<(Vec<String>, Vec<Strin
     for entry in entries {
         let entry = entry?;
         let path = entry.path();
-        let path_str = path.to_string_lossy().to_string();
+        let path_str = if let Ok(stripped) = path.strip_prefix("./") {
+            stripped.to_string_lossy().to_string()
+        } else {
+            path.to_string_lossy().to_string()
+        };
 
         if path.is_file() {
-            files.push(path_str);
+            files.push("/".to_string()+&path_str);
         } else if path.is_dir() {
-            folders.push(path_str);
+            folders.push("/".to_string()+&path_str);
         }
     }
 
@@ -136,7 +150,10 @@ pub fn list_directory_contents(path: &str) -> io::Result<(Vec<String>, Vec<Strin
 }
 
 pub fn delete(chemin: &str) -> io::Result<()> {
-    let chemin = Path::new(chemin);
+
+    let chemin=format!(".{}",chemin);
+
+    let chemin = Path::new(&chemin);
 
     if chemin.is_file() {
         fs::remove_file(chemin)?;

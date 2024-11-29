@@ -39,7 +39,7 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
 
     let (method, path) = parse_http_request(&request);
     let body = request.split("\r\n\r\n").nth(1).unwrap_or("");
-
+    
     let response = match path {
         Some(p) => match server.path.iter().find(|name| p == name.path) {
             Some(route) => {
@@ -62,7 +62,7 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                         match delete(provenance) {
                             Ok(_) => {
                                 let response = "HTTP/1.1 200 OK\r\n";
-                                stream.write(response.as_bytes()).unwrap();
+                                stream.write(response.as_bytes()).unwrap();                            
                             }
                             Err(_) => {
                                 serve_page("public/error.html", "500");
