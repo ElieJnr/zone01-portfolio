@@ -1,13 +1,15 @@
-use std::{
-    collections::HashMap,
-    io::Write,
-    process::{Command, Stdio},
-};
+use std::collections::HashMap;
+use std::io::Write;
+use std::process::{Command, Stdio};
+
+use crate::utils::helpers::parse_chunked_body;
 
 pub fn run_cgi_script(script_path: &str, env_vars: HashMap<String, String>, body: &str) -> String {
+    // Prepare the command to execute the CGI script (in this case, Python)
     let mut command = Command::new("python3");
     command.arg(script_path);
 
+    // Set environment variables
     for (key, value) in env_vars {
         command.env(key, value);
     }
@@ -18,10 +20,17 @@ pub fn run_cgi_script(script_path: &str, env_vars: HashMap<String, String>, body
         .stderr(Stdio::piped())
         .spawn()
         .and_then(|mut child| {
+            // If the request body is chunked, we need to parse it first
+            let full_body = if body.starts_with("chunked") {
+                parse_chunked_body(body) // Parse the chunked body
+            } else {
+                body.to_string() // For unchunked requests, use the body as is
+            };
+
             if let Some(stdin) = child.stdin.as_mut() {
-                stdin.write_all(body.as_bytes())?;
+                stdin.write_all(full_body.as_bytes())?;
             }
-            child.wait_with_output()
+            child.wait_with_output() // Wait for the process to complete
         });
 
     match output {

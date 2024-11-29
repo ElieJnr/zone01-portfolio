@@ -332,3 +332,51 @@ pub fn delete(chemin: &str) -> io::Result<()> {
 
     Ok(())
 }
+
+pub fn parse_request_body(request: &str) -> Option<String> {
+    if let Some(body_start) = request.split("\r\n\r\n").nth(1) {
+        if let Some(transfer_encoding) = request
+            .lines()
+            .find(|line| line.starts_with("Transfer-Encoding:"))
+        {
+            if transfer_encoding.contains("chunked") {
+                return Some(parse_chunked_body(body_start));
+            }
+        }
+        return Some(body_start.to_string());
+    }
+    None
+}
+
+pub fn parse_chunked_body(chunked_body: &str) -> String {
+    let mut body = String::new();
+    let mut remaining_body = chunked_body;
+
+    while !remaining_body.is_empty() {
+        if let Some(pos) = remaining_body.find("\r\n") {
+            let chunk_size_line = &remaining_body[..pos];
+            let chunk_size = match usize::from_str_radix(chunk_size_line, 16) {
+                Ok(size) => size,
+                Err(_) => {
+                    eprintln!("Invalid chunk size format");
+                    break;
+                }
+            };
+
+            if chunk_size == 0 {
+                break;
+            }
+
+            remaining_body = &remaining_body[pos + 2..];
+            let chunk_data = &remaining_body[..chunk_size];
+
+            body.push_str(chunk_data);
+            remaining_body = &remaining_body[chunk_size + 2..];
+        } else {
+            eprintln!("Failed to find chunk size delimiter");
+            break;
+        }
+    }
+
+    body
+}

@@ -3,7 +3,6 @@ use std::{
     fs::{self, File},
     io::{self, Read, Write},
     net::TcpStream,
-    path::Path,
 };
 
 use serde_json::Value;
@@ -11,7 +10,9 @@ use serde_json::Value;
 use crate::{
     config::config::ServerConfig,
     server::cgi::run_cgi_script,
-    utils::helpers::{delete, generate_html, list_directory_contents, prepare_cgi_env_vars},
+    utils::helpers::{
+        delete, generate_html, list_directory_contents, parse_request_body, prepare_cgi_env_vars,
+    },
 };
 
 const MAX_REQUEST_SIZE: usize = 2048;
@@ -27,22 +28,24 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
 
     let request = String::from_utf8_lossy(&buffer);
 
-    // if request.len() > MAX_REQUEST_SIZE {
-    //     let response = serve_page(&server.err_path.error, "400 BAD REQUEST");
-    //     if let Err(e) = stream.write_all(response.as_bytes()) {
-    //         eprintln!("Failed to write to stream: {}", e);
-    //         return false;
-    //     }
-    //     if let Err(e) = stream.flush() {
-    //         eprintln!("Failed to flush stream: {}", e);
-    //         return false;
-    //     }
-    //     return false;
-    // }
+    if request.len() > MAX_REQUEST_SIZE {
+        let response = serve_page(&server.err_path.error, "413 Too Large");
+        if let Err(e) = stream.write_all(response.as_bytes()) {
+            eprintln!("Failed to write to stream: {}", e);
+            return false;
+        }
+        if let Err(e) = stream.flush() {
+            eprintln!("Failed to flush stream: {}", e);
+            return false;
+        }
+        return false;
+    }
 
     let (method, path) = parse_http_request(&request);
-    let body = request.split("\r\n\r\n").nth(1).unwrap_or("");
-
+    let body = match parse_request_body(&request) {
+        Some(body) => body,
+        None => "".to_string(), // Return an empty string if body parsing fails
+    };
     let response = match path {
         Some(p) => match server.path.iter().find(|name| p == name.path) {
             Some(route) => {
@@ -71,7 +74,7 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                             &stream.local_addr().unwrap().ip().to_string(),
                             stream.local_addr().unwrap().port(),
                         );
-                        run_cgi_script(script, env_vars, body)
+                        run_cgi_script(script, env_vars, &body)
                     } else if route.path == "/delete" {
                         let provenance = take_path(&request);
                         match delete(provenance) {
@@ -85,7 +88,7 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                         }
                         return true;
                     } else if route.path == "/upload" {
-                        let response = handle_file_upload(&request, body);
+                        let response = handle_file_upload(&request, &body);
 
                         if let Err(e) = stream.write_all(response.as_bytes()) {
                             eprintln!("Failed to write to stream: {}", e);
@@ -133,6 +136,7 @@ fn generate_error_page(status: &str, content: &str) -> String {
     error_messages.insert("403", "Forbidden");
     error_messages.insert("404", "Page Not Found");
     error_messages.insert("405", "Method Not Allowed");
+    error_messages.insert("413", "Too Large");
     error_messages.insert("500", "Internal Server Error");
     let message = error_messages
         .get(status.split_whitespace().nth(0).unwrap_or(""))
