@@ -27,7 +27,6 @@ pub fn prepare_cgi_env_vars(
     env_vars.insert("REMOTE_PORT".to_string(), client_port.to_string());
     env_vars
 }
-
 pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     let mut html = String::new();
 
@@ -36,18 +35,125 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     html.push_str("<head>\n");
     html.push_str("<meta charset='UTF-8'>\n");
     html.push_str("<meta name='viewport' content='width=device-width, initial-scale=1.0'>\n");
-    html.push_str("<title>Files and Folders</title>\n");
+    html.push_str("<title>File Manager</title>\n");
     html.push_str("<style>\n");
-    html.push_str("  body { font-family: Arial, sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 0; }\n");
-    html.push_str("  .container { margin: 20px auto; max-width: 800px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); }\n");
-    html.push_str("  h1 { font-size: 1.5rem; color: #222; border-bottom: 1px solid #ddd; padding-bottom: 5px; }\n");
-    html.push_str("  .item { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }\n");
-    html.push_str("  .item a { text-decoration: none; color: #0066cc; flex-grow: 1; }\n");
-    html.push_str("  .item a:hover { text-decoration: underline; }\n");
-    html.push_str("  .button { background-color: #d9534f; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px; }\n");
-    html.push_str("  .button:hover { background-color: #c9302c; }\n");
-    html.push_str("  .icon { margin-right: 10px; }\n");
-    html.push_str("  @media (max-width: 600px) { .item { flex-direction: column; align-items: flex-start; } }\n");
+    html.push_str(
+        "
+      body {
+          font-family: 'Inter', sans-serif;
+          background: #f9f9fb;
+          color: #333;
+          margin: 0;
+          padding: 0;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 100vh;
+      }
+      .container {
+          width: 100%;
+          max-width: 960px;
+          background: #ffffff;
+          padding: 30px;
+          border-radius: 12px;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+          animation: fadeIn 0.5s ease-out;
+      }
+      @keyframes fadeIn {
+          from {
+              opacity: 0;
+              transform: scale(0.9);
+          }
+          to {
+              opacity: 1;
+              transform: scale(1);
+          }
+      }
+      h1 {
+          font-size: 1.8rem;
+          color: #222;
+          margin-bottom: 20px;
+          text-align: center;
+      }
+      .item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 15px;
+          margin: 10px 0;
+          background: #f5f6fa;
+          border: 1px solid #e0e0e0;
+          border-radius: 8px;
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .item:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+      .item a {
+          text-decoration: none;
+          color: #0066cc;
+          font-weight: 500;
+          display: flex;
+          align-items: center;
+      }
+      .item a:hover {
+          color: #004999;
+      }
+      .icon {
+          margin-right: 10px;
+          font-size: 1.2rem;
+      }
+      .trash-icon {
+          font-size: 1.2rem;
+          color: #ff4757;
+          cursor: pointer;
+          transition: transform 0.2s ease, color 0.3s ease;
+      }
+      .trash-icon:hover {
+          color: #e84141;
+          transform: scale(1.1);
+      }
+      .upload-form {
+          margin-top: 30px;
+          padding: 15px;
+          background: #f1f1f1;
+          border: 1px dashed #d1d1d1;
+          border-radius: 8px;
+          text-align: center;
+      }
+      .upload-form input[type='file'] {
+          display: none;
+      }
+      .upload-label {
+          display: inline-block;
+          padding: 10px 20px;
+          background: #22a6b3;
+          color: white;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 0.9rem;
+          transition: background 0.3s ease;
+      }
+      .upload-label:hover {
+          background: #1e90b3;
+      }
+      .upload-form button {
+          margin-top: 10px;
+          padding: 8px 16px;
+          background: #20c997;
+          color: white;
+          border: none;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 0.9rem;
+          transition: background 0.3s ease;
+      }
+      .upload-form button:hover {
+          background: #18a77d;
+      }
+    ",
+    );
     html.push_str("</style>\n");
     html.push_str("</head>\n");
     html.push_str("<body>\n");
@@ -55,71 +161,120 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     html.push_str("<div class='container'>\n");
 
     // Section: Files
-    html.push_str("<h1>Files</h1>\n");
+    html.push_str("<h1>📂 Files</h1>\n");
     for file in &files {
         let file_name = file.split('/').last().unwrap_or(file);
         html.push_str("<div class='item'>\n");
-
-        if file.ends_with(".py") {
-            html.push_str(&format!(
-                "<span class='icon'>📄</span><a href='{}'>{}</a>\n",
-                file, file_name
-            ));
-        } else {
-            html.push_str(&format!("<span class='icon'>📄 {}</span>\n", file_name));
-        }
-
         html.push_str(&format!(
-            "<button class='button' data-path='{}' onclick='deleteItem(this)'>Delete</button>\n",
+            "<a href='{}'><span class='icon'>📄</span>{}</a>\n",
+            file, file_name
+        ));
+        html.push_str(&format!(
+            "<span class='trash-icon' data-path='{}' onclick='deleteItem(this)'>&#128465;</span>\n",
             file
         ));
         html.push_str("</div>\n");
     }
 
     // Section: Folders
-    html.push_str("<h1>Folders</h1>\n");
+    html.push_str("<h1>📁 Folders</h1>\n");
     for folder in &folders {
         let folder_name = folder.split('/').last().unwrap_or(folder);
         html.push_str("<div class='item'>\n");
         html.push_str(&format!(
-            "<span class='icon'>📁</span><a href='{}'>{}</a>\n",
+            "<a href='{}'><span class='icon'>📂</span>{}</a>\n",
             folder, folder_name
         ));
         html.push_str(&format!(
-            "<button class='button' data-path='{}' onclick='deleteItem(this)'>Delete</button>\n",
+            "<span class='trash-icon' data-path='{}' onclick='deleteItem(this)'>&#128465;</span>\n",
             folder
         ));
         html.push_str("</div>\n");
     }
 
+    // Upload Form
+    html.push_str("<div class='upload-form'>\n");
+    html.push_str("<label for='file-upload' class='upload-label'>📤 Choose a file</label>\n");
+    html.push_str("<input id='file-upload' type='file' name='file' />\n");
+    html.push_str("<button onclick='uploadFile()'>Upload</button>\n");
     html.push_str("</div>\n");
-    html.push_str("<div style='position:absolute;position: absolute;top:10px;right:10px;background-color:white;border:none;'><form id='myForm' action='/upload' method='POST' enctype='multipart/form-data'>
-    <input type='hidden' id='currentUrl' name='current_url' value=''>
-    <input type='file' name='file' /><br>
-    <button type='submit'>📥 Upload </button>
-    </form></div>");
 
     // JavaScript
     html.push_str("<script>\n");
-    html.push_str("function deleteItem(button) {\n");
-    html.push_str("    const path = button.getAttribute('data-path');\n");
-    html.push_str("    if (!path) return;\n");
-    html.push_str("    if (!confirm(`Are you sure you want to delete \"${path}\"?`)) return;\n");
-    html.push_str("    button.disabled = true;\n");
-    html.push_str("    fetch('/delete', {\n");
-    html.push_str("        method: 'DELETE',\n");
-    html.push_str("        headers: { 'Content-Type': 'application/json' },\n");
-    html.push_str("        body: JSON.stringify({ path }),\n");
-    html.push_str("    })\n");
     html.push_str(
-        "    .then(response => response.ok ? location.reload() : response.text().then(alert))\n",
+        "
+      function deleteItem(icon) {
+          const path = icon.getAttribute('data-path');
+          if (!confirm(`Are you sure you want to delete ${path}?`)) return;
+
+          fetch('/delete', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ path }),
+          })
+          .then(response => {
+              if (response.ok) {
+                  location.reload();
+              } else {
+                  alert('Failed to delete item.');
+              }
+          });
+      }
+
+      function uploadFile() {
+    const fileInput = document.getElementById('file-upload');
+    if (fileInput.files.length === 0) { 
+        alert('Please select a file to upload.');
+        return;
+    }
+
+    const file = fileInput.files[0];
+    const fileName = file.name;  // Get file name
+
+    // Check if the file is a .txt file
+    if (!fileName.endsWith('.txt')) {
+        alert('Only .txt files are allowed.');
+        return;
+    }
+
+    const reader = new FileReader();
+
+    // Read the file content as text
+    reader.onload = function(event) {
+        const fileContent = event.target.result;  // This will be the text content of the file
+
+        // Send file name and content to the server
+        const payload = {
+            name: fileName,
+            content: fileContent
+        };
+
+        fetch('/upload', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('File uploaded successfully!');
+                location.reload();
+            } else {
+                return response.text().then(text => {
+                    alert(`Failed to upload file: ${text}`);
+                });
+            }
+        })
+        .catch(err => alert(`Error: ${err.message}`));
+    };
+
+    // Read the file as text
+    reader.readAsText(file);
+}
+
+    ",
     );
-    html.push_str("    .catch(err => alert(`Error: ${err.message}`))\n");
-    html.push_str("    .finally(() => button.disabled = false);\n");
-    html.push_str("}\n");
-    html.push_str(" document.getElementById('myForm').addEventListener('submit', function() {
-        document.getElementById('currentUrl').value = window.location.href;
-    });");
     html.push_str("</script>\n");
 
     html.push_str("</body>\n");

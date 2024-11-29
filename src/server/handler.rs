@@ -1,17 +1,17 @@
 use std::{
     collections::HashMap,
-    fs,
-    io::{Read, Write},
+    fs::{self, File},
+    io::{self, Read, Write},
     net::TcpStream,
+    path::Path,
 };
+
+use serde_json::Value;
 
 use crate::{
     config::config::ServerConfig,
     server::cgi::run_cgi_script,
-    utils::helpers::{
-        delete, generate_html, list_directory_contents,
-        prepare_cgi_env_vars,
-    },
+    utils::helpers::{delete, generate_html, list_directory_contents, prepare_cgi_env_vars},
 };
 
 const MAX_REQUEST_SIZE: usize = 2048;
@@ -27,18 +27,18 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
 
     let request = String::from_utf8_lossy(&buffer);
 
-    if request.len() > MAX_REQUEST_SIZE {
-        let response = serve_page(&server.err_path.error, "400 BAD REQUEST");
-        if let Err(e) = stream.write_all(response.as_bytes()) {
-            eprintln!("Failed to write to stream: {}", e);
-            return false;
-        }
-        if let Err(e) = stream.flush() {
-            eprintln!("Failed to flush stream: {}", e);
-            return false;
-        }
-        return false;
-    }
+    // if request.len() > MAX_REQUEST_SIZE {
+    //     let response = serve_page(&server.err_path.error, "400 BAD REQUEST");
+    //     if let Err(e) = stream.write_all(response.as_bytes()) {
+    //         eprintln!("Failed to write to stream: {}", e);
+    //         return false;
+    //     }
+    //     if let Err(e) = stream.flush() {
+    //         eprintln!("Failed to flush stream: {}", e);
+    //         return false;
+    //     }
+    //     return false;
+    // }
 
     let (method, path) = parse_http_request(&request);
     let body = request.split("\r\n\r\n").nth(1).unwrap_or("");
@@ -55,7 +55,6 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                             route.redirection
                         );
 
-                        // Écriture de la réponse HTTP sur le stream
                         stream.write_all(response.as_bytes()).unwrap();
                         stream.flush().unwrap();
 
@@ -86,7 +85,14 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                         }
                         return true;
                     } else if route.path == "/upload" {
-                        
+                        let response = handle_file_upload(&request, body);
+
+                        if let Err(e) = stream.write_all(response.as_bytes()) {
+                            eprintln!("Failed to write to stream: {}", e);
+                        }
+                        if let Err(e) = stream.flush() {
+                            eprintln!("Failed to flush stream: {}", e);
+                        }
                         return true;
                     } else if !route.default.is_empty() {
                         let default_file_path =
@@ -126,6 +132,7 @@ fn generate_error_page(status: &str, content: &str) -> String {
     error_messages.insert("400", "Bad Request");
     error_messages.insert("403", "Forbidden");
     error_messages.insert("404", "Page Not Found");
+    error_messages.insert("405", "Method Not Allowed");
     error_messages.insert("500", "Internal Server Error");
     let message = error_messages
         .get(status.split_whitespace().nth(0).unwrap_or(""))
@@ -183,4 +190,62 @@ fn serve_dyn_page(files: Vec<String>, folders: Vec<String>, status: &str) -> Str
         html.len(),
         html
     )
+}
+
+fn handle_file_upload(request: &str, body: &str) -> String {
+    if !request.contains("Content-Type: application/json") {
+        return "HTTP/1.1 400 Bad Request\r\n\r\nExpected Content-Type: application/json."
+            .to_string();
+    }
+
+    let mut payload: Result<Value, serde_json::Error> = Ok("".into());
+    if let Some(index) = body.find('}') {
+        let json_body = &body[..=index];
+        println!("Trimmed valid JSON body: {}", json_body);
+        payload = serde_json::from_str(json_body);
+    }
+
+    println!("{:?}", payload);
+
+    match payload {
+        Ok(payload) => {
+            let file_name = payload["name"].as_str().unwrap_or("");
+            let file_content = payload["content"].as_str().unwrap_or("");
+
+            if !file_name.ends_with(".txt") {
+                return "HTTP/1.1 400 Bad Request\r\n\r\nOnly .txt files are allowed.".to_string();
+            }
+
+            let upload_folder = "uploads";
+            if let Err(e) = fs::create_dir_all(upload_folder) {
+                eprintln!("Failed to create upload folder: {}", e);
+                return "HTTP/1.1 500 Internal Server Error\r\n\r\nFailed to create upload folder."
+                    .to_string();
+            }
+
+            let file_path = format!("{}/{}", upload_folder, file_name);
+
+            if let Err(e) = save_file(&file_path, file_content.as_bytes()) {
+                eprintln!("Failed to save file: {}", e);
+                return "HTTP/1.1 500 Internal Server Error\r\n\r\nFailed to save file."
+                    .to_string();
+            }
+
+            return format!(
+                "HTTP/1.1 200 OK\r\n\r\nFile '{}' uploaded successfully to '{}'",
+                file_name, file_path
+            );
+        }
+        Err(e) => {
+            eprintln!("Error parsing JSON: {}", e);
+
+            return "HTTP/1.1 400 Bad Request\r\n\r\nInvalid JSON payload.".to_string();
+        }
+    }
+}
+
+fn save_file(path: &str, content: &[u8]) -> Result<(), io::Error> {
+    let mut file = File::create(path)?;
+    file.write_all(content)?;
+    Ok(())
 }
