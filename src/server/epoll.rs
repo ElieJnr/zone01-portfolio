@@ -1,5 +1,5 @@
 use colored::*;
-use libc::{epoll_ctl, EPOLLIN, EPOLL_CTL_ADD};
+use libc::{epoll_ctl, EPOLLIN, EPOLLOUT, EPOLL_CTL_ADD};
 use std::collections::HashMap;
 use std::io::{self, Error, ErrorKind};
 use std::net::TcpListener;
@@ -33,7 +33,7 @@ fn epoll_create() -> io::Result<RawFd> {
 
 fn add_fd_to_epoll(epoll_fd: RawFd, fd: RawFd) -> Result<(), io::Error> {
     let mut ev = libc::epoll_event {
-        events: (EPOLLIN) as u32, // Only listen for incoming data by default
+        events: (EPOLLIN | EPOLLOUT) as u32,
         u64: fd as u64,
     };
     let res = unsafe { epoll_ctl(epoll_fd, EPOLL_CTL_ADD, fd, &mut ev as *mut _) };
@@ -79,7 +79,6 @@ fn handle_epoll_events(
                         stream.peer_addr().unwrap().ip().to_string()
                     );
 
-                    // Timeout tracking
                     let connection_fd = stream.as_raw_fd();
                     connection_timeouts.insert(connection_fd, Instant::now());
 
@@ -95,7 +94,6 @@ fn handle_epoll_events(
                     eprintln!("Failed to accept connection on listener");
                 }
             } else if connection_timeouts.contains_key(&fd) {
-                // Timeout handling
                 if let Some(&start_time) = connection_timeouts.get(&fd) {
                     if start_time.elapsed() > Duration::from_secs(30) {
                         eprintln!("Closing idle connection: fd {}", fd);

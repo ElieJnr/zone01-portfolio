@@ -1,0 +1,79 @@
+### TODO
+
+#### **Understanding the Project**
+- [] Study and understand how an HTTP server works.
+- [] Test the server with an actual browser.
+- [] Review and analyze the source code for better understanding.
+
+---
+
+#### **Functional Checks**
+- [] Justify and explain the following (refer to the source code where necessary):
+  - [] How an HTTP server works.
+  - [] The function used for I/O multiplexing and how it works.
+  - [] Whether the server uses only one select (or equivalent) for client requests and responses.
+  - [] Why using only one select is important and how it was implemented.
+  - [] Verify that there’s only one read or write per client per select (or equivalent).
+  - [] Check if return values for I/O functions are properly handled.
+  - [] Verify that clients are removed if an error occurs on a socket.
+  - [] Ensure all reading and writing is done through a select (or equivalent).
+
+---
+
+#### **Configuration File Validation**
+- [] Check and modify the configuration file as needed:
+  - [] Single server with a single port.
+  - [] Multiple servers with different ports.
+  - [] Multiple servers with different hostnames (e.g., `curl --resolve`).
+  - [] Custom error pages.
+  - [] Client body size limits (e.g., using `curl` with data that exceeds the limit).
+  - [] Route configurations.
+  - [] Default file for directories.
+  - [] Accepted methods per route (e.g., DELETE with and without permission).
+
+---
+
+#### **Methods and Cookies**
+- [] Test the following methods and ensure proper status codes (200, 404, etc.):
+  - [] GET requests.
+  - [] POST requests.
+  - [] DELETE requests.
+  - [] Handle incorrect requests without server failure.
+  - [] Upload and retrieve files, ensuring no corruption.
+- [] Verify the implementation of sessions and cookies.
+
+---
+
+#### **Interaction with the Browser**
+- [] Test browser-server interaction:
+  - [] Browser connects without issues.
+  - [] Request and response headers are correct (serve a static website).
+  - [] Handle wrong URLs properly.
+  - [] Manage directory listing correctly.
+  - [] Handle redirected URLs properly.
+- [] Test CGI functionality with chunked and unchunked data.
+
+---
+
+#### **Port Issues**
+- [] Configure and validate the following:
+  - [] Multiple ports and websites function correctly.
+  - [] Detect errors when the same port is configured multiple times.
+  - [] Ensure the server handles configuration errors or conflicts gracefully.
+  - [] Verify that a misconfigured server doesn’t disrupt other working configurations.
+
+---
+
+#### **Siege & Stress Tests**
+- [] Perform stress testing with `siege`:
+  - [] Ensure availability is at least 99.5% using `siege -b [IP]:[PORT]`.
+  - [] Check for memory leaks (use tools like `top`).
+  - [] Ensure no hanging connections.
+
+---
+
+#### **General Validation**
+- [] Verify multiple CGI systems (e.g., Python, C++, Perl) are supported.
+- [] Test a second implementation of the server in a different language:
+  - [] Repeat practical tests to ensure functionality.
+
