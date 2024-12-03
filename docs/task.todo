@@ -29,14 +29,14 @@ Compréhension de base :
         ✔  Spécifier un fichier par défaut pour une URL pointant vers un répertoire. @done(24-11-25 11:32)
 
     Gestion des Méthodes HTTP et des Cookies:
-        ☐  Implémenter la gestion des méthodes HTTP `GET`, `POST`, et `DELETE`.
-        ☐  Assurer que chaque méthode renvoie le code de statut HTTP approprié (200, 404, etc.).
-        ☐  Tester le bon fonctionnement des requêtes `GET`.
-        ☐  Tester le bon fonctionnement des requêtes `POST`.
-        ☐  Tester le bon fonctionnement des requêtes `DELETE`.
-        ☐  Assurer que le serveur gère correctement les requêtes incorrectes sans plantage.
+        ✔  Implémenter la gestion des méthodes HTTP `GET`, `POST`, et `DELETE`. @done(24-12-03 15:05)
+        ✔  Assurer que chaque méthode renvoie le code de statut HTTP approprié (200, 404, etc.). @done(24-12-03 15:05)
+        ✔  Tester le bon fonctionnement des requêtes `GET`. @done(24-12-03 15:05)
+        ✔  Tester le bon fonctionnement des requêtes `POST`. @done(24-12-03 15:05)
+        ✔  Tester le bon fonctionnement des requêtes `DELETE`. @done(24-12-03 15:05)
+        ✔  Assurer que le serveur gère correctement les requêtes incorrectes sans plantage. @done(24-12-03 15:05)
         ☐  Implémenter un système de cookies et de sessions.
-        ☐  Gérer les téléchargements de fichiers, tester leur intégrité après l’upload et la récupération.
+        ✔  Gérer les téléchargements de fichiers, tester leur intégrité après l’upload et la récupération. @done(24-12-03 15:05)
 
     Interaction avec un Navigateur Web:
         ✔  Valider que le serveur fonctionne correctement avec un navigateur (connexion sans problème). @done(24-11-25 11:32)

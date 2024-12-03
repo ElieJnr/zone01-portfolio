@@ -1,9 +1,9 @@
 ### TODO
 
 #### **Understanding the Project**
-- [] Study and understand how an HTTP server works.
-- [] Test the server with an actual browser.
-- [] Review and analyze the source code for better understanding.
+- [x] Study and understand how an HTTP server works.
+- [x] Test the server with an actual browser.
+- [x] Review and analyze the source code for better understanding.
 
 ---
 
