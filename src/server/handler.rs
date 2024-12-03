@@ -15,39 +15,98 @@ use crate::{
     },
 };
 
-const MAX_REQUEST_SIZE: usize = 2048;
-
 pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
-    let mut buffer = [0; MAX_REQUEST_SIZE];
+    let mut buffer = Vec::new();
+    let mut temp_buf = [0; 512];
 
-    if let Err(e) = stream.read(&mut buffer) {
-        eprintln!("Failed to read from stream: {}", e);
-        return false;
-    }
-    println!("stream: {:?}", stream);
+    loop {
+        match stream.read(&mut temp_buf) {
+            Ok(0) => break,
+            Ok(bytes_read) => {
+                buffer.extend_from_slice(&temp_buf[..bytes_read]);
 
-    let request = String::from_utf8_lossy(&buffer);
+                if buffer.len() > server.max_body_size {
+                    let response = serve_page(&server.err_path.error, "413 Payload Too Large");
+                    write_response(&mut stream, &response);
+                    return false;
+                }
 
-    if request.len() > MAX_REQUEST_SIZE {
-        let response = serve_page(&server.err_path.error, "413 Too Large");
-        if let Err(e) = stream.write_all(response.as_bytes()) {
-            eprintln!("Failed to write to stream: {}", e);
-            return false;
+                if let Some(headers_end) =
+                    buffer.windows(4).position(|window| window == b"\r\n\r\n")
+                {
+                    let headers = &buffer[..headers_end];
+                    let body_start = headers_end + 4;
+
+                    let content_length = extract_content_length(headers);
+
+                    let body = if let Some(length) = content_length {
+                        let mut body = buffer[body_start..].to_vec();
+                        while body.len() < length {
+                            match stream.read(&mut temp_buf) {
+                                Ok(0) => break,
+                                Ok(bytes_read) => {
+                                    body.extend_from_slice(&temp_buf[..bytes_read]);
+
+                                    if body.len() > server.max_body_size {
+                                        let response = serve_page(
+                                            &server.err_path.error,
+                                            "413 Payload Too Large",
+                                        );
+                                        write_response(&mut stream, &response);
+                                        return false;
+                                    }
+                                }
+                                Err(e) => {
+                                    eprintln!("Failed to read from stream: {}", e);
+                                    return false;
+                                }
+                            }
+                        }
+                        body
+                    } else {
+                        let body_start_str = String::from_utf8_lossy(&buffer[body_start..]);
+                        parse_request_body(&body_start_str)
+                            .unwrap_or("".to_string())
+                            .as_bytes()
+                            .to_vec()
+                    };
+
+                    return process_request(&mut stream, &server, &headers, &body);
+                }
+            }
+            Err(e) => {
+                eprintln!("Failed to read from stream: {}", e);
+                return false;
+            }
         }
-        if let Err(e) = stream.flush() {
-            eprintln!("Failed to flush stream: {}", e);
-            return false;
-        }
-        return false;
     }
 
+    true
+}
+
+fn extract_content_length(headers: &[u8]) -> Option<usize> {
+    let headers_str = String::from_utf8_lossy(headers);
+    for line in headers_str.lines() {
+        if line.to_lowercase().starts_with("content-length:") {
+            if let Some(value) = line.split(':').nth(1) {
+                return value.trim().parse::<usize>().ok();
+            }
+        }
+    }
+    None
+}
+
+fn process_request(
+    stream: &mut TcpStream,
+    server: &ServerConfig,
+    headers: &[u8],
+    body: &[u8],
+) -> bool {
+    let request = String::from_utf8_lossy(headers);
     let (method, path) = parse_http_request(&request);
-    let body = match parse_request_body(&request) {
-        Some(body) => body,
-        None => "".to_string(), // Return an empty string if body parsing fails
-    };
+
     let response = match path {
-        Some(p) => match server.path.iter().find(|name| p == name.path) {
+        Some(p) => match server.path.iter().find(|route| p == route.path) {
             Some(route) => {
                 if route.methods.contains(&method.to_string()) {
                     if !route.redirection.is_empty() {
@@ -57,10 +116,7 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                     Content-Length: 0\r\n\r\n",
                             route.redirection
                         );
-
-                        stream.write_all(response.as_bytes()).unwrap();
-                        stream.flush().unwrap();
-
+                        write_response(stream, &response);
                         return true;
                     } else if route.path.ends_with(".py") {
                         let script = &route.path[1..];
@@ -74,29 +130,15 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                             &stream.local_addr().unwrap().ip().to_string(),
                             stream.local_addr().unwrap().port(),
                         );
-                        run_cgi_script(script, env_vars, &body)
+                        run_cgi_script(script, env_vars, &String::from_utf8_lossy(body))
                     } else if route.path == "/delete" {
                         let provenance = take_path(&request);
                         match delete(provenance) {
-                            Ok(_) => {
-                                let response = "HTTP/1.1 200 OK\r\n";
-                                stream.write(response.as_bytes()).unwrap();
-                            }
-                            Err(_) => {
-                                serve_page("public/error.html", "500");
-                            }
+                            Ok(_) => "HTTP/1.1 200 OK\r\n\r\n".to_string(),
+                            Err(_) => serve_page("public/error.html", "500"),
                         }
-                        return true;
                     } else if route.path == "/upload" {
-                        let response = handle_file_upload(&request, &body);
-
-                        if let Err(e) = stream.write_all(response.as_bytes()) {
-                            eprintln!("Failed to write to stream: {}", e);
-                        }
-                        if let Err(e) = stream.flush() {
-                            eprintln!("Failed to flush stream: {}", e);
-                        }
-                        return true;
+                        handle_file_upload(&request, &String::from_utf8_lossy(body))
                     } else if !route.default.is_empty() {
                         let default_file_path =
                             format!("{}{}", route.root_directory, route.default);
@@ -118,16 +160,17 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
         None => serve_page(&server.err_path.error, "400 Bad Request"),
     };
 
+    write_response(stream, &response);
+    true
+}
+
+fn write_response(stream: &mut TcpStream, response: &str) {
     if let Err(e) = stream.write_all(response.as_bytes()) {
         eprintln!("Failed to write to stream: {}", e);
-        return false;
     }
     if let Err(e) = stream.flush() {
         eprintln!("Failed to flush stream: {}", e);
-        return false;
     }
-
-    true
 }
 
 fn generate_error_page(status: &str, content: &str) -> String {

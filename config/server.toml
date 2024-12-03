@@ -1,7 +1,8 @@
 [[config]]
 host = "127.0.0.1"
-port = [8080,8081]
+port = [8080, 8081]
 name = "server1"
+max_body_size = 2048
 
 [[config.path]]
 path = "/delete"
@@ -30,40 +31,39 @@ listing = true
 [[config.path]]
 path = "/dossier_de_test_1"
 root_directory = "./dossier_de_test_1"
-methods = ["GET"]                                  
-default = ""         
+methods = ["GET"]
+default = ""
 redirection = ""
 listing = true  
 
 [[config.path]]
 path = "/dossier1"
 root_directory = ""
-methods = ["GET"]                                  
-default = ""         
+methods = ["GET"]
+default = ""
 redirection = "/dossier_de_test_1"
 listing = true
 
 [[config.path]]
 path = "/dossier_de_test_2"
 root_directory = "./dossier_de_test_2"
-methods = ["GET", "POST"]                                  
-default = ""   
-redirection = ""      
+methods = ["GET", "POST"]
+default = ""
+redirection = ""
 listing = false     
-
 
 [[config.path]]
 path = "/dossier_de_test_1/dossier_de_test_3"
 root_directory = "./dossier_de_test_1/dossier_de_test_3"
-methods = ["GET", "POST"]                                  
-default = ""     
-redirection = ""    
+methods = ["GET", "POST"]
+default = ""
+redirection = ""
 listing = true  
 
 [[config.path]]
 path = "/dossier_de_test_1/dossier_de_test_4"
 root_directory = "./dossier_de_test_1/dossier_de_test_4"
-methods = ["GET", "POST"]                                  
+methods = ["GET", "POST"]
 default = ""
 redirection = ""
 listing = true  
@@ -71,52 +71,51 @@ listing = true
 [[config.path]]
 path = "/dossier_de_test_1/dossier_de_test_3/test.py"
 root_directory = "./dossier_de_test_1/dossier_de_test_3/test.py"
-methods = ["GET", "POST"]                                  
-default = ""   
-redirection = ""      
+methods = ["GET", "POST"]
+default = ""
+redirection = ""
 listing = true  
 
 [[config.path]]
 path = "/testpy"
 root_directory = ""
-methods = ["GET", "POST"]                                  
-default = ""   
-redirection = "/dossier_de_test_1/dossier_de_test_3/test.py"      
+methods = ["GET", "POST"]
+default = ""
+redirection = "/dossier_de_test_1/dossier_de_test_3/test.py"
 listing = true 
 
 [[config.path]]
 path = "/cgi"
 root_directory = "./cgi"
-methods = ["GET"]                       
-default = ""    
-redirection = ""     
+methods = ["GET"]
+default = ""
+redirection = ""
 listing = true
 
 [[config.path]]
 path = "/cgi/script.py"
 root_directory = "./cgi/script"
-methods = ["GET"]                       
-default = ""    
-redirection = ""     
+methods = ["GET"]
+default = ""
+redirection = ""
 listing = true
 
 [config.err_path]
 error = "public/error.html"
 
-
 [[config]]
 host = "127.0.0.2"
-port = [8080,8081]
+port = [8080, 8081]
 name = "your_name1"
+max_body_size = 4096  
 
 [[config.path]]
 path = "/path"
 root_directory = "/public"
-methods = ["GET"]                       
-default = ""    
-redirection = ""     
+methods = ["GET"]
+default = ""
+redirection = ""
 listing = true
-
 
 [config.err_path]
 error = "public/error.html"

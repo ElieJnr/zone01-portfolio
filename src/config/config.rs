@@ -9,7 +9,7 @@ pub struct Data {
     pub config: Vec<ServerConfig>,
 }
 
-impl Data { 
+impl Data {
     pub fn new(config: Vec<ServerConfig>) -> Data {
         Data { config }
     }
@@ -32,6 +32,7 @@ pub struct ServerConfig {
     pub host: String,
     pub port: Vec<u16>,
     pub name: String,
+    pub max_body_size: usize,
     pub path: Vec<Path>,
     pub err_path: ErrPath,
 }
@@ -40,10 +41,10 @@ pub struct ServerConfig {
 pub struct Path {
     pub path: String,
     pub methods: Vec<String>,
-    pub root_directory : String,
-    pub default : String,
+    pub root_directory: String,
+    pub default: String,
     pub redirection: String,
-    pub listing : bool
+    pub listing: bool,
 }
 
 pub fn load_config(file_path: &str) -> Vec<ServerConfig> {

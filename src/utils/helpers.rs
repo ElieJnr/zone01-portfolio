@@ -242,57 +242,71 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
           });
       }
 
-      function uploadFile() {
+ function uploadFile() {
     const fileInput = document.getElementById('file-upload');
-    if (fileInput.files.length === 0) { 
-        alert('Please select a file to upload.');
+    
+    if (!fileInput.files.length) {
+        displayError('Please select a file to upload.');
         return;
     }
 
     const file = fileInput.files[0];
-    const fileName = file.name;  // Get file name
+    const fileName = file.name;
 
-    // Check if the file is a .txt file
-    if (!fileName.endsWith('.txt')) {
-        alert('Only .txt files are allowed.');
+    if (!isValidFile(fileName)) {
+        displayError('Only .txt files are allowed.');
         return;
     }
 
-    const reader = new FileReader();
-
-    // Read the file content as text
-    reader.onload = function(event) {
-        const fileContent = event.target.result;  // This will be the text content of the file
-
-        // Send file name and content to the server
-        const payload = {
-            name: fileName,
-            content: fileContent
-        };
-
-        fetch('/upload', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(payload)
+    readFileContent(file)
+        .then(fileContent => {
+            const payload = { name: fileName, content: fileContent };
+            return sendFileToServer(payload);
         })
         .then(response => {
             if (response.ok) {
                 alert('File uploaded successfully!');
                 location.reload();
             } else {
-                return response.text().then(text => {
-                    alert(`Failed to upload file: ${text}`);
-                });
+                handleUploadError(response);
             }
         })
-        .catch(err => alert(`Error: ${err.message}`));
-    };
-
-    // Read the file as text
-    reader.readAsText(file);
+        .catch(err => displayError(`Error: ${err.message}`));
 }
+
+function isValidFile(fileName) {
+    return fileName.endsWith('.txt');
+}
+
+function readFileContent(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = event => resolve(event.target.result);
+        reader.onerror = () => reject(new Error('Failed to read file.'));
+        reader.readAsText(file);
+    });
+}
+
+function sendFileToServer(payload) {
+    return fetch('/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+}
+
+function handleUploadError(response) {
+    if (response.status === 413) {
+        displayError('File is too large to upload. Please choose a smaller file.');
+    } else {
+        response.text().then(text => displayError(`Failed to upload file: ${text}`));
+    }
+}
+
+function displayError(message) {
+    alert(message);
+}
+
 
     ",
     );
