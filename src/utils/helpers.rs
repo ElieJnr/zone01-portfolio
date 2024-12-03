@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fs, io, path::Path};
+use std::{collections::HashMap, fs, io, path::Path, string};
 
 pub fn prepare_cgi_env_vars(
     method: &str,
@@ -28,6 +28,7 @@ pub fn prepare_cgi_env_vars(
     env_vars
 }
 pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
+
     let mut html = String::new();
 
     html.push_str("<!DOCTYPE html>\n");
@@ -162,13 +163,26 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
 
     // Section: Files
     html.push_str("<h1>📂 Files</h1>\n");
-    for file in &files {
-        let file_name = file.split('/').last().unwrap_or(file);
+    for  ffile in &files {
+
+        let file = if ffile.starts_with("//") {
+            ffile.strip_prefix("//").unwrap_or(&ffile).to_string()
+        } else {
+            ffile.to_string()
+        };
+
+
+        let file_name = file.split('/').last().unwrap_or(&file);
         html.push_str("<div class='item'>\n");
-        html.push_str(&format!(
-            "<a href='{}'><span class='icon'>📄</span>{}</a>\n",
-            file, file_name
-        ));
+        // if file
+        if file.ends_with(".py") {
+            html.push_str(&format!(
+                "<span class='icon'>📄</span><a href='{}'>{}</a>\n",
+                file, file_name
+            ));
+        } else {
+            html.push_str(&format!("<span class='icon'>📄 {}</span>\n", file_name));
+        }
         html.push_str(&format!(
             "<span class='trash-icon' data-path='{}' onclick='deleteItem(this)'>&#128465;</span>\n",
             file
@@ -178,8 +192,15 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
 
     // Section: Folders
     html.push_str("<h1>📁 Folders</h1>\n");
-    for folder in &folders {
-        let folder_name = folder.split('/').last().unwrap_or(folder);
+    for ffolder in &folders {
+
+        let folder = if ffolder.starts_with("//") {
+            ffolder.strip_prefix("//").unwrap_or(&ffolder).to_string()
+        } else {
+            ffolder.to_string()
+        };
+
+        let folder_name = folder.split('/').last().unwrap_or(&folder);
         html.push_str("<div class='item'>\n");
         html.push_str(&format!(
             "<a href='{}'><span class='icon'>📂</span>{}</a>\n",
