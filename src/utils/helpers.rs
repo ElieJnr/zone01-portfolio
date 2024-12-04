@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fs, io, path::Path, string};
+use std::{collections::HashMap, fs, io, path::Path};
 
 pub fn prepare_cgi_env_vars(
     method: &str,

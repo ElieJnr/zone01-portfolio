@@ -139,6 +139,13 @@ fn process_request(
                         }
                     } else if route.path == "/upload" {
                         handle_file_upload(&request, &String::from_utf8_lossy(body))
+                    }else if route.path == "/auth"{
+                        if let Some(_cookie_header) = request.lines().find(|line| line.starts_with("Cookie:")) {
+                            serve_page("public/yesAuth.html", "200 OK")
+                        }else {
+                            serve_page("public/noAuth.html", "200 OK")
+
+                        }
                     } else if !route.default.is_empty() {
                         let default_file_path =
                             format!("{}{}", route.root_directory, route.default);
@@ -194,6 +201,7 @@ fn serve_page(path: &str, status: &str) -> String {
             let response_content = if status != "200 OK" {
                 generate_error_page(status, &contents)
             } else {
+
                 contents
             };
 

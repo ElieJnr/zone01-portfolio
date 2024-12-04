@@ -13,6 +13,14 @@ redirection = ""
 listing = true
 
 [[config.path]]
+path = "/auth"
+root_directory = ""
+methods = ["GET"]
+default = ""
+redirection = ""
+listing = true
+
+[[config.path]]
 path = "/upload"
 root_directory = "./"
 methods = ["POST"]
