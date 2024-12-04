@@ -118,8 +118,8 @@ name = "your_name1"
 max_body_size = 4096  
 
 [[config.path]]
-path = "/path"
-root_directory = "/public"
+path = "/"
+root_directory = "./"
 methods = ["GET"]
 default = ""
 redirection = ""
