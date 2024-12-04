@@ -112,8 +112,8 @@ pub fn run_servers(data: &Data) -> Result<(), io::Error> {
     let mut connection_timeouts: HashMap<RawFd, Instant> = HashMap::new();
 
     for server_config in &data.config {
-        for &port in &server_config.port {
-            match bind_and_listen(&server_config.host, port) {
+        for &port in server_config.port.as_ref().unwrap() {
+            match bind_and_listen(server_config.host.as_ref().unwrap(), port) {
                 Ok(listener) => {
                     add_fd_to_epoll(epoll_fd, listener.as_raw_fd())?;
                     listener_map.insert(listener.as_raw_fd(), listener);
@@ -123,7 +123,7 @@ pub fn run_servers(data: &Data) -> Result<(), io::Error> {
                         "{} {}://{}:{}",
                         "🌐 Listening on".blue(),
                         "http".bold().yellow(),
-                        server_config.host.bold().cyan(),
+                        server_config.host.as_ref().unwrap().bold().cyan(),
                         port.to_string().bold().cyan()
                     );
                 }

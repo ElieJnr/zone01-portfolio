@@ -19,7 +19,7 @@ impl Data {
         let host = server[0].to_string();
 
         for server in &self.config {
-            if server.host == host {
+            if server.host == Some(host.clone()) {
                 return Some(server.clone());
             }
         }
@@ -29,22 +29,54 @@ impl Data {
 
 #[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 pub struct ServerConfig {
-    pub host: String,
-    pub port: Vec<u16>,
-    pub name: String,
-    pub max_body_size: usize,
-    pub path: Vec<Path>,
-    pub err_path: ErrPath,
+    pub host: Option<String>,
+    pub port: Option<Vec<u16>>,
+    pub name: Option<String>,
+    pub max_body_size: Option<usize>,
+    pub path: Option<Vec<Path>>,
+    pub err_path: Option<ErrPath>,
 }
 
 #[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 pub struct Path {
-    pub path: String,
-    pub methods: Vec<String>,
-    pub root_directory: String,
-    pub default: String,
-    pub redirection: String,
-    pub listing: bool,
+    pub path: Option<String>,
+    pub methods: Option<Vec<String>>,
+    pub root_directory: Option<String>,
+    pub default: Option<String>,
+    pub redirection: Option<String>,
+    pub listing: Option<bool>,
+}
+
+impl Path {
+    pub fn is_complete(&self) -> bool {
+        self.path.is_some()
+            && self.methods.is_some()
+            && self.root_directory.is_some()
+            && self.default.is_some()
+            && self.redirection.is_some()
+            && self.listing.is_some()
+    }
+}
+
+impl ServerConfig {
+    pub fn is_valid(&self) -> bool {
+        self.host.is_some()
+            && self.port.is_some()
+            && self.name.is_some()
+            && self.max_body_size.is_some()
+            && self
+                .path
+                .as_ref()
+                .map_or(false, |paths| paths.iter().all(|path| path.is_complete()))
+            && self.err_path.is_some()
+    }
+}
+
+pub fn filter_valid_configs(configs: Vec<ServerConfig>) -> Vec<ServerConfig> {
+    configs
+        .into_iter()
+        .filter(|config| config.is_valid())
+        .collect()
 }
 
 pub fn load_config(file_path: &str) -> Vec<ServerConfig> {
@@ -52,5 +84,5 @@ pub fn load_config(file_path: &str) -> Vec<ServerConfig> {
 
     let data: Data = toml::from_str(&content).expect("Could not read data");
 
-    data.config
+    filter_valid_configs(data.config)
 }

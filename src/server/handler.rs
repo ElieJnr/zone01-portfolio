@@ -4,9 +4,7 @@ use std::{
     io::{self, Read, Write},
     net::TcpStream,
 };
-
 use serde_json::Value;
-
 use crate::{
     config::config::ServerConfig,
     server::cgi::run_cgi_script,
@@ -26,10 +24,14 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
             Ok(bytes_read) => {
                 buffer.extend_from_slice(&temp_buf[..bytes_read]);
 
-                if buffer.len() > server.max_body_size {
-                    let response = serve_page(&server.err_path.error, "413 Payload Too Large");
-                    write_response(&mut stream, &response);
-                    return false;
+                if let Some(max_body_size) = server.max_body_size {
+                    if buffer.len() > max_body_size {
+                        if let Some(err_path) = &server.err_path {
+                            let response = serve_page(&err_path.error, "413 Payload Too Large");
+                            write_response(&mut stream, &response);
+                        }
+                        return false;
+                    }
                 }
 
                 if headers_end.is_none() {
@@ -52,7 +54,6 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                             .to_vec()
                     } else {
                         let content_length = extract_content_length(headers);
-
                         if let Some(length) = content_length {
                             let mut body = buffer[body_start..].to_vec();
                             while body.len() < length {
@@ -60,14 +61,14 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                                     Ok(0) => break,
                                     Ok(bytes_read) => {
                                         body.extend_from_slice(&temp_buf[..bytes_read]);
-
-                                        if body.len() > server.max_body_size {
-                                            let response = serve_page(
-                                                &server.err_path.error,
-                                                "413 Payload Too Large",
-                                            );
-                                            write_response(&mut stream, &response);
-                                            return false;
+                                        if let Some(max_body_size) = server.max_body_size {
+                                            if body.len() > max_body_size {
+                                                if let Some(err_path) = &server.err_path {
+                                                    let response = serve_page(&err_path.error, "413 Payload Too Large");
+                                                    write_response(&mut stream, &response);
+                                                }
+                                                return false;
+                                            }
                                         }
                                     }
                                     Err(e) => {
@@ -78,11 +79,15 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                             }
                             body
                         } else {
-                            Vec::new()
+                            let body_start_str = String::from_utf8_lossy(&buffer[body_start..]);
+                            parse_request_body(&body_start_str, is_chunked)
+                                .unwrap_or("".to_string())
+                                .as_bytes()
+                                .to_vec()
                         }
                     };
 
-                    return process_request(&mut stream, &server, &headers, &body);
+                    return process_request(&mut stream, &server, headers, &body);
                 }
             }
             Err(e) => {
@@ -117,65 +122,79 @@ fn process_request(
     let (method, path) = parse_http_request(&request);
 
     let response = match path {
-        Some(p) => match server.path.iter().find(|route| p == route.path) {
+        Some(p) => match server.path.as_ref().and_then(|paths| paths.iter().find(|route| p == route.path.as_deref().unwrap_or(""))) {
             Some(route) => {
-                if route.methods.contains(&method.to_string()) {
-                    if !route.redirection.is_empty() {
-                        let response = format!(
-                            "HTTP/1.1 302 Found\r\n\
-                             Location: {}\r\n\
-                             Content-Length: 0\r\n\r\n",
-                            route.redirection
-                        );
-                        write_response(stream, &response);
-                        return true;
-                    } else if route.path.ends_with(".py") {
-                        let script = &route.path[1..];
-                        let env_vars = prepare_cgi_env_vars(
-                            method,
-                            p,
-                            "",
-                            body.len(),
-                            &stream.peer_addr().unwrap().ip().to_string(),
-                            stream.peer_addr().unwrap().port(),
-                            &stream.local_addr().unwrap().ip().to_string(),
-                            stream.local_addr().unwrap().port(),
-                        );
-                        run_cgi_script(script, env_vars, &String::from_utf8_lossy(body))
-                    } else if route.path == "/delete" {
-                        let provenance = take_path(&request);
-                        match delete(provenance) {
-                            Ok(_) => "HTTP/1.1 200 OK\r\n\r\n".to_string(),
-                            Err(_) => serve_page("public/error.html", "500"),
+                if let Some(methods) = &route.methods {
+                    if methods.contains(&method.to_string()) {
+                        if let Some(redirection) = &route.redirection {
+                            if !redirection.is_empty() {
+                                let response = format!(
+                                    "HTTP/1.1 302 Found\r\n\
+                                    Location: {}\r\n\
+                                    Content-Length: 0\r\n\r\n",
+                                    redirection
+                                );
+                                write_response(stream, &response);
+                                return true;
+                            }
                         }
-                    } else if route.path == "/upload" {
-                        handle_file_upload(&request, &String::from_utf8_lossy(body))
-                    }else if route.path == "/auth"{
-                        if let Some(_cookie_header) = request.lines().find(|line| line.starts_with("Cookie:")) {
-                            serve_page("public/yesAuth.html", "200 OK")
-                        }else {
-                            serve_page("public/noAuth.html", "200 OK")
-
-                        }
-                    } else if !route.default.is_empty() {
-                        let default_file_path =
-                            format!("{}{}", route.root_directory, route.default);
-                        serve_page(&default_file_path, "200 OK")
-                    } else if route.listing {
-                        match list_directory_contents(&route.root_directory) {
-                            Ok((folders, files)) => serve_dyn_page(files, folders, "200 OK"),
-                            Err(_) => serve_page("public/error.html", "403 Forbidden"),
+                        if let Some(path) = &route.path {
+                            if path.ends_with(".py") {
+                                let script = &path[1..];
+                                let env_vars = prepare_cgi_env_vars(
+                                    method,
+                                    p,
+                                    "",
+                                    body.len(),
+                                    &stream.peer_addr().unwrap().ip().to_string(),
+                                    stream.peer_addr().unwrap().port(),
+                                    &stream.local_addr().unwrap().ip().to_string(),
+                                    stream.local_addr().unwrap().port(),
+                                );
+                                run_cgi_script(script, env_vars, &String::from_utf8_lossy(body))
+                            } else if path == "/delete" {
+                                let provenance = take_path(&request);
+                                match delete(provenance) {
+                                    Ok(_) => "HTTP/1.1 200 OK\r\n\r\n".to_string(),
+                                    Err(_) => serve_page("public/error.html", "500"),
+                                }
+                            } else if path == "/upload" {
+                                handle_file_upload(&request, &String::from_utf8_lossy(body))
+                            } else if path == "/auth" {
+                                if let Some(_cookie_header) = request.lines().find(|line| line.starts_with("Cookie:")) {
+                                    serve_page("public/yesAuth.html", "200 OK")
+                                } else {
+                                    serve_page("public/noAuth.html", "200 OK")
+                                }
+                            } else if let Some(default) = &route.default {
+                                if !default.is_empty() {
+                                    let default_file_path =
+                                        format!("{}{}", route.root_directory.as_ref().unwrap(), default);
+                                    serve_page(&default_file_path, "200 OK")
+                                } else if route.listing.unwrap_or(false) {
+                                    match list_directory_contents(&route.root_directory.as_ref().unwrap()) {
+                                        Ok((folders, files)) => serve_dyn_page(files, folders, "200 OK"),
+                                        Err(_) => serve_page("public/error.html", "403 Forbidden"),
+                                    }
+                                } else {
+                                    serve_page("public/error.html", "403 Forbidden")
+                                }
+                            } else {
+                                serve_page("public/error.html", "403 Forbidden")
+                            }
+                        } else {
+                            serve_page("public/error.html", "403 Forbidden")
                         }
                     } else {
-                        serve_page("public/error.html", "403 Forbidden")
+                        serve_page(&server.err_path.as_ref().unwrap().error, "405 Method Not Allowed")
                     }
                 } else {
-                    serve_page(&server.err_path.error, "405 Method Not Allowed")
+                    serve_page("public/error.html", "403 Forbidden")
                 }
             }
-            None => serve_page(&server.err_path.error, "404 Not Found"),
+            None => serve_page(&server.err_path.as_ref().unwrap().error, "404 Not Found"),
         },
-        None => serve_page(&server.err_path.error, "400 Bad Request"),
+        None => serve_page(&server.err_path.as_ref().unwrap().error, "400 Bad Request"),
     };
 
     write_response(stream, &response);
@@ -212,7 +231,6 @@ fn serve_page(path: &str, status: &str) -> String {
             let response_content = if status != "200 OK" {
                 generate_error_page(status, &contents)
             } else {
-
                 contents
             };
 
