@@ -103,7 +103,7 @@ listing = true
 [[config.path]]
 path = "/cgi/script.py"
 root_directory = "./cgi/script"
-methods = ["GET"]
+methods = ["GET","POST"]
 default = ""
 redirection = ""
 listing = true

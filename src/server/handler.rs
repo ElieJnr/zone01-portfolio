@@ -18,6 +18,7 @@ use crate::{
 pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
     let mut buffer = Vec::new();
     let mut temp_buf = [0; 512];
+    let mut headers_end = None;
 
     loop {
         match stream.read(&mut temp_buf) {
@@ -31,44 +32,54 @@ pub fn handle_connection(mut stream: TcpStream, server: ServerConfig) -> bool {
                     return false;
                 }
 
-                if let Some(headers_end) =
-                    buffer.windows(4).position(|window| window == b"\r\n\r\n")
-                {
-                    let headers = &buffer[..headers_end];
-                    let body_start = headers_end + 4;
+                if headers_end.is_none() {
+                    headers_end = buffer.windows(4).position(|window| window == b"\r\n\r\n");
+                }
 
-                    let content_length = extract_content_length(headers);
+                if let Some(headers_end_pos) = headers_end {
+                    let headers = &buffer[..headers_end_pos];
+                    let body_start = headers_end_pos + 4;
 
-                    let body = if let Some(length) = content_length {
-                        let mut body = buffer[body_start..].to_vec();
-                        while body.len() < length {
-                            match stream.read(&mut temp_buf) {
-                                Ok(0) => break,
-                                Ok(bytes_read) => {
-                                    body.extend_from_slice(&temp_buf[..bytes_read]);
+                    let is_chunked = String::from_utf8_lossy(headers)
+                        .lines()
+                        .any(|line| line.contains("Transfer-Encoding: chunked"));
 
-                                    if body.len() > server.max_body_size {
-                                        let response = serve_page(
-                                            &server.err_path.error,
-                                            "413 Payload Too Large",
-                                        );
-                                        write_response(&mut stream, &response);
-                                        return false;
-                                    }
-                                }
-                                Err(e) => {
-                                    eprintln!("Failed to read from stream: {}", e);
-                                    return false;
-                                }
-                            }
-                        }
-                        body
-                    } else {
+                    let body = if is_chunked {
                         let body_start_str = String::from_utf8_lossy(&buffer[body_start..]);
-                        parse_request_body(&body_start_str)
+                        parse_request_body(&body_start_str, is_chunked)
                             .unwrap_or("".to_string())
                             .as_bytes()
                             .to_vec()
+                    } else {
+                        let content_length = extract_content_length(headers);
+
+                        if let Some(length) = content_length {
+                            let mut body = buffer[body_start..].to_vec();
+                            while body.len() < length {
+                                match stream.read(&mut temp_buf) {
+                                    Ok(0) => break,
+                                    Ok(bytes_read) => {
+                                        body.extend_from_slice(&temp_buf[..bytes_read]);
+
+                                        if body.len() > server.max_body_size {
+                                            let response = serve_page(
+                                                &server.err_path.error,
+                                                "413 Payload Too Large",
+                                            );
+                                            write_response(&mut stream, &response);
+                                            return false;
+                                        }
+                                    }
+                                    Err(e) => {
+                                        eprintln!("Failed to read from stream: {}", e);
+                                        return false;
+                                    }
+                                }
+                            }
+                            body
+                        } else {
+                            Vec::new()
+                        }
                     };
 
                     return process_request(&mut stream, &server, &headers, &body);
@@ -112,8 +123,8 @@ fn process_request(
                     if !route.redirection.is_empty() {
                         let response = format!(
                             "HTTP/1.1 302 Found\r\n\
-                    Location: {}\r\n\
-                    Content-Length: 0\r\n\r\n",
+                             Location: {}\r\n\
+                             Content-Length: 0\r\n\r\n",
                             route.redirection
                         );
                         write_response(stream, &response);

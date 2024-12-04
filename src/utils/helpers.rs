@@ -28,7 +28,6 @@ pub fn prepare_cgi_env_vars(
     env_vars
 }
 pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
-
     let mut html = String::new();
 
     html.push_str("<!DOCTYPE html>\n");
@@ -163,14 +162,12 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
 
     // Section: Files
     html.push_str("<h1>📂 Files</h1>\n");
-    for  ffile in &files {
-
+    for ffile in &files {
         let file = if ffile.starts_with("//") {
             ffile.strip_prefix("//").unwrap_or(&ffile).to_string()
         } else {
             ffile.to_string()
         };
-
 
         let file_name = file.split('/').last().unwrap_or(&file);
         html.push_str("<div class='item'>\n");
@@ -193,7 +190,6 @@ pub fn generate_html(files: Vec<String>, folders: Vec<String>) -> String {
     // Section: Folders
     html.push_str("<h1>📁 Folders</h1>\n");
     for ffolder in &folders {
-
         let folder = if ffolder.starts_with("//") {
             ffolder.strip_prefix("//").unwrap_or(&ffolder).to_string()
         } else {
@@ -368,19 +364,12 @@ pub fn delete(chemin: &str) -> io::Result<()> {
     Ok(())
 }
 
-pub fn parse_request_body(request: &str) -> Option<String> {
-    if let Some(body_start) = request.split("\r\n\r\n").nth(1) {
-        if let Some(transfer_encoding) = request
-            .lines()
-            .find(|line| line.starts_with("Transfer-Encoding:"))
-        {
-            if transfer_encoding.contains("chunked") {
-                return Some(parse_chunked_body(body_start));
-            }
-        }
-        return Some(body_start.to_string());
+pub fn parse_request_body(request: &str, chunk: bool) -> Option<String> {
+    if chunk {
+        return Some(parse_chunked_body(request));
     }
-    None
+
+    return Some(request.to_string());
 }
 
 pub fn parse_chunked_body(chunked_body: &str) -> String {
@@ -390,22 +379,31 @@ pub fn parse_chunked_body(chunked_body: &str) -> String {
     while !remaining_body.is_empty() {
         if let Some(pos) = remaining_body.find("\r\n") {
             let chunk_size_line = &remaining_body[..pos];
-            let chunk_size = match usize::from_str_radix(chunk_size_line, 16) {
+
+            // Parse chunk size
+            let chunk_size = match usize::from_str_radix(chunk_size_line.trim(), 16) {
                 Ok(size) => size,
                 Err(_) => {
-                    eprintln!("Invalid chunk size format");
+                    eprintln!("Invalid chunk size format: {}", chunk_size_line);
                     break;
                 }
             };
 
             if chunk_size == 0 {
+                eprintln!("Received 0 chunk size, ending body.");
                 break;
             }
 
             remaining_body = &remaining_body[pos + 2..];
+            if remaining_body.len() < chunk_size + 2 {
+                eprintln!("Not enough data for chunk size");
+                break;
+            }
             let chunk_data = &remaining_body[..chunk_size];
 
+            eprintln!("Chunk data: {}", chunk_data);
             body.push_str(chunk_data);
+
             remaining_body = &remaining_body[chunk_size + 2..];
         } else {
             eprintln!("Failed to find chunk size delimiter");
