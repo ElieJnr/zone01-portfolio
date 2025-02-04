@@ -10,3 +10,6 @@ path = "src/main.rs"
 [dependencies]
 colored = "2.0"
 clap = { version = "4.5.23", features = ["derive"] }
+chrono = "0.4"
+users = "0.11"
+
