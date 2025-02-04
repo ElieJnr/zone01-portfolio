@@ -108,24 +108,6 @@ fn cmd_cd(arguments: &[&str]) {
 }
 
 // Commande ls: liste le contenu d'un répertoire
-// fn cmd_ls(arguments: &[&str]) {
-//     let dir_path = if arguments.is_empty() {
-//         ".".to_string()
-//     } else {
-//         resolve_path(arguments[0]).to_string_lossy().to_string()
-//     };
-
-//     if let Ok(entries) = fs::read_dir(dir_path) {
-//         for entry in entries {
-//             if let Ok(entry) = entry {
-//                 println!("{}", entry.path().display());
-//             }
-//         }
-//     } else {
-//         println!("Erreur lors de la lecture du répertoire");
-//     }
-// }
-
 fn cmd_ls(arguments: &[&str]) {
     let mut options = (false, false, false); // (show_hidden, long_format, classify)
     let mut path = ".".to_string();
