@@ -1,11 +1,22 @@
-use std::{fs, os::unix::fs::{MetadataExt, PermissionsExt}, time::UNIX_EPOCH};
+use std::{
+    fs,
+    os::unix::fs::{MetadataExt, PermissionsExt},
+    time::UNIX_EPOCH,
+};
 
 use colored::Colorize;
 use users::{get_group_by_gid, get_user_by_uid};
 
 use crate::utils::utils::{format_date, get_permissions};
 
-// Commande ls: liste le contenu d'un répertoire
+// Struct to hold entry data for sorting before formatting
+struct EntryData {
+    original_name: String,
+    is_dir: bool,
+    metadata: fs::Metadata,
+    classify_marker: Option<char>,
+}
+
 pub fn cmd_ls(arguments: &[&str]) {
     let mut options = (false, false, false); // (show_hidden, long_format, classify)
     let mut path = ".".to_string();
@@ -15,64 +26,88 @@ pub fn cmd_ls(arguments: &[&str]) {
             "-a" => options.0 = true,
             "-l" => options.1 = true,
             "-F" => options.2 = true,
-            _ => path = arg.to_string(),
+            _ => {
+                if !arg.starts_with("-") {
+                    path = arg.to_string()
+                }
+            }
         }
     }
 
     let (show_hidden, long_format, classify) = options;
 
     if let Ok(entries) = fs::read_dir(&path) {
-        let files: Vec<String> = entries
+        let mut entries_data: Vec<EntryData> = entries
             .filter_map(Result::ok)
             .filter(|entry| show_hidden || !entry.file_name().to_string_lossy().starts_with('.'))
-            .map(|entry| {
-                let file_name = entry.file_name().to_string_lossy().into_owned();
+            .filter_map(|entry| {
+                let original_name = entry.file_name().to_string_lossy().into_owned();
                 let metadata = entry.metadata().ok()?;
                 let is_dir = metadata.is_dir();
 
-                block+=metadata.blocks();
+                block += metadata.blocks();
 
-                let mut display_name = if is_dir {
-                    file_name.blue().to_string() // Dossiers en bleu
-                } else {
-                    file_name
-                };
-
-                if classify {
-                    display_name.push(if is_dir {
+                let classify_marker = if classify {
+                    Some(if is_dir {
                         '/'
                     } else if metadata.permissions().mode() & 0o111 != 0 {
                         '*'
                     } else {
                         ' '
-                    });
+                    })
+                } else {
+                    None
+                };
+
+                Some(EntryData {
+                    original_name,
+                    is_dir,
+                    metadata,
+                    classify_marker,
+                })
+            })
+            .collect();
+
+        entries_data.sort_by(|a, b| a.original_name.cmp(&b.original_name));
+
+        let files: Vec<String> = entries_data
+            .into_iter()
+            .map(|entry| {
+                let mut display_name = if entry.is_dir {
+                    entry.original_name.blue().to_string()
+                } else {
+                    entry.original_name.clone()
+                };
+
+                if let Some(marker) = entry.classify_marker {
+                    display_name.push(marker);
                 }
 
                 if long_format {
-                    let permissions = get_permissions(&metadata);
-                    let nlink = metadata.nlink();
-                    let uid = metadata.uid();
-                    let gid = metadata.gid();
+                    let permissions = get_permissions(&entry.metadata);
+                    let nlink = entry.metadata.nlink();
+                    let uid = entry.metadata.uid();
+                    let gid = entry.metadata.gid();
                     let owner = get_user_by_uid(uid)
                         .map_or(uid.to_string(), |u| u.name().to_string_lossy().into_owned());
                     let group = get_group_by_gid(gid)
                         .map_or(gid.to_string(), |g| g.name().to_string_lossy().into_owned());
-                    let size = metadata.len();
-                    let formatted_date = format_date(metadata.modified().unwrap_or(UNIX_EPOCH));
+                    let size = entry.metadata.len();
+                    let formatted_date =
+                        format_date(entry.metadata.modified().unwrap_or(UNIX_EPOCH));
 
-                    Some(format!(
+                    format!(
                         "{:<11} {:>3} {:<8} {:<8} {:>8} {} {}",
                         permissions, nlink, owner, group, size, formatted_date, display_name
-                    ))
+                    )
                 } else {
-                    Some(display_name)
+                    display_name
                 }
             })
-            .flatten()
             .collect();
 
         if long_format {
-            println!("total {}", block/2);
+            println!("total {}", block / 2);
             for file in files {
                 println!("{}", file);
             }
