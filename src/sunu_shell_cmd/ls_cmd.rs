@@ -68,6 +68,26 @@ pub fn cmd_ls(arguments: &[&str]) {
             })
             .collect();
 
+        if show_hidden {
+            let dot_metadata = fs::metadata(&path).ok();
+            if let Some(md) = dot_metadata.clone() {
+                entries_data.push(EntryData {
+                    original_name: ".".to_string(),
+                    is_dir: md.is_dir(),
+                    metadata: md,
+                    classify_marker: classify.then(|| '/'),
+                });
+            }
+            if let Some(md) = fs::metadata(format!("{}/..", path)).ok() {
+                entries_data.push(EntryData {
+                    original_name: "..".to_string(),
+                    is_dir: md.is_dir(),
+                    metadata: md,
+                    classify_marker: classify.then(|| '/'),
+                });
+            }
+        }
+
         entries_data.sort_by(|a, b| a.original_name.cmp(&b.original_name));
 
         let files: Vec<String> = entries_data
