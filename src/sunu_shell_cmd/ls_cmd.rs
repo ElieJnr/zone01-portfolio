@@ -9,7 +9,7 @@ use crate::utils::utils::{format_date, get_permissions};
 pub fn cmd_ls(arguments: &[&str]) {
     let mut options = (false, false, false); // (show_hidden, long_format, classify)
     let mut path = ".".to_string();
-
+    let mut block = 0;
     for &arg in arguments {
         match arg {
             "-a" => options.0 = true,
@@ -29,6 +29,8 @@ pub fn cmd_ls(arguments: &[&str]) {
                 let file_name = entry.file_name().to_string_lossy().into_owned();
                 let metadata = entry.metadata().ok()?;
                 let is_dir = metadata.is_dir();
+
+                block+=metadata.blocks();
 
                 let mut display_name = if is_dir {
                     file_name.blue().to_string() // Dossiers en bleu
@@ -70,6 +72,7 @@ pub fn cmd_ls(arguments: &[&str]) {
             .collect();
 
         if long_format {
+            println!("total {}", block/2);
             for file in files {
                 println!("{}", file);
             }
