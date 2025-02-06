@@ -7,6 +7,18 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+// Gestion des chemins de destination pour cp et mv
+pub fn get_destination_path(source: &str, destination: &str) -> PathBuf {
+    let dest_path = resolve_path(destination);
+
+    if dest_path.is_dir() {
+        let source_name = Path::new(source).file_name().unwrap_or_default();
+        dest_path.join(source_name)
+    } else {
+        dest_path
+    }
+}
+
 // Fonction qui convertit un chemin relatif en chemin absolu
 pub fn resolve_path(path_str: &str) -> PathBuf {
     let path = Path::new(path_str);
@@ -21,34 +33,6 @@ pub fn resolve_path(path_str: &str) -> PathBuf {
     }
 
     path.to_path_buf()
-}
-
-// Gestion des chemins de destination pour cp et mv
-pub fn get_destination_path(source: &str, destination: &str) -> PathBuf {
-    let dest_path = resolve_path(destination);
-
-    if dest_path.is_dir() {
-        let source_name = Path::new(source).file_name().unwrap_or_default();
-        dest_path.join(source_name)
-    } else {
-        dest_path
-    }
-}
-
-// Suppression de fichiers/dossiers
-pub fn remove_path(path: &Path, recursive: bool) -> io::Result<()> {
-    if path.is_dir() {
-        if recursive {
-            fs::remove_dir_all(path)
-        } else {
-            Err(io::Error::new(
-                io::ErrorKind::PermissionDenied,
-                "Cannot remove directory without -r option",
-            ))
-        }
-    } else {
-        fs::remove_file(path)
-    }
 }
 
 pub fn get_permissions(metadata: &fs::Metadata) -> String {
@@ -76,6 +60,22 @@ pub fn get_permissions(metadata: &fs::Metadata) -> String {
         rwx(mode, 5),
         rwx(mode, 2)
     )
+}
+
+// Suppression de fichiers/dossiers
+pub fn remove_path(path: &Path, recursive: bool) -> io::Result<()> {
+    if path.is_dir() {
+        if recursive {
+            fs::remove_dir_all(path)
+        } else {
+            Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "Cannot remove directory without -r option",
+            ))
+        }
+    } else {
+        fs::remove_file(path)
+    }
 }
 
 pub fn format_date(modified: SystemTime) -> String {
