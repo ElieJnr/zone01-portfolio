@@ -3,8 +3,7 @@ use std::{fs, os::unix::fs::{MetadataExt, PermissionsExt}, time::UNIX_EPOCH};
 use colored::Colorize;
 use users::{get_group_by_gid, get_user_by_uid};
 
-use crate::utils::utils::get_permissions;
-use crate::utils::utils::format_date;
+use crate::utils::utils::{format_date, get_permissions};
 
 // Commande ls: liste le contenu d'un répertoire
 pub fn cmd_ls(arguments: &[&str]) {

@@ -8,3 +8,5 @@ pub mod mkdir_cmd;
 pub mod mv_cmd;
 pub mod pwd_cmd;
 pub mod rm_cmd;
+pub mod touch_cmd;
+pub mod clear_cmd;

@@ -2,8 +2,9 @@ use std::io::{self, Write};
 
 use colored::*;
 use shell0::sunu_shell_cmd::{
-    cat_cmd::cmd_cat, cd_cmd::cmd_cd, cp_cmd::cmd_cp, echo_cmd::cmd_echo, ls_cmd::cmd_ls,
-    mkdir_cmd::cmd_mkdir, mv_cmd::cmd_mv, pwd_cmd::cmd_pwd, rm_cmd::cmd_rm,
+    cat_cmd::cmd_cat, cd_cmd::cmd_cd, clear_cmd::clear_cmd, cp_cmd::cmd_cp, echo_cmd::cmd_echo,
+    ls_cmd::cmd_ls, mkdir_cmd::cmd_mkdir, mv_cmd::cmd_mv, pwd_cmd::cmd_pwd, rm_cmd::cmd_rm,
+    touch_cmd::touch_cmd,
 };
 
 fn main() {
@@ -50,6 +51,8 @@ fn main() {
             "mv" => cmd_mv(arguments),
             "mkdir" => cmd_mkdir(arguments),
             "echo" => cmd_echo(arguments),
+            "touch" => touch_cmd(arguments),
+            "clear" => clear_cmd(),
             _ => println!("Commande non reconnue: {}", command),
         }
     }
