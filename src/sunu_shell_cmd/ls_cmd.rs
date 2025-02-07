@@ -71,6 +71,7 @@ pub fn cmd_ls(arguments: &[&str]) {
         if show_hidden {
             let dot_metadata = fs::metadata(&path).ok();
             if let Some(md) = dot_metadata.clone() {
+                block += md.blocks();
                 entries_data.push(EntryData {
                     original_name: ".".to_string(),
                     is_dir: md.is_dir(),
@@ -79,6 +80,7 @@ pub fn cmd_ls(arguments: &[&str]) {
                 });
             }
             if let Some(md) = fs::metadata(format!("{}/..", path)).ok() {
+                block += md.blocks();
                 entries_data.push(EntryData {
                     original_name: "..".to_string(),
                     is_dir: md.is_dir(),
