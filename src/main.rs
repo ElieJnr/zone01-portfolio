@@ -2,7 +2,9 @@ use std::io::{self, Write};
 
 use colored::*;
 use shell0::{
-    features::job_control::{bg_cmd, fg_cmd, jobs_cmd, kill_cmd, launch_process, setup_signal_handlers, JobStatus, Shell},
+    features::job_control::{
+        bg_cmd, fg_cmd, jobs_cmd, kill_cmd, launch_process, setup_signal_handlers, JobStatus, Shell,
+    },
     sunu_shell_cmd::{
         cat_cmd::cmd_cat, cd_cmd::cmd_cd, clear_cmd::clear_cmd, cp_cmd::cmd_cp, echo_cmd::cmd_echo,
         ls_cmd::cmd_ls, mkdir_cmd::cmd_mkdir, mv_cmd::cmd_mv, pwd_cmd::cmd_pwd, rm_cmd::cmd_rm,
@@ -59,8 +61,13 @@ fn main() {
             "touch" => touch_cmd(arguments),
             "clear" => clear_cmd(),
             "jobs" => {
-                let show_pid = arguments.first().map(|&s| s == "-l").unwrap_or(false);
-                jobs_cmd(&shell, show_pid);
+                let options = (
+                    arguments.first().map(|&s| s == "-l").unwrap_or(false),
+                    arguments.first().map(|&s| s == "-p").unwrap_or(false),
+                    arguments.first().map(|&s| s == "-r").unwrap_or(false),
+                    arguments.first().map(|&s| s == "-s").unwrap_or(false),
+                );
+                jobs_cmd(&shell, options);
             }
             "bg" => {
                 if let Some(job_id) = arguments.get(0).and_then(|s| s.parse::<usize>().ok()) {

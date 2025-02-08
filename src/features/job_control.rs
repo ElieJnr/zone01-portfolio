@@ -42,7 +42,8 @@ impl Shell {
     }
 }
 
-pub fn jobs_cmd(shell: &Shell, show_pid: bool) {
+pub fn jobs_cmd(shell: &Shell, options: (bool, bool, bool, bool)) {
+    let (show_pid, pid, running_jobs, stopped_jobs) = options;
     let jobs = shell.jobs.lock().unwrap();
     for job in jobs.iter() {
         let status_str = match job.status {
@@ -55,6 +56,12 @@ pub fn jobs_cmd(shell: &Shell, show_pid: bool) {
                 "[{}] {} {} {}",
                 job.job_id, job.pid, status_str, job.command
             );
+        } else if pid {
+            println!("{}", job.pid);
+        } else if running_jobs && status_str == "Running" {
+            println!("[{}] {} {}", job.job_id, status_str, job.command);
+        } else if stopped_jobs && status_str == "Stopped" {
+            println!("[{}] {} {}", job.job_id, status_str, job.command);
         } else {
             println!("[{}] {} {}", job.job_id, status_str, job.command);
         }
