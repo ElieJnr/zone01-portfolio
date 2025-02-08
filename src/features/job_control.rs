@@ -1,9 +1,20 @@
-use libc::{execvp, fork, waitpid, WIFSTOPPED, WUNTRACED};
+use libc::{fork, waitpid, WIFSTOPPED, WUNTRACED};
 use libc::{kill, SIGCONT, SIGKILL};
 use libc::{signal, SIGTSTP};
-use std::ffi::CString;
-use std::ptr;
+
 use std::sync::{Arc, Mutex};
+
+use crate::sunu_shell_cmd::cat_cmd::cmd_cat;
+use crate::sunu_shell_cmd::cd_cmd::cmd_cd;
+use crate::sunu_shell_cmd::clear_cmd::clear_cmd;
+use crate::sunu_shell_cmd::cp_cmd::cmd_cp;
+use crate::sunu_shell_cmd::echo_cmd::cmd_echo;
+use crate::sunu_shell_cmd::ls_cmd::cmd_ls;
+use crate::sunu_shell_cmd::mkdir_cmd::cmd_mkdir;
+use crate::sunu_shell_cmd::mv_cmd::cmd_mv;
+use crate::sunu_shell_cmd::pwd_cmd::cmd_pwd;
+use crate::sunu_shell_cmd::rm_cmd::cmd_rm;
+use crate::sunu_shell_cmd::touch_cmd::touch_cmd;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum JobStatus {
@@ -72,12 +83,7 @@ pub fn fg_cmd(shell: &Shell, job_id: usize) {
     let mut jobs = shell.jobs.lock().unwrap();
     if let Some(pos) = jobs.iter().position(|j| j.job_id == job_id) {
         let job = jobs.remove(pos);
-        println!(
-            "Bringing job [{}] {} to foreground",
-            job.job_id, job.command
-        );
         unsafe { kill(job.pid, SIGCONT) };
-
         let mut status = 0;
         unsafe { waitpid(job.pid, &mut status, 0) };
     } else {
@@ -121,14 +127,20 @@ pub fn launch_process(shell: &Shell, command: &str, args: &[&str], background: b
     unsafe {
         let pid = fork();
         if pid == 0 {
-            let cmd_c = CString::new(command).unwrap();
-            let args_c: Vec<CString> = args.iter().map(|&arg| CString::new(arg).unwrap()).collect();
-            let mut args_ptr: Vec<*const i8> = args_c.iter().map(|s| s.as_ptr()).collect();
-            args_ptr.insert(0, cmd_c.as_ptr());
-            args_ptr.push(ptr::null());
-
-            execvp(cmd_c.as_ptr(), args_ptr.as_ptr());
-            eprintln!("Failed to execute {}", command);
+            match command {
+                "pwd" => cmd_pwd(),
+                "cd" => cmd_cd(args),
+                "ls" => cmd_ls(args),
+                "cat" => cmd_cat(args),
+                "cp" => cmd_cp(args),
+                "rm" => cmd_rm(args),
+                "mv" => cmd_mv(args),
+                "mkdir" => cmd_mkdir(args),
+                "echo" => cmd_echo(args),
+                "touch" => touch_cmd(args),
+                "clear" => clear_cmd(),
+                _ => (),
+            };
             std::process::exit(1);
         } else if pid > 0 {
             if background {

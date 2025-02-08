@@ -5,11 +5,11 @@ use shell0::{
     features::job_control::{
         bg_cmd, fg_cmd, jobs_cmd, kill_cmd, launch_process, setup_signal_handlers, JobStatus, Shell,
     },
-    sunu_shell_cmd::{
-        cat_cmd::cmd_cat, cd_cmd::cmd_cd, clear_cmd::clear_cmd, cp_cmd::cmd_cp, echo_cmd::cmd_echo,
-        ls_cmd::cmd_ls, mkdir_cmd::cmd_mkdir, mv_cmd::cmd_mv, pwd_cmd::cmd_pwd, rm_cmd::cmd_rm,
-        touch_cmd::touch_cmd,
-    },
+    // sunu_shell_cmd::{
+    //     cat_cmd::cmd_cat, cd_cmd::cmd_cd, clear_cmd::clear_cmd, cp_cmd::cmd_cp, echo_cmd::cmd_echo,
+    //     ls_cmd::cmd_ls, mkdir_cmd::cmd_mkdir, mv_cmd::cmd_mv, pwd_cmd::cmd_pwd, rm_cmd::cmd_rm,
+    //     touch_cmd::touch_cmd,
+    // },
 };
 
 fn main() {
@@ -49,17 +49,7 @@ fn main() {
                 println!("Au revoir !");
                 break;
             }
-            "pwd" => cmd_pwd(),
-            "cd" => cmd_cd(arguments),
-            "ls" => cmd_ls(arguments),
-            "cat" => cmd_cat(arguments),
-            "cp" => cmd_cp(arguments),
-            "rm" => cmd_rm(arguments),
-            "mv" => cmd_mv(arguments),
-            "mkdir" => cmd_mkdir(arguments),
-            "echo" => cmd_echo(arguments),
-            "touch" => touch_cmd(arguments),
-            "clear" => clear_cmd(),
+
             "jobs" => {
                 let options = (
                     arguments.first().map(|&s| s == "-l").unwrap_or(false),
