@@ -1,13 +1,18 @@
 use std::io::{self, Write};
 
 use colored::*;
-use shell0::sunu_shell_cmd::{
-    cat_cmd::cmd_cat, cd_cmd::cmd_cd, clear_cmd::clear_cmd, cp_cmd::cmd_cp, echo_cmd::cmd_echo,
-    ls_cmd::cmd_ls, mkdir_cmd::cmd_mkdir, mv_cmd::cmd_mv, pwd_cmd::cmd_pwd, rm_cmd::cmd_rm,
-    touch_cmd::touch_cmd,
+use shell0::{
+    features::job_control::{bg_cmd, fg_cmd, jobs_cmd, kill_cmd, setup_signal_handlers, Shell},
+    sunu_shell_cmd::{
+        cat_cmd::cmd_cat, cd_cmd::cmd_cd, clear_cmd::clear_cmd, cp_cmd::cmd_cp, echo_cmd::cmd_echo,
+        ls_cmd::cmd_ls, mkdir_cmd::cmd_mkdir, mv_cmd::cmd_mv, pwd_cmd::cmd_pwd, rm_cmd::cmd_rm,
+        touch_cmd::touch_cmd,
+    },
 };
 
 fn main() {
+    let shell = Shell::new();
+    setup_signal_handlers();
     loop {
         // Affiche le prompt en rouge
         print!("{}", "sunu-0shell$ ".red());
@@ -53,6 +58,28 @@ fn main() {
             "echo" => cmd_echo(arguments),
             "touch" => touch_cmd(arguments),
             "clear" => clear_cmd(),
+            "jobs" => jobs_cmd(&shell),
+            "bg" => {
+                if let Some(job_id) = arguments.get(0).and_then(|s| s.parse::<usize>().ok()) {
+                    bg_cmd(&shell, job_id);
+                } else {
+                    println!("Usage: bg <job_id>");
+                }
+            }
+            "fg" => {
+                if let Some(job_id) = arguments.get(0).and_then(|s| s.parse::<usize>().ok()) {
+                    fg_cmd(&shell, job_id);
+                } else {
+                    println!("Usage: fg <job_id>");
+                }
+            }
+            "kill" => {
+                if let Some(job_id) = arguments.get(0).and_then(|s| s.parse::<usize>().ok()) {
+                    kill_cmd(&shell, job_id);
+                } else {
+                    println!("Usage: kill <job_id>");
+                }
+            }
             _ => println!("Commande non reconnue: {}", command),
         }
     }
