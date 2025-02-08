@@ -1,10 +1,12 @@
-use libc::waitpid;
+use libc::{execvp, fork, waitpid, WIFSTOPPED, WUNTRACED};
 use libc::{kill, SIGCONT, SIGKILL};
 use libc::{signal, SIGTSTP};
+use std::ffi::CString;
+use std::ptr;
 use std::sync::{Arc, Mutex};
 
 #[derive(Debug, Clone, PartialEq)]
-enum JobStatus {
+pub enum JobStatus {
     Running,
     Stopped,
 }
@@ -22,22 +24,40 @@ pub struct Shell {
 }
 
 impl Shell {
-   pub fn new() -> Self {
+    pub fn new() -> Self {
         Shell {
             jobs: Arc::new(Mutex::new(Vec::new()).into()),
         }
     }
+
+    pub fn add_job(&self, pid: i32, command: String, status: JobStatus) {
+        let mut jobs = self.jobs.lock().unwrap();
+        let job_id = jobs.len() + 1; // Assign a new job ID
+        jobs.push(Job {
+            job_id,
+            pid,
+            command,
+            status,
+        });
+    }
 }
 
-
-pub fn jobs_cmd(shell: &Shell) {
+pub fn jobs_cmd(shell: &Shell, show_pid: bool) {
     let jobs = shell.jobs.lock().unwrap();
     for job in jobs.iter() {
         let status_str = match job.status {
             JobStatus::Running => "Running",
             JobStatus::Stopped => "Stopped",
         };
-        println!("[{}] {} ({})", job.job_id, job.command, status_str);
+
+        if show_pid {
+            println!(
+                "[{}] {} {} {}",
+                job.job_id, job.pid, status_str, job.command
+            );
+        } else {
+            println!("[{}] {} {}", job.job_id, status_str, job.command);
+        }
     }
 }
 
@@ -45,7 +65,12 @@ pub fn fg_cmd(shell: &Shell, job_id: usize) {
     let mut jobs = shell.jobs.lock().unwrap();
     if let Some(pos) = jobs.iter().position(|j| j.job_id == job_id) {
         let job = jobs.remove(pos);
+        println!(
+            "Bringing job [{}] {} to foreground",
+            job.job_id, job.command
+        );
         unsafe { kill(job.pid, SIGCONT) };
+
         let mut status = 0;
         unsafe { waitpid(job.pid, &mut status, 0) };
     } else {
@@ -75,7 +100,6 @@ pub fn kill_cmd(shell: &Shell, job_id: usize) {
         println!("No such job: {}", job_id);
     }
 }
-
 extern "C" fn handle_sigtstp(_signum: i32) {
     println!("\nJob stopped with Ctrl+Z");
 }
@@ -83,5 +107,45 @@ extern "C" fn handle_sigtstp(_signum: i32) {
 pub fn setup_signal_handlers() {
     unsafe {
         signal(SIGTSTP, handle_sigtstp as usize);
+    }
+}
+
+pub fn launch_process(shell: &Shell, command: &str, args: &[&str], background: bool) -> i32 {
+    unsafe {
+        let pid = fork();
+        if pid == 0 {
+            let cmd_c = CString::new(command).unwrap();
+            let args_c: Vec<CString> = args.iter().map(|&arg| CString::new(arg).unwrap()).collect();
+            let mut args_ptr: Vec<*const i8> = args_c.iter().map(|s| s.as_ptr()).collect();
+            args_ptr.insert(0, cmd_c.as_ptr());
+            args_ptr.push(ptr::null());
+
+            execvp(cmd_c.as_ptr(), args_ptr.as_ptr());
+            eprintln!("Failed to execute {}", command);
+            std::process::exit(1);
+        } else if pid > 0 {
+            if background {
+                shell.add_job(
+                    pid,
+                    format!("{} {}", command, args.join(" ")),
+                    JobStatus::Running,
+                );
+                println!("[{}] {}", shell.jobs.lock().unwrap().len(), pid);
+            } else {
+                let mut status = 0;
+                waitpid(pid, &mut status, WUNTRACED);
+                if WIFSTOPPED(status) {
+                    shell.add_job(
+                        pid,
+                        format!("{} {}", command, args.join(" ")),
+                        JobStatus::Stopped,
+                    );
+                }
+            }
+            return pid;
+        } else {
+            eprintln!("Fork failed");
+            return -1;
+        }
     }
 }

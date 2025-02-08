@@ -2,7 +2,7 @@ use std::io::{self, Write};
 
 use colored::*;
 use shell0::{
-    features::job_control::{bg_cmd, fg_cmd, jobs_cmd, kill_cmd, setup_signal_handlers, Shell},
+    features::job_control::{bg_cmd, fg_cmd, jobs_cmd, kill_cmd, launch_process, setup_signal_handlers, JobStatus, Shell},
     sunu_shell_cmd::{
         cat_cmd::cmd_cat, cd_cmd::cmd_cd, clear_cmd::clear_cmd, cp_cmd::cmd_cp, echo_cmd::cmd_echo,
         ls_cmd::cmd_ls, mkdir_cmd::cmd_mkdir, mv_cmd::cmd_mv, pwd_cmd::cmd_pwd, rm_cmd::cmd_rm,
@@ -58,7 +58,10 @@ fn main() {
             "echo" => cmd_echo(arguments),
             "touch" => touch_cmd(arguments),
             "clear" => clear_cmd(),
-            "jobs" => jobs_cmd(&shell),
+            "jobs" => {
+                let show_pid = arguments.first().map(|&s| s == "-l").unwrap_or(false);
+                jobs_cmd(&shell, show_pid);
+            }
             "bg" => {
                 if let Some(job_id) = arguments.get(0).and_then(|s| s.parse::<usize>().ok()) {
                     bg_cmd(&shell, job_id);
@@ -80,7 +83,13 @@ fn main() {
                     println!("Usage: kill <job_id>");
                 }
             }
-            _ => println!("Commande non reconnue: {}", command),
+            _ => {
+                let background = trimmed.ends_with('&');
+                let pid = launch_process(&shell, command, arguments, background);
+                if pid > 0 && background {
+                    shell.add_job(pid, trimmed.to_string(), JobStatus::Running);
+                }
+            }
         }
     }
 }
