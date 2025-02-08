@@ -1,7 +1,9 @@
-use libc::{fork, waitpid, WIFSTOPPED, WUNTRACED};
+use libc::{execvp, fork, waitpid, WIFSTOPPED, WUNTRACED};
 use libc::{kill, SIGCONT, SIGKILL};
 use libc::{signal, SIGTSTP};
 
+use std::ffi::CString;
+use std::ptr;
 use std::sync::{Arc, Mutex};
 
 use crate::sunu_shell_cmd::cat_cmd::cmd_cat;
@@ -139,7 +141,16 @@ pub fn launch_process(shell: &Shell, command: &str, args: &[&str], background: b
                 "echo" => cmd_echo(args),
                 "touch" => touch_cmd(args),
                 "clear" => clear_cmd(),
-                _ => (),
+                _ => {
+                    let cmd_c = CString::new(command).unwrap();
+                    let args_c: Vec<CString> =
+                        args.iter().map(|&arg| CString::new(arg).unwrap()).collect();
+                    let mut args_ptr: Vec<*const i8> = args_c.iter().map(|s| s.as_ptr()).collect();
+                    args_ptr.insert(0, cmd_c.as_ptr());
+                    args_ptr.push(ptr::null());
+
+                    execvp(cmd_c.as_ptr(), args_ptr.as_ptr());
+                }
             };
             std::process::exit(1);
         } else if pid > 0 {
