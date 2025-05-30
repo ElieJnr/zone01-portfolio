@@ -22,6 +22,7 @@ def check_github_username(username: str):
     url = f"https://github.com/{username}"
     response = requests.get(url)
     if response.status_code == 200:
+        
         print(f"Github:{y_or_n(check_github_username(username))} Link: https://github.com/{username}")
     else:
         print("Github: no")
