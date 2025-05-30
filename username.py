@@ -7,7 +7,7 @@ def handle_username(username:str):
     results = sync_execute_queries(queries, platforms)
     for result in results:
        y_or_n(result)
-    # check_github_username(username)
+    check_github(username)
     check_youtube_username(username)
 
 def check_youtube_username(username: str):
@@ -18,12 +18,12 @@ def check_youtube_username(username: str):
     else:
         print("Youtube: no")
 
-def check_github_username(username: str):
+def check_github(username: str):
     url = f"https://github.com/{username}"
     response = requests.get(url)
     if response.status_code == 200:
         
-        print(f"Github:{y_or_n(check_github_username(username))} Link: https://github.com/{username}")
+        print(f"Github:{y_or_n(check_github(username))} Link: https://github.com/{username}")
     else:
         print("Github: no")
     
