@@ -1,36 +1,16 @@
 import requests
 from socialscan.util import Platforms, sync_execute_queries
 
-def handle_username(username:str):
+def handle_username(username: str):
     queries = [username]
-    platforms = [Platforms.INSTAGRAM,Platforms.GITLAB,Platforms.REDDIT,Platforms.TUMBLR]
+    platforms = [Platforms.INSTAGRAM, Platforms.GITLAB, Platforms.REDDIT, Platforms.TUMBLR, Platforms.TWITTER]
     results = sync_execute_queries(queries, platforms)
-    for result in results:
-       y_or_n(result)
-    check_github(username)
-    check_youtube_username(username)
+    with open("results.txt", "w") as f:
+        for result in results:
+            write_result(result, f)
 
-def check_youtube_username(username: str):
-    url = f"https://www.youtube.com/@{username}"
-    response = requests.get(url)
-    if response.status_code == 200:
-        print(f"Youtube:{y_or_n(check_youtube_username(username))}, Link: https://www.youtube.com/@{username}")
+def write_result(result, file):
+    if result.link is None:
+        file.write(f"{result.platform}: no\n")
     else:
-        print("Youtube: no")
-
-def check_github(username: str):
-    url = f"https://github.com/{username}"
-    response = requests.get(url)
-    if response.status_code == 200:
-        
-        print(f"Github:{y_or_n(check_github(username))} Link: https://github.com/{username}")
-    else:
-        print("Github: no")
-    
-
-
-def y_or_n(result):
-    if result.link==None:
-        print(f"{result.platform}: no")
-    elif result.link != None:
-        print(f"{result.platform}: yes, link:  {result.link}")
+        file.write(f"{result.platform}: yes, link: {result.link}\n")

@@ -9,7 +9,8 @@ def handle_fullname(fullname):
     try:
         first_name, last_name = fullname.strip().split(" ", 1)
     except ValueError:
-        print("❌ Veuillez entrer un prénom et un nom séparés par un espace.")
+        with open("result.txt", "w", encoding="utf-8") as f:
+            f.write("❌ Veuillez entrer un prénom et un nom séparés par un espace.\n")
         return
 
     format_fullname = f"{first_name}.{last_name}".lower()
@@ -33,7 +34,6 @@ def handle_fullname(fullname):
                 if first_name.lower() in nom_complet and last_name.lower() in nom_complet:
                     try:
                         adresse = li.find_element(By.CLASS_NAME, "bi-address").text.strip()
-                        # Nettoyage de l’adresse
                         adresse = adresse.split("Voir le plan")[0].strip()
                         adresse_lines = adresse.split("\n") if "\n" in adresse else adresse.split(", ")
                         street = adresse_lines[0]
@@ -51,19 +51,21 @@ def handle_fullname(fullname):
                     except:
                         numero = "Téléphone introuvable"
 
-                    # Affichage formaté
-                    print(f"First name: {first_name.capitalize()}")
-                    print(f"Last name: {last_name.capitalize()}")
-                    print(f"Address: {street}")
-                    if city:
-                        print(f"         {city}")
-                    print(f"Number: {numero}")
+                    with open("result.txt", "w", encoding="utf-8") as f:
+                        f.write(f"First name: {first_name.capitalize()}\n")
+                        f.write(f"Last name: {last_name.capitalize()}\n")
+                        f.write(f"Address: {street}\n")
+                        if city:
+                            f.write(f"         {city}\n")
+                        f.write(f"Number: {numero}\n")
                     break
             except:
                 continue
         else:
-            print("❌ Aucun résultat correspondant trouvé.")
+            with open("result.txt", "w", encoding="utf-8") as f:
+                f.write("❌ Aucun résultat correspondant trouvé dans les pages jaunes\n")
     except Exception as e:
-        print(f"❌ Une erreur s'est produite : {e}")
+        with open("result.txt", "w", encoding="utf-8") as f:
+            f.write("❌ Une erreur s'est produite et par conséquent les pages jaunes n'ont pu fournir aucun résultat\n")
     finally:
         driver.quit()
