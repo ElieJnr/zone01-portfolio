@@ -24,14 +24,20 @@ func Flag_Handle() {
 	useUDP := flag.Bool("u", false, "Utiliser le protocole UDP.")
 	useTCP := flag.Bool("t", false, "Utiliser le protocole TCP.")
 	usePort := flag.Bool("p", false, "Preciser le port a verifier")
+	help := flag.Bool("help", false, "Aide")
 
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: go run . [-u|-t] <adresse_ip> [-p] <port_number> \n")
+		fmt.Fprintf(os.Stderr, "Usage: go run . [-u|-t] [-p] <adresse_ip> <port_number> \n")
 		fmt.Fprintf(os.Stderr, "Options:\n")
 		flag.PrintDefaults()
 	}
 
 	flag.Parse()
+
+	if *help {
+		fmt.Println("Usage: go run . [-u|-t] [-p] <adresse_ip> <port_number>\nOptions: -p               Range of ports to scan \n-u               UDP scan\n-t               TCP scan\n-help           Show this message and exit.")
+		return
+	}
 
 	if *useUDP == *useTCP {
 		fmt.Println("Erreur : Vous devez choisir exactement un protocole (-u ou -t).")
