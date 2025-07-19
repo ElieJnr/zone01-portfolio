@@ -190,7 +190,3 @@ sudo /usr/bin/python3.5 -c 'import os; os.system("/bin/bash")'
 * Restreindre l'accès aux répertoires web publics
 * Ne jamais permettre l'exécution de langages d'interprétation via sudo sans mot de passe
 * Utiliser des méthodes de hachage sécurisées (ex. bcrypt, Argon2)
-
-```
-
-```
