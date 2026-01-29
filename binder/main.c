@@ -1,5 +1,9 @@
 #include <stdio.h>
 #include <string.h>
+#include <inttypes.h>
+#include <elf.h>
+#include <inttypes.h>
+
 
 static int dump_elf_hex(const char *path)
 {
@@ -60,28 +64,48 @@ int calc_offset_injection(const char *path)
         return 1;
     }
 
-    unsigned char magic[4];
-    if (fread(magic, 1, sizeof magic, f) != sizeof magic)
+    unsigned char ident[EI_NIDENT];
+    if (fread(ident, 1, sizeof ident, f) != sizeof ident)
     {
         fprintf(stderr, "Impossible de lire l'en-tête de %s\n", path);
         fclose(f);
         return 1;
     }
 
-    if (memcmp(magic, "\x7f"
-                      "ELF",
-               sizeof magic) == 0)
-    {
-        printf("%s les 4 premiers octets sont: ", magic);
-        printf("%s est un fichier ELF valide\n", path);
-    }
-    else
+    if (memcmp(ident, ELFMAG, SELFMAG) != 0)
     {
         printf("%s n'est pas un fichier ELF valide (magic: %02x %02x %02x %02x)\n",
-               path, magic[0], magic[1], magic[2], magic[3]);
+               path, ident[0], ident[1], ident[2], ident[3]);
         fclose(f);
         return 1;
     }
+
+    if (ident[EI_CLASS] != ELFCLASS64)
+    {
+        printf("%s est un ELF mais pas un ELF64 (classe: %u)\n", path, ident[EI_CLASS]);
+        fclose(f);
+        return 1;
+    }
+
+    if (fseek(f, 0, SEEK_SET) != 0)
+    {
+        perror("fseek");
+        fclose(f);
+        return 1;
+    }
+
+    Elf64_Ehdr hdr;
+    if (fread(&hdr, 1, sizeof hdr, f) != sizeof hdr)
+    {
+        fprintf(stderr, "Impossible de lire l'en-tête ELF64 complet de %s\n", path);
+        fclose(f);
+        return 1;
+    }
+
+    printf("%s est un fichier ELF64 valide\n", path);
+    printf("e_phoff: %" PRIu64 "\n", (uint64_t)hdr.e_phoff);
+    printf("e_phentsize: %u\n", (unsigned)hdr.e_phentsize);
+    printf("e_phnum: %u\n", (unsigned)hdr.e_phnum);
 
     fclose(f);
     return 0;
