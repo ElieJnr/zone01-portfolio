@@ -1,71 +1,190 @@
-# Injector - Task TODO (2 devs, répartition équitable, non bloquante)
+================================================================================
+  PROJET : ELF64 BINDER — Approche Stub/Append  [ RUST ]
+  Répartition des tâches entre Dev A et Dev B
+================================================================================
 
-## Convention
-- Dev A = Acteur 1
-- Dev B = Acteur 2
-- Statut: [ ] TODO, [~] En cours, [x] Fait
-- Les dépendances sont référencées par ID
+────────────────────────────────────────────────────────────────────────────────
+  DEV A — Stub / Loader  (crate : stub)
+  Responsabilité : binaire Rust no_std/minimal qui s'exécute au runtime
+                   et lance les deux payloads ELF embarqués.
+────────────────────────────────────────────────────────────────────────────────
 
-## Objectif de livraison
-- Fournir `injector <target> <payload>` qui génère un binaire unique.
-- Exécution attendue: le programme cible garde son comportement et le payload s'exécute ensuite.
-- Livrables obligatoires: code source + `README.md` avec usage.
+[ ] A-01  Créer la crate stub
+          → cargo new --bin stub
+          → target : x86_64-unknown-linux-musl (statique, pas de libc dynamique)
+          → ajouter en Cargo.toml : [profile.release] opt-level = "z", strip = true
+          → vérifier que le binaire compile et tourne sur Linux x86_64
 
-## Backlog exécutable
+[ ] A-02  Définir MetaHeader (partagé avec Dev B via crate commune)
+          → utiliser la crate partagée meta (voir C-01)
+          → #[repr(C, packed)] pub struct MetaHeader { magic: u64, ... }
+          → MAGIC : 0xDEADBEEFCAFEBABEu64
 
-| ID | Tâche | Owner | Dépendances | Estimation |
-|---|---|---|---|---|
-| [ ] T01 | Choisir officiellement OS/archi/format (ex: Linux x86_64 ELF64) et figer le périmètre MVP | Dev A | - | 2 pts |
-| [ ] T02 | Définir contrat CLI (`injector <target> <payload>`), codes d'erreur, messages attendus | Dev B | - | 2 pts |
-| [ ] T03 | Initialiser outillage build (`Makefile`, flags stricts, binaire `injector`) | Dev B | - | 2 pts |
-| [ ] T04 | Créer module I/O binaire (lecture/écriture sûre, checks tailles/offsets) | Dev A | T01 | 3 pts |
-| [ ] T05 | Préparer corpus de tests (binaires minimaux cible/payload valides + cas invalides) | Dev B | T01 | 2 pts |
-| [ ] T06 | Implémenter parser des headers du format choisi (validation de base) | Dev A | T04 | 4 pts |
-| [ ] T07 | Définir format interne du payload embarqué (taille, offset, signature simple) | Dev B | T02, T05 | 3 pts |
-| [ ] T08 | Implémenter injection des données payload dans le binaire final (section/segment choisi) | Dev A | T06, T07 | 4 pts |
-| [ ] T09 | Implémenter un stub/loader autonome qui récupère et lance le payload | Dev B | T07 | 4 pts |
-| [ ] T10 | Patcher le point d'entrée: saut vers stub puis retour au flux normal | Dev A | T06, T09 | 4 pts |
-| [ ] T11 | Assembler pipeline complet `parse -> inject -> patch -> write output` | Dev A | T08, T10 | 3 pts |
-| [ ] T12 | Intégrer stub + convention de passage d'info (offset/size) avec le pipeline | Dev B | T09, T11 | 3 pts |
-| [ ] T13 | Gérer permissions/exécutabilité du binaire produit + nommage sortie | Dev B | T11 | 2 pts |
-| [ ] T14 | Écrire tests E2E automatisés sur le scénario du sujet (`01` puis `hello world`) | Dev B | T12, T13 | 3 pts |
-| [ ] T15 | Uniformiser gestion d'erreurs utilisateur (inputs invalides, fichiers absents/corrompus) | Dev B | T11 | 2 pts |
-| [ ] T16 | Ajouter validations d'intégrité (alignements, offsets, entrypoint cohérent) | Dev A | T11 | 3 pts |
-| [ ] T17 | Rédiger section légale/sécurité (usage éducatif uniquement) dans le README | Dev B | T14 | 1 pt |
-| [ ] T18 | Créer script de vérification rapide avant rendu (build + tests + smoke run) | Dev A | T14, T16 | 1 pt |
-| [ ] T19 | Rédiger README usage/install/exemples + limitations connues | Dev B | T15, T17 | 2 pts |
-| [ ] T20 | Check final de soumission (fichiers requis, reproductibilité sur machine propre) | Dev A | T18, T19 | 2 pts |
+[ ] A-03  Localiser le meta-header dans /proc/self/exe
+          → ouvrir /proc/self/exe avec std::fs::File (ou syscall direct)
+          → lire le fichier par chunks et chercher le magic
+          → retourner l'offset de la MetaHeader dans le fichier
+          → retourner une erreur explicite si magic absent
 
-## Charge de travail (équilibrée)
-- Dev A: 26 pts (T01, T04, T06, T08, T10, T11, T16, T18, T20)
-- Dev B: 26 pts (T02, T03, T05, T07, T09, T12, T13, T14, T15, T17, T19)
+[ ] A-04  Extraire payload A via memfd_create (syscall)
+          → appel syscall!(memfd_create, b"elf_a\0", MFD_CLOEXEC)
+            via la crate libc ou via nix::sys::memfd
+          → lire size_a octets depuis offset_a dans /proc/self/exe
+          → écrire dans le fd avec write() en boucle jusqu'à épuisement
+          → vérifier le magic ELF \x7fELF sur les 4 premiers octets
 
-## Ordonnancement non bloquant (par vagues)
+[ ] A-05  Extraire payload B via memfd_create (même logique que A-04)
+          → memfd_create("elf_b", MFD_CLOEXEC)
+          → lire size_b octets depuis offset_b
 
-### Vague 1 (parallèle)
-- Dev A: T01 -> T04 -> T06
-- Dev B: T02 -> T03 + T05
+[ ] A-06  Lancer payload A via fexecve
+          → fork() via nix::unistd::fork()
+          → dans le fils : nix::unistd::fexecve(fd_a, args, env)
+          → dans le père : waitpid ou détacher selon comportement voulu
+          → propager le code de retour du fils
 
-### Vague 2 (parallèle)
-- Dev B: T07 -> T09
-- Dev A: T08 (dès T07 prêt)
+[ ] A-07  Lancer payload B via fexecve (même logique que A-06)
+          → fork() + fexecve(fd_b, args, env)
 
-### Point de synchro 1
-- T10 (A) dépend de T09 (B)
+[ ] A-08  Gestion des erreurs avec thiserror ou erreur custom
+          → enum StubError { MagicNotFound, InvalidElf, ForkFailed, ExecFailed, ... }
+          → impl std::fmt::Display pour messages stderr lisibles
+          → tous les appels système vérifiés, pas de unwrap() en production
 
-### Vague 3 (parallèle)
-- Dev A: T11 -> T16
-- Dev B: T12 -> T13 -> T15
+[ ] A-09  Compiler en binaire statique minimal
+          → cargo build --release --target x86_64-unknown-linux-musl
+          → vérifier avec file ./stub : "statically linked"
+          → vérifier la taille (objectif < 200 Ko après strip)
+          → smoke test manuel : stub avec deux ELF hardcodés en test
 
-### Point de synchro 2
-- T14 (tests E2E) après T12/T13
+[ ] A-10  Tests unitaires stub
+          → tester parse_meta_header() avec un vecteur d'octets synthétique
+          → tester les cas d'erreur : magic absent, taille incohérente, ELF invalide
+          → tester l'extraction mémoire sans fexecve (vérifie juste les octets écrits)
 
-### Vague 4 (finalisation)
-- Dev A: T18 -> T20
-- Dev B: T17 -> T19
 
-## Définition de "Done"
-- Build sans warnings bloquants.
-- Tests E2E verts (incluant l'exemple du sujet).
-- Binaire résultant exécute cible puis payload.
-- README clair et exécutable pas à pas.
+────────────────────────────────────────────────────────────────────────────────
+  DEV B — Binder Tool  (crate : binder)
+  Responsabilité : outil CLI Rust qui assemble stub + deux ELF
+                   en un seul binaire autonome.
+────────────────────────────────────────────────────────────────────────────────
+
+[ ] B-01  Créer la crate binder
+          → cargo new --bin binder
+          → dépendances : clap (CLI), anyhow (erreurs), la crate partagée meta
+          → target : x86_64-unknown-linux-gnu (outil de dev, pas besoin de musl)
+
+[ ] B-02  Parser les arguments CLI avec clap
+          → usage : binder --stub <stub> --a <elf_a> --b <elf_b> --out <o>
+          → clap derive avec #[derive(Parser)]
+          → valider l'existence et la lisibilité de chaque fichier en entrée
+
+[ ] B-03  Valider les fichiers d'entrée
+          → vérifier le magic ELF (\x7fELF) sur les 4 premiers octets de chaque payload
+          → vérifier que le stub est lui-même un ELF valide
+          → retourner des erreurs anyhow avec contexte lisible
+
+[ ] B-04  Calculer les offsets et construire la MetaHeader
+          → offset_meta = align8(stub.len())
+          → offset_a    = offset_meta + size_of::<MetaHeader>()
+          → offset_b    = align8(offset_a + elf_a.len())
+          → remplir MetaHeader { magic: MAGIC, offset_a, size_a, offset_b, size_b }
+
+[ ] B-05  Sérialiser MetaHeader en octets little-endian
+          → implémenter MetaHeader::to_le_bytes() -> [u8; 40]
+          → ou utiliser bytemuck::bytes_of() si #[repr(C, packed)]
+          → tester la sérialisation avec des valeurs connues
+
+[ ] B-06  Écrire le fichier de sortie
+          → utiliser std::io::BufWriter pour l'écriture
+          → ordre : stub bytes | padding align8 | meta_header bytes | elf_a bytes | elf_b bytes
+          → flush() + sync_all() avant de fermer
+          → pas d'écriture partielle tolérée : vérifier chaque write
+
+[ ] B-07  Rendre le fichier de sortie exécutable
+          → std::fs::set_permissions(output, Permissions::from_mode(0o755))
+          → vérifier avec metadata().permissions().mode()
+
+[ ] B-08  Vérifier l'intégrité du binaire produit
+          → relire le fichier de sortie après écriture
+          → vérifier magic ELF à offset 0 (stub)
+          → vérifier magic MetaHeader à offset align8(stub.len())
+          → vérifier magic ELF de chaque payload à leurs offsets respectifs
+          → afficher un résumé des offsets et tailles en mode verbose
+
+[ ] B-09  Tests d'intégration du binder
+          → générer un binaire de sortie avec deux petits ELF (/bin/true, /bin/echo)
+          → inspecter le binaire produit avec xxd/hexdump dans le test
+          → vérifier que les offsets dans la MetaHeader correspondent aux octets lus
+
+[ ] B-10  Gestion des erreurs et cas limites
+          → fichier d'entrée vide ou tronqué
+          → pas de place disque (simuler avec un fichier de sortie sur tmpfs limité)
+          → chemin de sortie non accessible en écriture
+          → stub trop grand (dépasse un seuil configurable, ex. 1 Mo)
+
+
+────────────────────────────────────────────────────────────────────────────────
+  TÂCHES COMMUNES (Dev A + Dev B ensemble)
+────────────────────────────────────────────────────────────────────────────────
+
+[ ] C-01  Créer le workspace Cargo et la crate partagée meta
+          → Cargo.toml workspace avec membres : ["meta", "stub", "binder"]
+          → crate meta : lib.rs avec MetaHeader, MAGIC, align8()
+          → #[repr(C, packed)], derive Clone/Copy/Debug
+          → aucune dépendance externe dans meta (no_std compatible)
+
+[ ] C-02  Structure du dépôt
+          meta/
+            src/lib.rs          <- struct MetaHeader, MAGIC, align8
+          stub/
+            src/main.rs         <- Dev A
+            Cargo.toml
+          binder/
+            src/main.rs         <- Dev B
+            Cargo.toml
+          tests/
+            integration_test.sh <- test end-to-end bash
+            fixtures/           <- petits ELF de test pré-compilés
+          Cargo.toml            <- workspace root
+          README.md
+
+[ ] C-03  Makefile ou justfile pour les raccourcis build
+          → just build   : compile stub (musl) + binder
+          → just test    : cargo test --workspace + integration_test.sh
+          → just clean   : cargo clean
+          → just run A B : ./binder --stub target/.../stub --a A --b B --out out && ./out
+
+[ ] C-04  Test end-to-end complet
+          → compiler stub en musl, compiler binder
+          → ./binder --stub stub --a /bin/echo --b /bin/true --out ./packed
+          → chmod +x ./packed && ./packed
+          → vérifier que les deux processus se lancent et terminent proprement
+          → capturer stdout/stderr pour validation automatisée
+
+[ ] C-05  Revue de sécurité minimale
+          → MFD_CLOEXEC systématiquement sur tous les memfd
+          → aucun fichier temporaire écrit sur disque
+          → pas d'unwrap() ni d'expect() dans les chemins runtime du stub
+          → vérifier avec cargo clippy -- -D warnings (zéro warning)
+
+[ ] C-06  Documentation
+          → doc-comments (///) sur tous les types publics de la crate meta
+          → cargo doc --workspace --no-deps pour vérifier
+          → README : architecture, build, usage, limitations connues
+
+
+================================================================================
+  ORDRE DE LIVRAISON SUGGÉRÉ
+================================================================================
+
+  Sprint 1 :  C-01, C-02               (workspace + crate meta partagée)
+  Sprint 2 :  A-01, A-02, A-03         (stub : setup + lecture meta-header)
+              B-01, B-02, B-03         (binder : setup + validation entrées)
+  Sprint 3 :  A-04, A-05, A-06, A-07   (stub : extraction + exec)
+              B-04, B-05, B-06, B-07   (binder : calcul offsets + écriture)
+  Sprint 4 :  A-08, A-09, A-10         (stub : erreurs + tests)
+              B-08, B-09, B-10         (binder : vérification + tests)
+  Sprint 5 :  C-03, C-04, C-05, C-06   (intégration + sécurité + docs)
+
+================================================================================
