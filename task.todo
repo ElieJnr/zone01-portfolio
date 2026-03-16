@@ -1,349 +1,71 @@
-# TODO complet - Projet ELF (de A a Z)
-
-Objectif: suivre un plan clair de bout en bout et cocher chaque etape.
-Perimetre: systeme / ELF / developpement, sans usage abusif.
-
----
-
-## 00. Preparation de l'environnement
-
-- [ ] Installer les outils necessaires:
-
-```bash
-gcc
-readelf
-objdump
-hexdump
-gdb
-```
-
-- [ ] Creer deux executables simples pour les tests:
-
-```c
-// host.c
-#include <stdio.h>
-int main(void) { printf("HOST\n"); }
-```
-
-```c
-// payload.c
-#include <stdio.h>
-int main(void) { printf("PAYLOAD\n"); }
-```
-
-- [ ] Compiler:
-
-```bash
-gcc host.c -o host
-gcc payload.c -o payload
-```
-
-- [ ] Verifier qu'ils fonctionnent:
-
-```bash
-./host
-./payload
-```
-
----
-
-## 01. Comprendre la structure ELF
-
-- [ ] Lire l'ELF Header:
-
-```bash
-readelf -h host
-```
-
-Identifier:
-- `entry point`
-- `program header offset`
-- nombre de program headers
-
-- [ ] Lire les Program Headers:
-
-```bash
-readelf -l host
-```
-
-Comprendre:
-- `PT_LOAD`
-- `p_offset`
-- `p_vaddr`
-- `p_filesz`
-- `p_memsz`
-- `flags`
-
-- [ ] Identifier le segment executable (`PF_X`).
-
----
-
-## 02. Lire un ELF avec ton programme
-
-Creer un programme qui:
-
-- [ ] Ouvre un ELF.
-- [ ] Verifie le magic ELF: `0x7f 'E' 'L' 'F'`.
-- [ ] Verifie qu'il s'agit d'un ELF64.
-- [ ] Lit `Elf64_Ehdr`.
-- [ ] Affiche:
-  - `entry point`
-  - `program header count`
-
----
-
-## 03. Lire tous les Program Headers
-
-- [ ] Parcourir la table des program headers via:
-  - `e_phoff`
-  - `e_phnum`
-  - `e_phentsize`
-
-- [ ] Lire chaque `Elf64_Phdr`.
-
-- [ ] Afficher, pour chaque `PT_LOAD`:
-  - `offset`
-  - `vaddr`
-  - `filesz`
-  - `memsz`
-  - `flags`
-
----
-
-## 04. Trouver le segment executable
-
-- [ ] Trouver le premier segment `PT_LOAD + PF_X`.
-
-- [ ] Sauvegarder:
-  - `p_offset`
-  - `p_vaddr`
-  - `p_filesz`
-  - `p_memsz`
-
----
-
-## 05. Calculer le point d'injection
-
-- [ ] Calculer:
-
-```text
-inject_file_off = p_offset + p_filesz
-```
-
-- [ ] Calculer:
-
-```text
-inject_vaddr = p_vaddr + p_filesz
-```
-
-- [ ] Verifier la relation:
-
-```text
-vaddr = p_vaddr + (offset - p_offset)
-```
-
----
-
-## 06. Verifier que l'injection est sure
-
-- [ ] Verifier que l'injection:
-  - n'ecrase pas la table des program headers
-  - n'ecrase pas la table des sections
-  - n'ecrase pas un autre segment
-
-- [ ] Verifier:
-
-```text
-inject_file_off <= file_size
-```
-
-- [ ] Verifier l'absence de collision avec un autre `PT_LOAD`.
-
----
-
-## 07. Preparer le stub
-
-Creer un stub minimal:
-
-```asm
-jmp old_entry
-```
-
-Structure:
-
-```text
-opcode E9
-rel32
-```
-
-- [ ] Calculer:
-
-```text
-rel32 = old_entry - (inject_vaddr + stub_size)
-```
-
-- [ ] Construire les 5 bytes du stub.
-
----
-
-## 08. Ecrire le stub
-
-- [ ] Aller a l'offset `inject_file_off`.
-- [ ] Ecrire le `stub`.
-
----
-
-## 09. Etendre le segment
-
-Mettre a jour:
-
-```text
-p_filesz += stub_size
-p_memsz += stub_size
-```
-
-- [ ] Reecrire le program header.
-
----
-
-## 10. Modifier l'entry point
-
-Changer:
-
-```text
-e_entry = inject_vaddr
-```
-
-- [ ] Reecrire l'ELF header.
-
----
-
-## 11. Verifier le patch
-
-- [ ] Relire:
-  - program header
-  - ELF header
-  - stub ecrit
-
-- [ ] Verifier le contenu via `memcmp(stub)`.
-
----
-
-## 12. Ajouter le payload
-
-- [ ] Ouvrir `payload`.
-- [ ] Lire sa taille.
-- [ ] Lire son contenu.
-- [ ] Aller a la fin du `host`:
-
-```c
-fseek(target, 0, SEEK_END);
-```
-
-- [ ] Ecrire le payload.
-
----
-
-## 13. Verifier le payload
-
-- [ ] Relire ce qui a ete ecrit.
-- [ ] Comparer avec `memcmp`.
-- [ ] Verifier la taille finale du fichier.
-
----
-
-## 14. Ajouter une structure de metadonnees
-
-Creer une structure avec:
-- `magic`
-- `version`
-- `old_entry`
-- `payload_offset`
-- `payload_size`
-
-- [ ] Ecrire la metadata.
-- [ ] Verifier la metadata.
-
----
-
-## 15. Tester le binaire final
-
-- [ ] Executer le programme patche.
-- [ ] Verifier qu'il:
-  - demarre correctement
-  - ne crash pas
-
----
-
-## 16. Ajouter les options CLI
-
-Implementer:
-
-```text
--l : afficher l'ELF
--w : analyser la cible
--p : ajouter un payload
-```
-
----
-
-## 17. Gestion d'erreurs
-
-- [ ] Verifier tous les `fread`.
-- [ ] Verifier tous les `fwrite`.
-- [ ] Verifier tous les `fseek`.
-- [ ] Verifier les overflows.
-
----
-
-## 18. Nettoyage memoire
-
-- [ ] Liberer les buffers (`free`).
-- [ ] Fermer les fichiers (`fclose`).
-
----
-
-## 19. README
-
-Expliquer:
-
-- [ ] Comment compiler.
-- [ ] Comment utiliser l'outil.
-
-Exemple:
-
-```bash
-./binder -w host
-./binder -w host -p payload
-```
-
----
-
-## 20. Demo finale
-
-- [ ] Creer deux binaires simples: `host` et `payload`.
-- [ ] Executer:
-
-```bash
-./binder -w host -p payload
-```
-
-- [ ] Tester:
-
-```bash
-./host
-```
-
----
-
-## Resultat final attendu
-
-Un programme capable de:
-
-- analyser un ELF
-- choisir le segment executable
-- calculer le point d'injection
-- ecrire un stub
-- patcher les headers
-- ajouter un payload
-- verifier les ecritures
+# Injector - Task TODO (2 devs, répartition équitable, non bloquante)
+
+## Convention
+- Dev A = Acteur 1
+- Dev B = Acteur 2
+- Statut: [ ] TODO, [~] En cours, [x] Fait
+- Les dépendances sont référencées par ID
+
+## Objectif de livraison
+- Fournir `injector <target> <payload>` qui génère un binaire unique.
+- Exécution attendue: le programme cible garde son comportement et le payload s'exécute ensuite.
+- Livrables obligatoires: code source + `README.md` avec usage.
+
+## Backlog exécutable
+
+| ID | Tâche | Owner | Dépendances | Estimation |
+|---|---|---|---|---|
+| [ ] T01 | Choisir officiellement OS/archi/format (ex: Linux x86_64 ELF64) et figer le périmètre MVP | Dev A | - | 2 pts |
+| [ ] T02 | Définir contrat CLI (`injector <target> <payload>`), codes d'erreur, messages attendus | Dev B | - | 2 pts |
+| [ ] T03 | Initialiser outillage build (`Makefile`, flags stricts, binaire `injector`) | Dev B | - | 2 pts |
+| [ ] T04 | Créer module I/O binaire (lecture/écriture sûre, checks tailles/offsets) | Dev A | T01 | 3 pts |
+| [ ] T05 | Préparer corpus de tests (binaires minimaux cible/payload valides + cas invalides) | Dev B | T01 | 2 pts |
+| [ ] T06 | Implémenter parser des headers du format choisi (validation de base) | Dev A | T04 | 4 pts |
+| [ ] T07 | Définir format interne du payload embarqué (taille, offset, signature simple) | Dev B | T02, T05 | 3 pts |
+| [ ] T08 | Implémenter injection des données payload dans le binaire final (section/segment choisi) | Dev A | T06, T07 | 4 pts |
+| [ ] T09 | Implémenter un stub/loader autonome qui récupère et lance le payload | Dev B | T07 | 4 pts |
+| [ ] T10 | Patcher le point d'entrée: saut vers stub puis retour au flux normal | Dev A | T06, T09 | 4 pts |
+| [ ] T11 | Assembler pipeline complet `parse -> inject -> patch -> write output` | Dev A | T08, T10 | 3 pts |
+| [ ] T12 | Intégrer stub + convention de passage d'info (offset/size) avec le pipeline | Dev B | T09, T11 | 3 pts |
+| [ ] T13 | Gérer permissions/exécutabilité du binaire produit + nommage sortie | Dev B | T11 | 2 pts |
+| [ ] T14 | Écrire tests E2E automatisés sur le scénario du sujet (`01` puis `hello world`) | Dev B | T12, T13 | 3 pts |
+| [ ] T15 | Uniformiser gestion d'erreurs utilisateur (inputs invalides, fichiers absents/corrompus) | Dev B | T11 | 2 pts |
+| [ ] T16 | Ajouter validations d'intégrité (alignements, offsets, entrypoint cohérent) | Dev A | T11 | 3 pts |
+| [ ] T17 | Rédiger section légale/sécurité (usage éducatif uniquement) dans le README | Dev B | T14 | 1 pt |
+| [ ] T18 | Créer script de vérification rapide avant rendu (build + tests + smoke run) | Dev A | T14, T16 | 1 pt |
+| [ ] T19 | Rédiger README usage/install/exemples + limitations connues | Dev B | T15, T17 | 2 pts |
+| [ ] T20 | Check final de soumission (fichiers requis, reproductibilité sur machine propre) | Dev A | T18, T19 | 2 pts |
+
+## Charge de travail (équilibrée)
+- Dev A: 26 pts (T01, T04, T06, T08, T10, T11, T16, T18, T20)
+- Dev B: 26 pts (T02, T03, T05, T07, T09, T12, T13, T14, T15, T17, T19)
+
+## Ordonnancement non bloquant (par vagues)
+
+### Vague 1 (parallèle)
+- Dev A: T01 -> T04 -> T06
+- Dev B: T02 -> T03 + T05
+
+### Vague 2 (parallèle)
+- Dev B: T07 -> T09
+- Dev A: T08 (dès T07 prêt)
+
+### Point de synchro 1
+- T10 (A) dépend de T09 (B)
+
+### Vague 3 (parallèle)
+- Dev A: T11 -> T16
+- Dev B: T12 -> T13 -> T15
+
+### Point de synchro 2
+- T14 (tests E2E) après T12/T13
+
+### Vague 4 (finalisation)
+- Dev A: T18 -> T20
+- Dev B: T17 -> T19
+
+## Définition de "Done"
+- Build sans warnings bloquants.
+- Tests E2E verts (incluant l'exemple du sujet).
+- Binaire résultant exécute cible puis payload.
+- README clair et exécutable pas à pas.
