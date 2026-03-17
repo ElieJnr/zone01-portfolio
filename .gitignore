@@ -14,10 +14,6 @@ target/
 *.dylib
 *.exe
 
-# Tes exécutables du dossier exec
-/exec/bin
-/exec/bin2
-
 # Fichiers temporaires / logs
 *.log
 *.tmp
