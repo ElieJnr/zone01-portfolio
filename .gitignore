@@ -1,2 +1,34 @@
-payload/payload
-wrapper/wrapper
+# Rust
+target/
+**/target/
+**/*.rs.bk
+
+# Garder Cargo.lock pour une application binaire Rust
+# donc on NE l'ignore PAS ici
+
+# Fichiers compilés / binaires
+*.o
+*.out
+*.so
+*.a
+*.dylib
+*.exe
+
+# Tes exécutables du dossier exec
+/exec/bin
+/exec/bin2
+
+# Fichiers temporaires / logs
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+
+# VS Code / JetBrains
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
