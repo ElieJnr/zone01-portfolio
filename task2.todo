@@ -10,9 +10,9 @@
 
 --- Phase 1 : Setup & Structure des exécutables ---
 ✔ Initialiser le workspace Rust : cargo new elf_merger --lib @done(26-03-17 11:19)
-[ ] Lire la spec ELF (man elf) et comprendre headers, sections, segments
-[ ] Tester readelf -a / objdump -x sur des binaires simples
-[ ] Ajouter les dépendances dans Cargo.toml :
+✔ Lire la spec ELF (man elf) et comprendre headers, sections, segments @done(26-03-17 11:23)
+✔ Tester readelf -a / objdump -x sur des binaires simples @done(26-03-17 11:23)
+✔ Ajouter les dépendances dans Cargo.toml : @done(26-03-17 11:23)
       goblin = "0.8"      # parser ELF/PE/Mach-O
       memmap2 = "0.9"     # mapping fichiers en mémoire
       anyhow = "1.0"      # gestion d'erreurs
