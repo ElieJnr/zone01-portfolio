@@ -9,6 +9,7 @@ fn main() {
         std::process::exit(1);
     };
 
-   let buffer =  read_binary(&bin1);
-    parse(&buffer).ok();
+    let buffer = read_binary(&bin1);
+    let elf = parse(&buffer);
+    println!("Is 64-bit: {}", elf.is_64);
 }

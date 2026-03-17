@@ -18,9 +18,9 @@
       anyhow = "1.0"      # gestion d'erreurs
 
 --- Phase 2 : Parser les deux exécutables ---
-[ ] Créer un module parser.rs
-[ ] Lire les binaires avec std::fs::read() -> Vec<u8>
-[ ] Parser avec goblin::elf::Elf::parse(&bytes)
+✔ Créer un module parser.rs @done(26-03-17 11:27)
+✔ Lire les binaires avec std::fs::read() -> Vec<u8> @done(26-03-17 12:02)
+✔ Parser avec goblin::elf::Elf::parse(&bytes) @done(26-03-17 12:33)
 [ ] Extraire offsets et tailles de chaque section (.text, .data, .bss, .rodata)
 [ ] Mapper adresses virtuelles vs offsets fichier
 [ ] Exposer des structs Rust propres pour Dev B :
