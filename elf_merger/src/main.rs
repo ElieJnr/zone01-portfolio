@@ -1,15 +1,31 @@
-use elf_merger::parser::*;
+use elf_merger::{parser::*, merger::*, injector::*};
 
 fn main() {
-    let mut args = std::env::args();
-    let program = args.next().unwrap_or_else(|| "elf_merger".to_string());
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() < 3 || args.len() > 4 {
+        eprintln!("Usage: {} <bin1> <bin2> [output]
 
-    let Some(bin1) = args.next() else {
-        eprintln!("Usage: {program} <path_to_binary>");
+If `output` is omitted, bin1 is modified in-place.", args[0]);
         std::process::exit(1);
-    };
+    }
 
-    let buffer = read_binary(&bin1);
-    let elf = parse(&buffer);
-    println!("Is 64-bit: {}", elf.is_64);
+    let bin1_path = &args[1];
+    let bin2_path = &args[2];
+    let output_path = if args.len() == 4 { &args[3] } else { bin1_path };
+
+    let bin1 = parse_binary(bin1_path);
+    let bin2 = parse_binary(bin2_path);
+
+    // Merge data sections
+    let mut merged = merge_data_sections(&bin1, &bin2);
+
+    // Inject text section
+    if let Err(e) = inject_text_section(&mut merged, &bin1, &bin2) {
+        eprintln!("Error injecting text: {}", e);
+        std::process::exit(1);
+    }
+
+    // Write the merged binary (headers not updated yet)
+    std::fs::write(output_path, &merged.data).unwrap();
+    println!("Merged binary written to {}", output_path);
 }
