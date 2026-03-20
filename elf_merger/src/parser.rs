@@ -33,7 +33,7 @@ pub fn read_binary(path: &str) -> Vec<u8> {
     fs::read(path).expect("Failed to read file")
 }
 
-pub fn parse(buffer: &[u8]) -> Elf {
+pub fn parse(buffer: &[u8]) -> Elf<'_> {
     Elf::parse(buffer).unwrap()
 }
 
