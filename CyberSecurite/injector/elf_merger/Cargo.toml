@@ -1,0 +1,10 @@
+[package]
+name = "elf_merger"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+goblin = "0.8"      # parser ELF/PE/Mach-O
+memmap2 = "0.9"     # mapping fichiers en mémoire
+anyhow = "1.0"      # gestion d'erreurs
+iced-x86 = "1.21"   # disassemblage

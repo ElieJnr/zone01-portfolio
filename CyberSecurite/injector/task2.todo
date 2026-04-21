@@ -1,0 +1,136 @@
+================================================================
+  PROJET : Fusion de deux exécutables ELF en Rust
+  Répartition des tâches — Dev A & Dev B
+================================================================
+
+
+========================================
+ Dev A — Parser & Analyser
+========================================
+
+--- Phase 1 : Setup & Structure des exécutables ---
+✔ Initialiser le workspace Rust : cargo new elf_merger --lib @done(26-03-17 11:19)
+✔ Lire la spec ELF (man elf) et comprendre headers, sections, segments @done(26-03-17 11:23)
+✔ Tester readelf -a / objdump -x sur des binaires simples @done(26-03-17 11:23)
+✔ Ajouter les dépendances dans Cargo.toml : @done(26-03-17 11:23)
+      goblin = "0.8"      # parser ELF/PE/Mach-O
+      memmap2 = "0.9"     # mapping fichiers en mémoire
+      anyhow = "1.0"      # gestion d'erreurs
+
+--- Phase 2 : Parser les deux exécutables ---
+✔ Créer un module parser.rs @done(26-03-17 11:27)
+✔ Lire les binaires avec std::fs::read() -> Vec<u8> @done(26-03-17 12:02)
+✔ Parser avec goblin::elf::Elf::parse(&bytes) @done(26-03-17 12:33)
+[ ] Extraire offsets et tailles de chaque section (.text, .data, .bss, .rodata)
+[ ] Mapper adresses virtuelles vs offsets fichier
+[ ] Exposer des structs Rust propres pour Dev B :
+      pub struct ParsedBinary {
+          pub raw: Vec<u8>,
+          pub entry_point: u64,
+          pub sections: HashMap<String, SectionInfo>,
+      }
+      pub struct SectionInfo {
+          pub offset: usize,
+          pub size: usize,
+          pub vaddr: u64,
+          pub flags: u64,
+      }
+
+--- Phase 3 : Identifier le point de sortie ---
+[ ] Créer un module analyzer.rs
+[ ] Ajouter iced-x86 = "1.21" dans Cargo.toml pour le disassemblage
+[ ] Disassembler le .text du binaire 1 avec iced-x86
+[ ] Détecter le pattern de sortie :
+      - mov eax, 60 + syscall (exit Linux x86_64)
+      - ou appel à exit@plt
+[ ] Retourner l'offset exact :
+      pub fn find_exit_offset(bin: &ParsedBinary) -> Result<usize>
+
+--- Phase 7 : Tests (côté parsing) ---
+[ ] Écrire des tests unitaires dans parser.rs avec #[cfg(test)]
+[ ] Compiler des binaires cobayes : gcc -static -no-pie hello.c -o hello
+[ ] Valider le parsing avec assert_eq! sur les offsets/tailles connus
+[ ] Utiliser strace sur le binaire fusionné final pour valider les syscalls
+[ ] Documenter toutes les structs publiques avec ///
+
+
+========================================
+ Dev B — Fusionner & Injecter
+========================================
+
+--- Phase 4 : Fusionner les sections .data ---
+[ ] Créer un module merger.rs
+[ ] Consommer les ParsedBinary fournis par Dev A
+[ ] Copier .data du binaire 2 à la suite de .data du binaire 1 dans un Vec<u8> muable
+[ ] Mettre à jour offsets et tailles dans les section headers
+[ ] Recalculer les adresses virtuelles (alignement : 0x1000)
+[ ] Gérer les relocations si nécessaire
+
+--- Phase 5 : Injecter le .text du binaire 2 ---
+[ ] Créer un module injector.rs
+[ ] Récupérer l'offset de sortie depuis Dev A (find_exit_offset())
+[ ] Patcher l'instruction de sortie avec un JMP rel32 :
+      // JMP rel32 = 0xE9 + offset sur 4 bytes (little-endian)
+      let jmp_instr: [u8; 5] = [0xE9, 0x00, 0x00, 0x00, 0x00];
+[ ] Appender le .text du binaire 2 dans le binaire fusionné
+[ ] Marquer la nouvelle section comme exécutable (SHF_EXECINSTR | SHF_ALLOC)
+[ ] Ajouter une vraie instruction de sortie à la fin (mov eax, 60; xor edi, edi; syscall)
+
+--- Phase 6 : Corriger les headers ---
+[ ] Mettre à jour le file header ELF (e_shoff, e_shnum, e_shstrndx)
+[ ] Recalculer toutes les virtual addresses des sections déplacées
+[ ] Corriger les relocations et références absolues
+[ ] Mettre à jour l'entry point (e_entry) si nécessaire
+[ ] Réécrire le binaire final avec std::fs::write()
+
+--- Phase 7 : Tests (côté fusion) ---
+[ ] Écrire des tests d'intégration dans tests/integration_test.rs
+[ ] Lancer le binaire fusionné dans une VM ou container isolé
+[ ] Debugger avec gdb + set disassembly-flavor intel + layout asm
+[ ] Tester des cas limites : sections vides, binaires de tailles très différentes
+[ ] Vérifier le binaire final avec readelf -a output et objdump -d output
+
+
+========================================
+ Points de synchronisation
+========================================
+
+Après Phase 2 :
+  Dev A livre  -> ParsedBinary + SectionInfo dans lib.rs
+  Dev B attend -> Pouvoir importer et utiliser les structs
+
+Après Phase 3 :
+  Dev A livre  -> find_exit_offset() stable et testée
+  Dev B attend -> Offset pour le JMP patch
+
+Après Phase 6 :
+  Dev A livre  -> Binaire fusionné
+  Dev B attend -> Validation croisée readelf / objdump
+
+
+========================================
+ Structure du projet
+========================================
+
+elf_merger/
+├── Cargo.toml
+├── src/
+│   ├── lib.rs          # exports publics (Dev A)
+│   ├── parser.rs       # Dev A
+│   ├── analyzer.rs     # Dev A
+│   ├── merger.rs       # Dev B
+│   └── injector.rs     # Dev B
+├── tests/
+│   └── integration_test.rs  # Dev B
+└── samples/
+    ├── hello           # binaire cobaye 1
+    └── world           # binaire cobaye 2
+
+
+================================================================
+ CONSEIL
+ Définissez ensemble le format de l'API interne (structs Rust)
+ avant de coder chacun de votre côté. Commencez avec des
+ binaires compilés en -static -no-pie pour éviter les
+ complications PIE. Activez #![deny(unsafe_code)] au maximum.
+================================================================
