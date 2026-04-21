@@ -1,0 +1,56 @@
+### 0-Shell Project Task.todo
+
+#### **Jour 1 : Initialisation et bases du shell**
+
+**Développeur 1 : Structure et initialisation**
+✔ [ ] Créer le projet en Rust avec `cargo init`. @done(24-12-29 07:43)
+✔ [ ] Configurer un prompt simple qui affiche `sunu_shell$` et attend une commande. @done(24-12-29 07:43)
+✔ [ ] Implémenter la commande `exit` pour quitter le shell. @done(24-12-29 07:43)
+✔ [ ] Gérer les erreurs de commande non reconnues (par exemple, afficher "Command 'xxx' not found"). @done(24-12-29 07:43)
+✔ [ ] Ajouter la gestion de l'interruption avec `Ctrl+D`. @done(24-12-29 07:43)
+
+**Développeur 2 : Gestion des commandes de base**
+✔ [ ] Implémenter la commande `pwd` pour afficher le répertoire courant. @done(24-12-29 07:43)
+✔ [ ] Implémenter la commande `cd` pour changer de répertoire. @done(24-12-29 07:43)
+✔ [ ] Ajouter une gestion des erreurs pour `cd` (par exemple, "No such file or directory"). @done(24-12-29 07:43)
+
+**Développeur 3 : Commandes de fichiers**
+- [ ] Implémenter la commande `ls` avec les options `-l`, `-a` et `-F`.
+- [ ] Tester les commandes `ls` dans différents répertoires.
+- [ ] Ajouter des tests pour valider le comportement attendu.
+
+---
+
+#### **Jour 2 : Commandes avancées et gestion des processus**
+
+**Développeur 1 : Commandes de manipulation de fichiers**
+✔ [ ] Implémenter la commande `cat` pour lire le contenu des fichiers. @done(24-12-29 07:43)
+✔ [ ] Implémenter la commande `cp` pour copier des fichiers. @done(24-12-29 07:44)
+✔ [ ] Ajouter la gestion des erreurs (fichier inexistant, permissions insuffisantes). @done(24-12-29 07:44)
+
+**Développeur 2 : Suppression et déplacement de fichiers**
+✔ [ ] Implémenter la commande `rm` avec l'option `-r` pour supprimer des fichiers/répertoires. @done(24-12-29 07:44)
+✔ [ ] Implémenter la commande `mv` pour déplacer ou renommer des fichiers/répertoires. @done(24-12-29 07:44)
+✔ [ ] Ajouter des tests unitaires pour vérifier les comportements de `rm` et `mv`. @done(24-12-29 07:44)
+
+**Développeur 3 : Création de répertoires et gestion des erreurs**
+✔ [ ] Implémenter la commande `mkdir` pour créer des répertoires. @done(24-12-29 07:44)
+✔ [ ] Ajouter des vérifications pour empêcher la création de répertoires déjà existants. @done(24-12-29 07:44)
+✔ [ ] Ajouter des tests pour les cas d'erreurs. @done(24-12-29 07:44)
+
+---
+
+#### **Jour 3 : Finalisation et optimisation**
+
+**Développeur 1 : Commande echo et affichage**
+✔ [ ] Implémenter la commande `echo` pour afficher du texte. @done(24-12-29 07:44)
+✔ [ ] Gérer les guillemets dans `echo` (par exemple, `echo "Hello There"`). @done(24-12-29 07:44)
+
+**Développeur 2 : Synchronisation des processus**
+- [ ] Gérer la création et la synchronisation des processus pour exécuter les commandes.
+- [ ] Optimiser l'exécution des commandes en séparant les tâches dans différents threads ou processus.
+
+**Développeur 3 : Documentation et bonnes pratiques**
+- [ ] Écrire une documentation pour chaque commande implémentée.
+- [ ] Vérifier que le code respecte les bonnes pratiques (Rust clippy, mise en page, commentaires).
+- [ ] Tester le programme dans son intégralité et corriger les bugs éventuels.

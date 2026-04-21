@@ -1,0 +1,16 @@
+[package]
+name = "shell0"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "0-shell"
+path = "src/main.rs"
+
+[dependencies]
+colored = "2.0"
+clap = { version = "4.5.23", features = ["derive"] }
+chrono = "0.4"
+users = "0.11"
+libc = "0.2.169"
+
