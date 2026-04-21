@@ -1,0 +1,79 @@
+RT (Ray Tracer):
+    Tâche 1 (Structure de base du Ray Tracer et Rendu ) :
+        Responsable : Groupe 1:
+            membres : (@jgoudiab, @babacandiaye):
+                Structure de base et caméra:
+                    ✔ Définir les structures principales (caméra, rayon, scène, pixel) : @done(24-11-07 16:07)
+                        ✔ Créer les structures de donnéesd nécessaires pour gérer les informations liées à la caméra, aux rayons, à la scène et aux pixels. @done(24-11-07 16:07)
+                        ✔ Spécifier les attributs des structures (ex. position de la caméra, direction des rayons, couleurs des pixels, objets dans la scène). @done(24-11-07 16:07)
+                    ☐ Développer le calcul de rayons depuis la caméra vers chaque pixel :
+                        ☐ Mettre en place l'algorithme qui génère un rayon pour chaque pixel de l'image.
+                        ☐ Calculer l'angle de chaque rayon en fonction de la position de la caméra et de la résolution de l'image.
+                    ☐ Gérer la configuration de la caméra (position, angle, perspective):
+                        ☐ Permettre la définition de la position de la caméra dans l'espace 3D.
+                        ☐ Implémenter le calcul des rayons pour gérer la perspective de l'image (par exemple, champ de vision et profondeur de champ).
+                        ☐ Assurer la prise en compte des réglages de l'angle de vue et de la direction de la caméra pour chaque rayon.
+                Rendu d’image en .ppm :
+                    ☐ Implémenter l'exportation d’image en format .ppm avec une résolution paramétrable:
+                        ✔ Mettre en place la fonctionnalité d’exportation de l’image générée en utilisant le format .ppm. @done(24-11-07 18:28)
+                        ☐ Ajouter un paramètre pour la résolution de l'image (largeur x hauteur).
+                        ✔ Générer un fichier .ppm contenant les données des pixels, y compris leurs couleurs (format texte ou binaire selon les exigences). @done(24-11-07 18:28)
+                        ✔ Tester l'exportation avec différentes résolutions et vérifier la qualité du rendu dans le format .ppm. @done(24-11-07 18:29)
+                        
+    Tâche 2 (Objets Géométriques et Gestion des Lumières/Ombres) :
+        Responsable : Groupe 2:
+            membres : (@edieng, @emalo) : 
+                Objets géométriques :
+                    ☐ Créer les classes et méthodes pour chaque objet (sphère, cube, plan, cylindre) en incluant le calcul d'intersections avec les rayons :
+                        ☐ Définir une classe de base Objet3D avec des méthodes communes pour gérer les intersections de rayons avec les objets.
+                        ☐ Implémenter des sous-classes spécifiques pour chaque type d'objet (sphère, cube, plan, cylindre).
+                        ☐ Pour chaque objet, développer les méthodes de calcul d'intersection entre le rayon et l'objet en utilisant les formules géométriques appropriées.
+                    ☐ Configurer des paramètres comme la position, la taille, la couleur, la réflectivité et la réfraction pour chaque objet :
+                        ☐ Ajouter des attributs aux objets pour définir leur position dans l'espace, leur taille (rayon pour une sphère, dimensions pour un cube ou cylindre), leur couleur et leurs propriétés optiques comme la réflectivité et la réfraction.
+                        ☐ Permettre la modification de ces paramètres pour que chaque objet ait une configuration unique dans la scène.
+                Sources de lumière et ombres :
+                    ☐ Implémenter des types de lumière de base (ponctuelle) et les placer dans la scène :            
+                        ☐ Développer une classe Lumière pour représenter une source lumineuse, incluant des attributs comme la position, l'intensité, la couleur et éventuellement l'atténuation.
+                        ☐ Ajouter des types de lumière de base (par exemple, lumière ponctuelle) et leur associer des comportements spécifiques.
+                        ☐ Implémenter un système pour placer et gérer plusieurs sources de lumière dans la scène.
+                    ☐ Calculer les ombres en fonction des objets et sources de lumière :
+                        ☐ Implémenter la détection des ombres en calculant l'impact des objets géométriques sur les rayons émis par les sources de lumière.
+                        ☐ Développer un algorithme pour vérifier si un rayon lumineux atteint un pixel ou est obstrué par un objet dans la scène, en tenant compte des intersections avec les objets géométriques.
+                        ☐ Appliquer les ombres dans le rendu final en réduisant l'intensité lumineuse sur les pixels dans l'ombre.
+
+
+    Tâche 3 : Création de Scènes, Optimisation, et Fonctionnalités Avancées:
+        Responsable : Groupe 3:
+            membres : (@aliouniang, @ousmasene):
+                Création des scènes :
+                    ☐ Configurer les scènes avec différents objets et paramètres de lumière :
+                        ☐ Définir un gestionnaire de scène pour ajouter et organiser des objets géométriques (sphères, cubes, plans, etc.) ainsi que les sources de lumière dans la scène.
+                        ☐ Associer des matériaux et des couleurs aux objets et ajuster l'intensité des sources de lumière.
+                    ☐ Positionner et ajuster les objets, la luminosité, et la caméra pour créer des scènes variées :
+                        ☐ Permettre de déplacer les objets dans la scène en ajustant leur position, orientation et échelle.
+                        ☐ Ajuster la position et l'angle de la caméra pour explorer différentes perspectives.
+                        ☐ Configurer la luminosité globale de la scène et la direction des sources de lumière pour obtenir des effets d'éclairage réalistes.
+                Optimisation et commandes :
+                    ☐ Améliorer les performances du rendu pour des résolutions élevées :
+                        ☐ Optimiser les algorithmes de calcul d'intersection et d'éclairage pour rendre les scènes plus rapidement, en particulier à des résolutions élevées.
+                        ☐ Mettre en place des techniques d'optimisation telles que la gestion des rayons secondaires, l'échantillonnage adaptatif ou le pré-calcul des ombres.
+                    ☐ Ajouter des options de commande pour ajuster la résolution, activer ou désactiver certaines fonctionnalités :
+                        ☐ Développer une interface de commande ou des paramètres de configuration permettant à l'utilisateur de modifier la résolution de l'image ou d'activer des effets supplémentaires.
+                        ☐ Ajouter des options pour activer ou désactiver certaines fonctionnalités comme les ombres, la réflexion, ou la réfraction afin de personnaliser le rendu.
+                Fonctionnalités avancées (optionnel) :
+                    ☐ Implémenter des effets avancés comme la texture, les reflets, et les réfractions :
+                        ☐ Ajouter des effets visuels comme la texturation des objets à l’aide de cartes de texture.
+                        ☐ Développer un système de réflexion et de réfraction des rayons pour simuler des surfaces réfléchissantes (miroirs, eau) et transparentes (verre, eau).
+                        ☐ Expérimenter avec des effets supplémentaires comme l'éclairage global ou la diffusion pour enrichir le réalisme de la scène.
+    Résumé des Interdépendances:
+        Structure de base (Groupe 1) : nécessaire pour le rendu des objets (gérés par Groupe 2) et pour configurer la caméra dans les scènes finales (Groupe 3).
+        Objets géométriques et lumière/ombres (Groupe 2) : peuvent être ajoutés aux scènes par Groupe 3 une fois la configuration de base et les objets créés.
+        Scènes, optimisation et commandes (Groupe 3) : une fois que la structure de base, les objets, et les sources de lumière sont définis, la scène peut être configurée et optimisée.
+
+
+//legende
+    ☐ ctrl + Enter (initiliser une tâche)
+    ☐ @started(24-05-25 13:45) ctrl + Enter / alt + s (pour demarrer une tâche)
+    ✔ @done(24-05-25 13:46) alt + D (pour terminer une tâche)
+    ✘ @cancelled(24-05-25 13:47) (pour annuler une tâche)
+                            
