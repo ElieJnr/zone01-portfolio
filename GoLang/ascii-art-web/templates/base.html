@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./static/style.css">
+    <title>	&#x1F596; Ascii Art Web</title>
+</head>
+<body>
+    <header class="entete">
+        <h1 class="titre"><a href="/">Ascii Art Web</a></h1>
+    </header>
+    <aside>
+        <h3>Historique</h3>
+        <pre>  Dernier mot transforme: <br> "{{.LastWord}}" </pre>
+    </aside>
+    <div class="chat-container"> 
+        <div class="input-area">
+            <form action="/ascii-art" method="POST">
+                <label for="text">Texte</label>
+                <textarea class="area" name="texte" id="text" placeholder="Veuillez entrer un texte à transformer"></textarea>
+                
+                <div class="radio-group">
+                    <input type="radio" id="standard" name="bouton" value="standard" class="bannerarea" checked>
+                    <label class="label" for="standard">standard</label>
+                    
+                    <input type="radio" id="shadow" name="bouton" value="shadow" class="bannerarea">
+                    <label class="label" for="shadow">shadow</label>
+                    
+                    <input type="radio" id="thinkertoy" name="bouton" value="thinkertoy" class="bannerarea">
+                    <label class="label" for="thinkertoy">thinkertoy</label>
+                </div>
+
+                <input class="btn" type="submit" name="soumettre" id="soumettre" value="Transform">
+            </form>
+        </div>
+
+        <div id="display-area">
+            <div class="message result-message">
+                <pre>{{.Resultat}}</pre>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <p>&copy Zone01Dakar</p>
+    </footer>
+</body>
+</html>

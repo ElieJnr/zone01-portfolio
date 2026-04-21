@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./static/style.css">
+    <title>	&#x1F596; Ascii Art Web</title>
+</head>
+<body>
+    <header class="entete">
+        <h1 class="titre"><a href="/">Ascii Art Web</a></h1>
+    </header>
+
+    
+    <div class="chat-container">
+        <div id="display-area">
+            <div class="message home-message">
+               <h1>BIENVENUE</h1>
+            </div>
+            <div class="message user-message">
+            </div>
+            <div  class="wiki">
+                <h1>Art ASCII</h1> <br>
+                <p>Ceci est un site qui permet de générer des représentations ASCII à partir de bannières prédéfinies. <br></p>
+
+                    <h4>Le saviez-vous?</h4>
+            
+                    <p>Parmi les plus anciens exemples connus d'art ASCII, on trouve les créations du pionnier de l'art informatique Kenneth Knowlton (en) datant d'environ 1966. À cette époque, il travaillait pour les Laboratoires Bell1. <br> <a class="link" href="https://fr.wikipedia.org/wiki/Art_ASCII">Voir plus...</a> </p>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <form action="/ascii-art" method="POST">
+                <label for="text">Texte :</label>
+                <textarea class="area" name="texte" id="text" placeholder="Veuillez entrer un texte à transformer"></textarea>
+                
+                <div class="radio-group">
+                    <input class="bannerarea" type="radio" id="standard" name="bouton" value="standard" checked>
+                    <label class="label" for="standard">standard</label>
+                    
+                    <input class="bannerarea" type="radio" id="shadow" name="bouton" value="shadow" >
+                    <label class="label" for="shadow">shadow</label>
+                    
+                    <input class="bannerarea" type="radio" id="thinkertoy" name="bouton" value="thinkertoy" >
+                    <label class="label" for="thinkertoy">thinkertoy</label>
+                </div>
+
+                <input class="btn" type="submit" name="soumettre" id="soumettre" value="Transform">
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy Zone01Dakar</p>
+    </footer>
+</body>
+</html>
