@@ -1,0 +1,15 @@
+FROM golang:1.16-alpine
+
+ADD . ./../groupie-tracker
+
+WORKDIR /groupie-tracker
+
+LABEL version="1.0"
+
+LABEL description ="Groupie-Tracker" 
+
+RUN apk add bash
+
+EXPOSE 8080
+
+CMD go run .

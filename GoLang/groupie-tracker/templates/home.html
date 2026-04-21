@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Groupie Tracker</title>
+    <link rel="stylesheet" href="./static/style.css">
+</head>
+<body>
+    <header>
+        <h1>Groupie Tracker</h1> 
+        <form action="/searchpage" method="get">
+            <label for="bandFound">Search something</label>
+            <input list="recommandations" id="bandFound" name="search" />
+            <datalist id="recommandations">
+                {{range .Band}}
+                <option value="{{.Name}}# artist/band"> </option>
+                {{range .Members}}
+                <option value="{{.}}# members"></option>
+                {{end}}
+                <option value="{{.FirstAlbum}}# firstAlbum"></option>
+                <option value="{{.CreationDate}}# creationDate"></option>
+                {{end}}
+                {{range .Place.Index}}
+                {{range .Locations}}
+                <option value="{{.}}# Locations"></option>
+                {{end}}
+                {{end}}
+            </datalist>
+        </form>
+    </header>
+    <section>
+        <div class="grid-container">
+            {{range .Band}}
+            <div class="artist-card">
+                <a href="/info-page?id={{.ID}}">
+                    <img src="{{.Image}}" alt="{{.Name}}">
+                    <h5>{{.Name}}</h5>
+                </a>
+            </div>
+            {{end}}
+        </div>
+    </section>
+    <footer>
+    </footer>
+</body>
+</html>
+

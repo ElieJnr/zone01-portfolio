@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./static/style.css">
+    <title>Search Results - Groupie Tracker</title>
+</head>
+<body>
+    <header>
+        <h1>Search Results</h1>
+        <a  class="home" href="/">Home</a>
+    </header>
+    <div class="grid-container">
+        {{range .Band}}
+        <div class="artist-card">
+            <a href="/info-page?id={{.ID}}">
+                <img src="{{.Image}}" alt="{{.Name}}">
+                <h5>{{.Name}}</h5>
+            </a>
+        </div>
+        {{end}}
+    </div>
+</body>
+</html>
