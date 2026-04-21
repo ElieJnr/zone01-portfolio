@@ -1,0 +1,66 @@
+
+
+Localhost:
+Compréhension de base :
+☐ Étudier comment fonctionne un serveur HTTP et l’implémentation du protocole HTTP.
+☐ Lire et comprendre l'utilisation de `epoll` (ou équivalent) pour la multiplexion d’E/S.
+☐ Justifier l'utilisation d'un seul appel à `epoll` pour toutes les opérations de lecture/écriture de clients.
+
+    Structure du Serveur:
+        ✔  Implémenter un serveur capable d'écouter sur plusieurs ports avec plusieurs configurations. @done(24-11-25 11:30)
+        ✔  Gérer un nombre limité de requêtes et assurer qu'une requête se termine après un délai d'attente si elle est trop longue. @done(24-11-25 11:30)
+        ✔  Assurer que le serveur utilise uniquement un processus et un thread. @done(24-11-25 11:30)
+        ✔  Créer un système où chaque client est lu/écrit via un seul appel `epoll` et vérifier les valeurs de retour des fonctions E/S. @done(24-11-25 11:30)
+        ✔  S'assurer qu'un client est supprimé si une erreur survient. @done(24-11-25 11:30)
+        ✔  Garantir que toutes les opérations de lecture et d'écriture passent par `epoll` en mode non bloquant. @done(24-11-25 11:30)
+
+    Configuration du serveur via un fichier de configuration:
+        ✔  Lire un fichier de configuration pour configurer les serveurs. @done(24-11-25 11:30)
+        ✔  Supporter la configuration pour un serveur unique sur un port unique. @done(24-11-25 11:31)
+        ✔  Configurer plusieurs serveurs avec des ports et des hôtes différents. @done(24-11-25 11:32)
+        ✔  Supporter la configuration de pages d'erreur personnalisées. @done(24-11-25 11:32)
+        ✔  Implémenter une limitation de la taille du corps de la requête client (upload). @done(24-11-25 11:41)
+        ✔  Configurer des routes personnalisées avec les options suivantes : @done(24-11-25 11:32)
+        ✔  Fichier par défaut si l'URL est un répertoire. @done(24-11-25 11:32)
+        ✔  Liste des méthodes HTTP acceptées. @done(24-11-25 11:32)
+        ✔  Redirections HTTP. @done(24-11-25 11:32)
+        ✔  Association d'une route à un répertoire ou fichier spécifique. @done(24-11-25 11:32)
+        ✔  Activer ou désactiver la liste des répertoires. @done(24-11-25 11:32)
+        ✔  Spécifier un fichier par défaut pour une URL pointant vers un répertoire. @done(24-11-25 11:32)
+
+    Gestion des Méthodes HTTP et des Cookies:
+        ✔  Implémenter la gestion des méthodes HTTP `GET`, `POST`, et `DELETE`. @done(24-12-03 15:05)
+        ✔  Assurer que chaque méthode renvoie le code de statut HTTP approprié (200, 404, etc.). @done(24-12-03 15:05)
+        ✔  Tester le bon fonctionnement des requêtes `GET`. @done(24-12-03 15:05)
+        ✔  Tester le bon fonctionnement des requêtes `POST`. @done(24-12-03 15:05)
+        ✔  Tester le bon fonctionnement des requêtes `DELETE`. @done(24-12-03 15:05)
+        ✔  Assurer que le serveur gère correctement les requêtes incorrectes sans plantage. @done(24-12-03 15:05)
+        ☐  Implémenter un système de cookies et de sessions.
+        ✔  Gérer les téléchargements de fichiers, tester leur intégrité après l’upload et la récupération. @done(24-12-03 15:05)
+
+    Interaction avec un Navigateur Web:
+        ✔  Valider que le serveur fonctionne correctement avec un navigateur (connexion sans problème). @done(24-11-25 11:32)
+        ✔  Vérifier la conformité des en-têtes de requêtes et de réponses HTTP. @done(24-11-25 11:32)
+        ✔  Gérer les erreurs de navigation et les URL incorrectes. @done(24-11-25 11:32)
+        ✔  Implémenter une gestion des redirections et des erreurs 404. @done(24-11-25 11:32)
+        ☐  Assurer le bon fonctionnement d’un CGI avec données en mode chunked et non-chunked.
+
+    Système CGI:
+        ✔  Configurer le serveur pour exécuter un CGI en fonction de l'extension de fichier. @done(24-11-25 16:37)
+        ✔  Implémenter un système CGI de base (ex., PHP ou Python) et tester son fonctionnement. @done(24-11-25 16:37)
+        ✔  Supporter les extensions configurées pour le CGI et gérer correctement le `PATH_INFO`. @done(24-11-25 16:37)
+        ✔  Assurer que le serveur peut forker un processus pour exécuter le CGI. @done(24-11-25 16:37)
+
+    Gestion des Ports:
+        ✔  Configurer plusieurs ports et s'assurer que le serveur fonctionne correctement avec eux. @done(24-11-25 11:32)
+        ☐  Tester la gestion d’erreurs pour des ports en double dans la configuration.
+        ☐  Configurer plusieurs serveurs sur les mêmes ports avec des configurations différentes, le serveur doit ignorer les configurations non valides.
+
+    Tests de Performances et de Résilience:
+        ☐  Effectuer des tests de charge avec `siege` sur une page vide pour atteindre au moins 99,5% de disponibilité.
+        ☐  Vérifier l'absence de fuites de mémoire (via des outils comme `top`).
+        ☐  Vérifier l'absence de connexions suspendues.
+
+    Bonus:
+        ☐  Implémenter un deuxième système CGI (ex., Python, C++, Perl).
+        ☐  Réécrire le serveur dans un autre langage (C ou C++), tester les mêmes fonctionnalités.
